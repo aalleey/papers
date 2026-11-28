@@ -125,7 +125,14 @@ export interface CsvRowValidationResult {
 }
 
 // Client Subscription & Permission System
-export type SubscriptionPlanId = "free" | "monthly" | "pay_as_you_go" | "pay_per_paper" | "standard" | "annual";
+export type SubscriptionPlanId =
+  | "free"
+  | "monthly"
+  | "per_subject"
+  | "pay_as_you_go"
+  | "pay_per_paper"
+  | "standard"
+  | "annual";
 
 export interface PaymentSubmission {
   method: "raast";
@@ -136,8 +143,12 @@ export interface PaymentSubmission {
   transactionRef: string;
   submittedAt: string;
   planRequested?: SubscriptionPlanId;
+  requestedSubjectIds?: string[];
+  requestedSubjectLabels?: string[];
   notes?: string;
 }
+
+export type AccessScopeMode = "all" | "classes" | "subjects";
 
 export interface SubscriptionInfo {
   planId: SubscriptionPlanId;
@@ -151,6 +162,10 @@ export interface SubscriptionInfo {
   canFullBoardPaper: boolean;
   canUnlimitedExport: boolean;
   canAccessAllClasses: boolean;
+  /** When canAccessAllClasses is false, restricts user to these specific Class IDs. */
+  allowedClassIds?: string[];
+  /** When non-empty, restricts user to these specific Subject IDs (per-subject access). */
+  allowedSubjectIds?: string[];
   maxQuestionsPerPaper: number;
   /** User-defined paper generation template (persisted inside the subscription JSON). */
   paperTemplate?: UserPaperTemplate | null;
@@ -283,107 +298,112 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, PlanDetails> = {
   },
   monthly: {
     id: "monthly",
-    name: "Monthly Subscription",
-    tag: "BEST VALUE & UNLIMITED",
-    priceFormatted: "Rs. 2000",
-    originalPriceFormatted: "Rs. 4000",
-    discountBadge: "50% OFF",
+    name: "All Papers Monthly",
+    tag: "BEST VALUE & ALL SUBJECTS",
+    priceFormatted: "Rs. 1,000",
+    discountBadge: "ALL PAPERS",
     billingPeriod: "Monthly Access (30 Days)",
-    ctaText: "Subscribe Monthly (Rs. 2000)",
+    ctaText: "Subscribe All Papers (Rs. 1,000/mo)",
     ctaVariant: "green",
     features: [
-      { text: "Unlimited Paper Generation", included: true },
-      { text: "Auto Board Pattern Generator (ALP)", included: true },
-      { text: "Your Academy Name & Crest Branding", included: true },
-      { text: "Answer Keys & Student Bubble Sheets", included: true },
-      { text: "Access to All Classes (9th, 10th, 11th, 12th)", included: true },
-      { text: "High Quality PDF Export (A4 & Legal)", included: true },
+      { text: "Unlimited Papers for ALL Classes & Subjects", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
+      { text: "Bilingual Urdu Nastaliq & AI 1-Click Translator", included: true },
+      { text: "Answer Keys, OMR Bubble Sheets & Versions A–D", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
       { text: "Priority WhatsApp Customer Support", included: true },
-      { text: "Best for All Academies & Schools", included: true },
+    ],
+  },
+  per_subject: {
+    id: "per_subject",
+    name: "Per Subject Unlimited",
+    tag: "SINGLE SUBJECT PLAN",
+    priceFormatted: "Rs. 500",
+    discountBadge: "PER SUBJECT",
+    billingPeriod: "Per Subject / 30 Days",
+    ctaText: "Subscribe Per Subject (Rs. 500/mo)",
+    ctaVariant: "blue",
+    features: [
+      { text: "Unlimited Papers for Your Chosen Subject", included: true },
+      { text: "All Chapters, Topics & MCQs/Short/Long Qs Included", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
+      { text: "Bilingual Urdu Nastaliq & AI 1-Click Translator", included: true },
+      { text: "Answer Keys, OMR Bubble Sheets & Versions A–D", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
     ],
   },
   standard: {
     id: "standard",
-    name: "Monthly Subscription",
-    tag: "BEST VALUE & UNLIMITED",
-    priceFormatted: "Rs. 2000",
-    originalPriceFormatted: "Rs. 4000",
-    discountBadge: "50% OFF",
+    name: "All Papers Monthly",
+    tag: "BEST VALUE & ALL SUBJECTS",
+    priceFormatted: "Rs. 1,000",
+    discountBadge: "ALL PAPERS",
     billingPeriod: "Monthly Access (30 Days)",
-    ctaText: "Subscribe Monthly (Rs. 2000)",
+    ctaText: "Subscribe All Papers (Rs. 1,000/mo)",
     ctaVariant: "green",
     features: [
-      { text: "Unlimited Paper Generation", included: true },
-      { text: "Auto Board Pattern Generator (ALP)", included: true },
-      { text: "Your Academy Name & Crest Branding", included: true },
+      { text: "Unlimited Papers for ALL Classes & Subjects", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
       { text: "Answer Keys & Student Bubble Sheets", included: true },
-      { text: "Access to All Classes (9th, 10th, 11th, 12th)", included: true },
-      { text: "High Quality PDF Export (A4 & Legal)", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
       { text: "Priority WhatsApp Customer Support", included: true },
-      { text: "Best for All Academies & Schools", included: true },
     ],
   },
   annual: {
     id: "annual",
-    name: "Monthly Subscription",
-    tag: "BEST VALUE & UNLIMITED",
-    priceFormatted: "Rs. 2000",
-    originalPriceFormatted: "Rs. 4000",
-    discountBadge: "50% OFF",
+    name: "All Papers Monthly",
+    tag: "BEST VALUE & ALL SUBJECTS",
+    priceFormatted: "Rs. 1,000",
+    discountBadge: "ALL PAPERS",
     billingPeriod: "Monthly Access (30 Days)",
-    ctaText: "Subscribe Monthly (Rs. 2000)",
+    ctaText: "Subscribe All Papers (Rs. 1,000/mo)",
     ctaVariant: "green",
     features: [
-      { text: "Unlimited Paper Generation", included: true },
-      { text: "Auto Board Pattern Generator (ALP)", included: true },
-      { text: "Your Academy Name & Crest Branding", included: true },
+      { text: "Unlimited Papers for ALL Classes & Subjects", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
       { text: "Answer Keys & Student Bubble Sheets", included: true },
-      { text: "Access to All Classes (9th, 10th, 11th, 12th)", included: true },
-      { text: "High Quality PDF Export (A4 & Legal)", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
       { text: "Priority WhatsApp Customer Support", included: true },
-      { text: "Best for All Academies & Schools", included: true },
     ],
   },
   pay_as_you_go: {
     id: "pay_as_you_go",
-    name: "Monthly Subscription",
-    tag: "BEST VALUE & UNLIMITED",
-    priceFormatted: "Rs. 2000",
-    originalPriceFormatted: "Rs. 4000",
-    discountBadge: "50% OFF",
+    name: "All Papers Monthly",
+    tag: "BEST VALUE & ALL SUBJECTS",
+    priceFormatted: "Rs. 1,000",
+    discountBadge: "ALL PAPERS",
     billingPeriod: "Monthly Access (30 Days)",
-    ctaText: "Subscribe Monthly (Rs. 2000)",
+    ctaText: "Subscribe All Papers (Rs. 1,000/mo)",
     ctaVariant: "green",
     features: [
-      { text: "Unlimited Paper Generation", included: true },
-      { text: "Auto Board Pattern Generator (ALP)", included: true },
-      { text: "Your Academy Name & Crest Branding", included: true },
+      { text: "Unlimited Papers for ALL Classes & Subjects", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
       { text: "Answer Keys & Student Bubble Sheets", included: true },
-      { text: "Access to All Classes (9th, 10th, 11th, 12th)", included: true },
-      { text: "High Quality PDF Export (A4 & Legal)", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
       { text: "Priority WhatsApp Customer Support", included: true },
-      { text: "Best for All Academies & Schools", included: true },
     ],
   },
   pay_per_paper: {
     id: "pay_per_paper",
-    name: "Monthly Subscription",
-    tag: "BEST VALUE & UNLIMITED",
-    priceFormatted: "Rs. 2000",
-    originalPriceFormatted: "Rs. 4000",
-    discountBadge: "50% OFF",
+    name: "All Papers Monthly",
+    tag: "BEST VALUE & ALL SUBJECTS",
+    priceFormatted: "Rs. 1,000",
+    discountBadge: "ALL PAPERS",
     billingPeriod: "Monthly Access (30 Days)",
-    ctaText: "Subscribe Monthly (Rs. 2000)",
+    ctaText: "Subscribe All Papers (Rs. 1,000/mo)",
     ctaVariant: "green",
     features: [
-      { text: "Unlimited Paper Generation", included: true },
-      { text: "Auto Board Pattern Generator (ALP)", included: true },
-      { text: "Your Academy Name & Crest Branding", included: true },
+      { text: "Unlimited Papers for ALL Classes & Subjects", included: true },
+      { text: "Auto Board Pattern Generator (BISE & FBISE)", included: true },
+      { text: "Your Academy Name, Logo & Watermark Branding", included: true },
       { text: "Answer Keys & Student Bubble Sheets", included: true },
-      { text: "Access to All Classes (9th, 10th, 11th, 12th)", included: true },
-      { text: "High Quality PDF Export (A4 & Legal)", included: true },
+      { text: "Editable Word (.docx) & 1-Page A4 PDF Print", included: true },
       { text: "Priority WhatsApp Customer Support", included: true },
-      { text: "Best for All Academies & Schools", included: true },
     ],
   },
 };
@@ -396,7 +416,7 @@ export function isPaidSubscriber(client?: ClientUser | null, adminUser?: unknown
   if (client.subscription.status !== "active") return false;
   const plan = client.subscription.planId;
   if (plan === "free") return false;
-  if (plan === "monthly" || plan === "standard" || plan === "annual") {
+  if (plan === "monthly" || plan === "per_subject" || plan === "standard" || plan === "annual") {
     return true;
   }
   if (plan === "pay_as_you_go" || plan === "pay_per_paper") {
@@ -407,6 +427,23 @@ export function isPaidSubscriber(client?: ClientUser | null, adminUser?: unknown
 
 export function getPlanPermissions(planId: SubscriptionPlanId): SubscriptionInfo {
   switch (planId) {
+    case "per_subject":
+      return {
+        planId: "per_subject",
+        planName: "Per Subject Unlimited",
+        status: "active",
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        paperCredits: 999999,
+        canAutoBoardPattern: true,
+        canCustomBranding: true,
+        canExportAnswerKey: true,
+        canFullBoardPaper: true,
+        canUnlimitedExport: true,
+        canAccessAllClasses: false,
+        allowedClassIds: [],
+        allowedSubjectIds: [],
+        maxQuestionsPerPaper: 100,
+      };
     case "monthly":
     case "standard":
     case "annual":
@@ -414,7 +451,7 @@ export function getPlanPermissions(planId: SubscriptionPlanId): SubscriptionInfo
     case "pay_per_paper":
       return {
         planId: "monthly",
-        planName: "Monthly Subscription",
+        planName: "All Papers Monthly",
         status: "active",
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         paperCredits: 999999,

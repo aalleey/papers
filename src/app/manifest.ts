@@ -51,7 +51,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "School & Academy Pricing",
         short_name: "Pricing",
-        description: "View Rs. 2,000/month (50% OFF) unlimited educator subscription plan.",
+        description: "View Rs. 500/subject & Rs. 1,000/month unlimited educator subscription plans.",
         url: "/pricing",
       },
     ],

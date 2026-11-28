@@ -12,6 +12,7 @@ import {
   EmailRecord,
   QuestionReportRecord,
 } from "@/lib/types";
+import type { SupportConversation } from "@/lib/support-chat";
 
 export default function AdminClientProfilePage({
   params,
@@ -27,6 +28,7 @@ export default function AdminClientProfilePage({
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [emails, setEmails] = useState<EmailRecord[]>([]);
   const [reports, setReports] = useState<QuestionReportRecord[]>([]);
+  const [supportChats, setSupportChats] = useState<SupportConversation[]>([]);
 
   const loadClientProfile = async () => {
     try {
@@ -40,6 +42,7 @@ export default function AdminClientProfilePage({
       setInvoices(data.invoices || []);
       setEmails(data.emails || []);
       setReports(data.reports || []);
+      setSupportChats(data.supportChats || []);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to load client");
     } finally {
@@ -130,10 +133,10 @@ export default function AdminClientProfilePage({
               <span>⚠️ Application on HOLD — Pending Admin Verification</span>
             </div>
             <p className="text-xs text-amber-50 font-medium">
-              Educator has submitted Raast payment to 03092770207
+              Educator has submitted payment verification via WhatsApp (03473576122)
               {client.paymentSubmission?.transactionRef &&
                 ` (TID: ${client.paymentSubmission.transactionRef})`}
-              . Approve to activate full paper generator access.
+              . Approve to activate paper generator access.
             </p>
           </div>
           <button
@@ -165,6 +168,7 @@ export default function AdminClientProfilePage({
           invoices={invoices}
           emails={emails}
           reports={reports}
+          supportChats={supportChats}
           isAdminView={true}
           onClientUpdated={(updated) => setClient(updated)}
         />

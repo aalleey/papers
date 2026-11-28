@@ -1,24 +1,33 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  Building2,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   ExternalLink,
   Loader2,
+  Lock,
+  LogIn,
   MessageCircle,
   MessageSquarePlus,
   PhoneCall,
   Send,
+  ShieldCheck,
   Sparkles,
+  User,
+  UserPlus,
   X,
 } from "lucide-react";
 import {
   OFFICIAL_WHATSAPP,
   OFFICIAL_WHATSAPP_INTL,
 } from "@/components/PaymentQr";
+import { ClientAuthModal } from "@/components/ClientAuthModal";
 import type {
   SupportConversation,
   SupportMessage,
@@ -32,48 +41,42 @@ const QUICK_TOPICS = [
   "Technical Help",
 ];
 
-const VISITOR_TOKEN_KEY = "pw_support_visitor_token_v1";
-const CHAT_CACHE_KEY = "pw_support_cache_v1";
+const LEGACY_VISITOR_TOKEN_KEY = "pw_support_visitor_token_v1";
+const LEGACY_CHAT_CACHE_KEY = "pw_support_cache_v1";
 
-function getOrInitLocalVisitorToken(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    let token = window.localStorage.getItem(VISITOR_TOKEN_KEY) || "";
-    if (!token || token.length < 8) {
-      token =
-        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-          ? crypto.randomUUID()
-          : `pw-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      window.localStorage.setItem(VISITOR_TOKEN_KEY, token);
-    }
-    return token;
-  } catch {
-    return "";
-  }
+function getAccountCacheKey(userId: string) {
+  return `pw_support_user_cache_v2_${userId}`;
+}
+
+interface LinkedUserAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  academyName?: string | null;
+  planName?: string | null;
+  subscriptionStatus?: string | null;
 }
 
 export function SupportChatWidget() {
   const pathname = usePathname() || "";
+  const router = useRouter();
+
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  const [loggedUser, setLoggedUser] = useState<LinkedUserAccount | null>(null);
   const [conversation, setConversation] = useState<SupportConversation | null>(
     null
   );
+  const [conversations, setConversations] = useState<SupportConversation[]>([]);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [copiedPhone, setCopiedPhone] = useState(false);
 
-  // Pre-fill user details if logged in
-  const [loggedUser, setLoggedUser] = useState<{
-    fullName?: string;
-    email?: string;
-    phone?: string;
-  } | null>(null);
-
   // New conversation form state
-  const [userName, setUserName] = useState("");
-  const [userContact, setUserContact] = useState("");
   const [subject, setSubject] = useState("Subscription & Payment");
   const [draft, setDraft] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -81,23 +84,31 @@ export function SupportChatWidget() {
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const conversationRef = useRef<SupportConversation | null>(null);
-  conversationRef.current = conversation;
+
+  useEffect(() => {
+    conversationRef.current = conversation;
+  }, [conversation]);
 
   const hideWidget = pathname.startsWith("/admin") || pathname === "/login";
 
-  const saveCache = useCallback(
-    (conv: SupportConversation | null, msgs: SupportMessage[], token?: string) => {
-      if (typeof window === "undefined") return;
+  const saveAccountCache = useCallback(
+    (
+      userId: string,
+      conv: SupportConversation | null,
+      msgs: SupportMessage[],
+      convList: SupportConversation[]
+    ) => {
+      if (typeof window === "undefined" || !userId) return;
       try {
-        if (token && token.length >= 8) {
-          window.localStorage.setItem(VISITOR_TOKEN_KEY, token);
-        }
-        if (conv) {
-          window.localStorage.setItem(
-            CHAT_CACHE_KEY,
-            JSON.stringify({ conversation: conv, messages: msgs })
-          );
-        }
+        window.localStorage.removeItem(LEGACY_CHAT_CACHE_KEY);
+        window.localStorage.setItem(
+          getAccountCacheKey(userId),
+          JSON.stringify({
+            conversation: conv,
+            messages: msgs,
+            conversations: convList,
+          })
+        );
       } catch {
         // ignore storage quota errors
       }
@@ -105,57 +116,102 @@ export function SupportChatWidget() {
     []
   );
 
-  // Hydrate cached conversation on mount so UI is instant
-  useEffect(() => {
-    if (hideWidget || typeof window === "undefined") return;
-    try {
-      const raw = window.localStorage.getItem(CHAT_CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.conversation && Array.isArray(parsed?.messages)) {
-          setConversation(parsed.conversation);
-          setMessages(parsed.messages);
-        }
-      }
-    } catch {
-      // ignore invalid cache
-    }
-  }, [hideWidget]);
+  const clearInMemoryChatState = useCallback(() => {
+    setLoggedUser(null);
+    setConversation(null);
+    setConversations([]);
+    setMessages([]);
+    setUnreadCount(0);
+    setForceNewForm(false);
+    setErrorMsg(null);
+  }, []);
 
   const fetchChat = useCallback(
-    async (markRead: boolean) => {
+    async (markRead: boolean, targetConversationId?: string | null) => {
       if (hideWidget) return;
       try {
-        const token = getOrInitLocalVisitorToken();
-        const convId = conversationRef.current?.id || "";
+        let legacyVisitorToken = "";
+        if (typeof window !== "undefined") {
+          try {
+            legacyVisitorToken =
+              window.localStorage.getItem(LEGACY_VISITOR_TOKEN_KEY) || "";
+          } catch {
+            // ignore storage errors
+          }
+        }
+
+        const convId =
+          targetConversationId !== undefined
+            ? targetConversationId || ""
+            : conversationRef.current?.id || "";
+
         const params = new URLSearchParams();
         if (markRead) params.set("markRead", "1");
-        if (token) params.set("visitorToken", token);
         if (convId) params.set("conversationId", convId);
+        if (legacyVisitorToken) params.set("visitorToken", legacyVisitorToken);
 
         const res = await fetch(`/api/support-chat?${params.toString()}`, {
-          headers: token ? { "x-support-token": token } : undefined,
+          headers: legacyVisitorToken
+            ? { "x-support-token": legacyVisitorToken }
+            : undefined,
           cache: "no-store",
         });
         if (!res.ok) return;
         const data = await res.json();
-        if (data.conversation) {
-          const nextMsgs = Array.isArray(data.messages) ? data.messages : [];
-          setConversation(data.conversation);
-          setMessages(nextMsgs);
-          setUnreadCount(
-            markRead ? 0 : Number(data.conversation?.unreadByUser || 0)
-          );
-          saveCache(data.conversation, nextMsgs, data.visitorToken || token);
+
+        if (data.requireLogin || !data.account) {
+          clearInMemoryChatState();
+          return;
         }
+
+        const account: LinkedUserAccount = data.account;
+        setLoggedUser(account);
+
+        // Once claimed by the account, clear legacy anonymous token
+        if (typeof window !== "undefined" && legacyVisitorToken) {
+          try {
+            window.localStorage.removeItem(LEGACY_VISITOR_TOKEN_KEY);
+            window.localStorage.removeItem(LEGACY_CHAT_CACHE_KEY);
+          } catch {
+            // ignore
+          }
+        }
+
+        const nextConv: SupportConversation | null = data.conversation || null;
+        const nextList: SupportConversation[] = Array.isArray(
+          data.conversations
+        )
+          ? data.conversations
+          : nextConv
+          ? [nextConv]
+          : [];
+        const nextMsgs: SupportMessage[] = Array.isArray(data.messages)
+          ? data.messages
+          : [];
+
+        setConversation(nextConv);
+        setConversations(nextList);
+        setMessages(nextMsgs);
+        setUnreadCount(
+          markRead
+            ? nextList.reduce(
+                (sum, c) =>
+                  sum + (c.id === nextConv?.id ? 0 : Number(c.unreadByUser || 0)),
+                0
+              )
+            : Number(
+                data.totalUnread ?? nextConv?.unreadByUser ?? 0
+              )
+        );
+        saveAccountCache(account.id, nextConv, nextMsgs, nextList);
       } catch {
         // ignore transient network errors
       }
     },
-    [hideWidget, saveCache]
+    [hideWidget, clearInMemoryChatState, saveAccountCache]
   );
 
-  // Load current logged-in client & initial chat state
+  // Initial load & listen for login/logout events across the app
   useEffect(() => {
     if (hideWidget) return;
     let cancelled = false;
@@ -163,49 +219,67 @@ export function SupportChatWidget() {
     async function init() {
       setLoading(true);
       try {
-        const [meRes] = await Promise.all([
-          fetch("/api/auth/client/me").catch(() => null),
-          fetchChat(false),
-        ]);
-        if (meRes && meRes.ok) {
+        const meRes = await fetch("/api/auth/client/me", {
+          cache: "no-store",
+        }).catch(() => null);
+
+        if (!cancelled && meRes && meRes.ok) {
           const meData = await meRes.json();
-          if (!cancelled && meData.client) {
-            setLoggedUser({
-              fullName: meData.client.fullName,
-              email: meData.client.email,
-              phone: meData.client.phone,
-            });
-            setUserName(meData.client.fullName || "");
-            setUserContact(meData.client.phone || meData.client.email || "");
+          if (meData?.client?.id && typeof window !== "undefined") {
+            try {
+              const cachedRaw = window.localStorage.getItem(
+                getAccountCacheKey(meData.client.id)
+              );
+              if (cachedRaw) {
+                const parsed = JSON.parse(cachedRaw);
+                if (parsed?.conversation && Array.isArray(parsed?.messages)) {
+                  setConversation(parsed.conversation);
+                  setMessages(parsed.messages);
+                  if (Array.isArray(parsed.conversations)) {
+                    setConversations(parsed.conversations);
+                  }
+                }
+              }
+            } catch {
+              // ignore invalid cache
+            }
           }
         }
+
+        await fetchChat(false);
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
 
     init();
+
+    const handleAuthChanged = () => {
+      conversationRef.current = null;
+      fetchChat(isOpen, null);
+    };
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("pw-auth-changed", handleAuthChanged);
+    }
+
     return () => {
       cancelled = true;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pw-auth-changed", handleAuthChanged);
+      }
     };
-  }, [hideWidget, fetchChat]);
+  }, [hideWidget, pathname, fetchChat, isOpen]);
 
-  // Poll for admin replies
+  // Poll for admin replies while user is logged in
   useEffect(() => {
-    if (hideWidget) return;
+    if (hideWidget || !loggedUser) return;
     const intervalMs = isOpen ? 5000 : 25000;
     const timer = setInterval(() => {
       fetchChat(isOpen);
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [hideWidget, isOpen, fetchChat]);
-
-  // Mark read when opened & scroll to bottom
-  useEffect(() => {
-    if (isOpen) {
-      fetchChat(true);
-    }
-  }, [isOpen, fetchChat]);
+  }, [hideWidget, isOpen, loggedUser, fetchChat]);
 
   useEffect(() => {
     if (isOpen) {
@@ -228,46 +302,46 @@ export function SupportChatWidget() {
   };
 
   const buildWhatsAppHref = () => {
-    const sender = userName.trim() || loggedUser?.fullName || "Educator";
-    const contact =
-      userContact.trim() || loggedUser?.phone || loggedUser?.email || "";
+    const sender = loggedUser?.fullName || "Educator";
+    const contact = loggedUser?.phone || loggedUser?.email || "";
     const msgBody =
       draft.trim() ||
       `Assalam-o-Alaikum PaperWala Support! I need help regarding ${subject}.`;
-    const fullText = `${msgBody}\n\nName: ${sender}${
-      contact ? `\nContact: ${contact}` : ""
-    }`;
+    const fullText = `${msgBody}\n\nAccount: ${sender}${
+      contact ? `\nLogin: ${contact}` : ""
+    }${loggedUser?.academyName ? `\nInstitute: ${loggedUser.academyName}` : ""}`;
     return `https://wa.me/${OFFICIAL_WHATSAPP_INTL}?text=${encodeURIComponent(
       fullText
     )}`;
   };
 
+  const handleSelectConversation = async (convId: string) => {
+    setForceNewForm(false);
+    setErrorMsg(null);
+    await fetchChat(true, convId);
+  };
+
   const handleSend = async (e?: React.FormEvent | React.KeyboardEvent) => {
     if (e) e.preventDefault();
+    if (!loggedUser) {
+      setAuthModalOpen(true);
+      return;
+    }
+
     const content = draft.trim();
     if (!content || sending) return;
 
     setErrorMsg(null);
     setSending(true);
     try {
-      const token = getOrInitLocalVisitorToken();
-      const contactTrim = userContact.trim();
-      const isEmail = contactTrim.includes("@");
       const payload = showStarterForm
         ? {
             action: forceNewForm ? "new_conversation" : "send_message",
-            visitorToken: token,
-            userName:
-              userName.trim() || loggedUser?.fullName || "Guest Educator",
-            userEmail: isEmail ? contactTrim : loggedUser?.email || "",
-            userPhone:
-              !isEmail && contactTrim ? contactTrim : loggedUser?.phone || "",
             subject,
             content,
           }
         : {
             action: "send_message",
-            visitorToken: token,
             conversationId: conversation?.id,
             content,
           };
@@ -276,12 +350,17 @@ export function SupportChatWidget() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { "x-support-token": token } : {}),
         },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json();
+      if (res.status === 401 || data.requireLogin) {
+        clearInMemoryChatState();
+        setAuthModalOpen(true);
+        return;
+      }
+
       if (!res.ok) {
         setErrorMsg(data.error || "Could not send message.");
         return;
@@ -296,12 +375,20 @@ export function SupportChatWidget() {
           : data.message
           ? [...messages, data.message]
           : messages;
+        const nextList: SupportConversation[] = Array.isArray(
+          data.conversations
+        )
+          ? data.conversations
+          : [data.conversation];
+
         setConversation(data.conversation);
+        setConversations(nextList);
         setMessages(nextMessages);
-        saveCache(
+        saveAccountCache(
+          loggedUser.id,
           data.conversation,
           nextMessages,
-          data.visitorToken || token
+          nextList
         );
       } else {
         await fetchChat(true);
@@ -320,318 +407,435 @@ export function SupportChatWidget() {
       : "bottom-4 right-3 sm:bottom-6 sm:right-6";
 
   return (
-    <div
-      className={`fixed ${positionClass} z-[90] no-print print:hidden pointer-events-none flex flex-col items-end`}
-    >
-      {/* Chat Window */}
-      {isOpen && (
-        <div className="pointer-events-auto mb-3 w-[calc(100vw-1.5rem)] max-w-[395px] max-h-[80vh] flex flex-col rounded-3xl bg-white/98 backdrop-blur-2xl border border-slate-200/90 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                <MessageCircle className="w-5 h-5 text-white" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-black tracking-tight truncate">
-                    PaperWala Support
-                  </h3>
-                  <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
+    <>
+      <div
+        className={`fixed ${positionClass} z-[90] no-print print:hidden pointer-events-none flex flex-col items-end`}
+      >
+        {/* Chat Window */}
+        {isOpen && (
+          <div className="pointer-events-auto mb-3 w-[calc(100vw-1.5rem)] max-w-[400px] max-h-[82vh] flex flex-col rounded-3xl bg-white/98 backdrop-blur-2xl border border-slate-200/90 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-5 h-5 text-white" />
                 </div>
-                <p className="text-[11px] text-emerald-100 truncate">
-                  Live Chat &amp; Official WhatsApp ({OFFICIAL_WHATSAPP})
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              {conversation && !forceNewForm && (
-                <button
-                  type="button"
-                  onClick={() => setForceNewForm(true)}
-                  className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                  title="Start New Conversation"
-                >
-                  <MessageSquarePlus className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                aria-label="Close Support Chat"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Instant WhatsApp Support Strip (03473576122) */}
-          <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 via-teal-50/80 to-emerald-50 border-b border-emerald-200/80 flex items-center justify-between gap-2 shrink-0">
-            <div className="min-w-0">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
-                <PhoneCall className="w-3 h-3 text-emerald-600 shrink-0" />
-                <span>Official WhatsApp Support</span>
-              </div>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="font-mono text-xs font-black text-slate-900">
-                  {OFFICIAL_WHATSAPP}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyPhone}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
-                  title="Copy Official WhatsApp Number"
-                >
-                  {copiedPhone ? (
-                    <>
-                      <Check className="w-2.5 h-2.5 text-emerald-600" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-2.5 h-2.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <a
-              href={buildWhatsAppHref()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-[11px] shadow-xs transition-all shrink-0"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Chat</span>
-              <ExternalLink className="w-3 h-3 opacity-85" />
-            </a>
-          </div>
-
-          {/* Body */}
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-slate-50/80 min-h-[240px] max-h-[380px]">
-            {loading && !conversation ? (
-              <div className="py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
-                <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
-                <span className="text-xs font-semibold">
-                  Loading support chat...
-                </span>
-              </div>
-            ) : showStarterForm ? (
-              <div className="space-y-3">
-                <div className="p-3 rounded-2xl bg-white border border-emerald-100 shadow-2xs space-y-1">
-                  <div className="flex items-center gap-1.5 text-xs font-black text-emerald-800">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Assalam-o-Alaikum! How can we help?</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-sm font-black tracking-tight truncate">
+                      PaperWala Support
+                    </h3>
+                    <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Message our support team below or tap{" "}
-                    <strong className="text-emerald-700">WhatsApp Chat</strong>{" "}
-                    above ({OFFICIAL_WHATSAPP}) for instant subscription activation &amp; payment verification.
+                  <p className="text-[11px] text-emerald-100 truncate">
+                    {loggedUser
+                      ? `Linked to ${loggedUser.fullName}`
+                      : `Account Support & WhatsApp (${OFFICIAL_WHATSAPP})`}
                   </p>
                 </div>
+              </div>
 
-                {!loggedUser && (
-                  <div className="grid grid-cols-1 gap-2">
-                    <input
-                      type="text"
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                      placeholder="Your Name (e.g. Sir Ahmed)"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                    <input
-                      type="text"
-                      value={userContact}
-                      onChange={(e) => setUserContact(e.target.value)}
-                      placeholder="Your WhatsApp Number or Email (optional)"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
-                    Select Topic
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUICK_TOPICS.map((topic) => (
-                      <button
-                        key={topic}
-                        type="button"
-                        onClick={() => setSubject(topic)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                          subject === topic
-                            ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
-                        }`}
-                      >
-                        {topic}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {forceNewForm && conversation && (
+              <div className="flex items-center gap-1 shrink-0">
+                {loggedUser && conversation && !forceNewForm && (
                   <button
                     type="button"
-                    onClick={() => setForceNewForm(false)}
-                    className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                    onClick={() => setForceNewForm(true)}
+                    className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                    title="Start New Support Ticket"
                   >
-                    &larr; Back to active conversation
+                    <MessageSquarePlus className="w-4 h-4" />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label="Close Support Chat"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px]">
-                  <span className="font-bold text-slate-700 truncate">
-                    Topic:{" "}
-                    <span className="text-slate-900">{conversation.subject}</span>
+            </div>
+
+            {/* Linked User Account Identity Bar (when signed in) */}
+            {loggedUser && (
+              <div className="px-3.5 py-2 bg-slate-900 text-white flex items-center justify-between gap-2 text-[11px] shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-[10px] shrink-0">
+                    {loggedUser.fullName.charAt(0).toUpperCase()}
                   </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full font-extrabold text-[10px] shrink-0 ${
-                      conversation.status === "resolved"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-amber-100 text-amber-800"
-                    }`}
+                  <div className="min-w-0 truncate">
+                    <span className="font-extrabold text-white">
+                      {loggedUser.fullName}
+                    </span>
+                    <span className="text-slate-400 mx-1.5">&bull;</span>
+                    <span className="text-emerald-300 font-medium">
+                      {loggedUser.phone || loggedUser.email}
+                    </span>
+                  </div>
+                </div>
+                {loggedUser.planName && (
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-200 shrink-0">
+                    {loggedUser.planName}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Instant WhatsApp Support Strip (03473576122) */}
+            <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 via-teal-50/80 to-emerald-50 border-b border-emerald-200/80 flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+                  <PhoneCall className="w-3 h-3 text-emerald-600 shrink-0" />
+                  <span>Official WhatsApp Support</span>
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="font-mono text-xs font-black text-slate-900">
+                    {OFFICIAL_WHATSAPP}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyPhone}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
+                    title="Copy Official WhatsApp Number"
                   >
-                    {conversation.status === "resolved" ? "Resolved" : "Open"}
+                    {copiedPhone ? (
+                      <>
+                        <Check className="w-2.5 h-2.5 text-emerald-600" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-2.5 h-2.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <a
+                href={buildWhatsAppHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-[11px] shadow-xs transition-all shrink-0"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp Chat</span>
+                <ExternalLink className="w-3 h-3 opacity-85" />
+              </a>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-slate-50/80 min-h-[250px] max-h-[390px]">
+              {loading && !loggedUser && !conversation ? (
+                <div className="py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
+                  <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
+                  <span className="text-xs font-semibold">
+                    Checking your account session...
                   </span>
                 </div>
+              ) : !loggedUser ? (
+                /* Login-gated prompt when user is not signed in */
+                <div className="py-4 px-2 space-y-4 text-center">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+                    <Lock className="w-5 h-5" />
+                  </div>
 
-                {messages.map((msg) => {
-                  if (msg.senderRole === "system") {
+                  <div className="space-y-1.5">
+                    <h4 className="text-sm font-black text-slate-900">
+                      Sign In Required for Live Chat
+                    </h4>
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-[300px] mx-auto">
+                      Support conversations are securely linked to your{" "}
+                      <strong className="text-slate-800">PaperWala login account</strong>{" "}
+                      so you can view replies, ticket history, and subscription updates on any device.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setAuthModalOpen(true)}
+                      id="btn-support-chat-signin"
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span>Sign In to Start Chat</span>
+                    </button>
+
+                    <Link
+                      href="/register"
+                      onClick={() => setIsOpen(false)}
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-slate-800 hover:text-emerald-900 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Create New Educator Account</span>
+                    </Link>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/80 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>
+                      Need help before registering? Tap{" "}
+                      <strong className="text-emerald-700">WhatsApp Chat</strong> above.
+                    </span>
+                  </div>
+                </div>
+              ) : showStarterForm ? (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-2xl bg-white border border-emerald-100 shadow-2xs space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-black text-emerald-800">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>
+                        Assalam-o-Alaikum, {loggedUser.fullName.split(" ")[0]}!
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Your message will be linked directly to your account (
+                      <strong className="text-slate-800">
+                        {loggedUser.email}
+                      </strong>
+                      ). Select a topic below to message our support team.
+                    </p>
+                    {loggedUser.academyName && (
+                      <div className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 pt-0.5">
+                        <Building2 className="w-3 h-3 text-emerald-600" />
+                        <span>{loggedUser.academyName}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+                      Select Topic
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_TOPICS.map((topic) => (
+                        <button
+                          key={topic}
+                          type="button"
+                          onClick={() => setSubject(topic)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                            subject === topic
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
+                              : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
+                          }`}
+                        >
+                          {topic}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {forceNewForm && conversation && (
+                    <button
+                      type="button"
+                      onClick={() => setForceNewForm(false)}
+                      className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                    >
+                      &larr; Back to active conversation
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Ticket Switcher if user has multiple support tickets on their account */}
+                  {conversations.length > 1 && (
+                    <div className="relative">
+                      <select
+                        value={conversation.id}
+                        onChange={(e) => handleSelectConversation(e.target.value)}
+                        aria-label="Select support ticket"
+                        className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                      >
+                        {conversations.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.subject} ({c.status === "resolved" ? "Resolved" : "Open"})
+                            {c.unreadByUser > 0 ? ` • ${c.unreadByUser} new` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px]">
+                    <span className="font-bold text-slate-700 truncate">
+                      Topic:{" "}
+                      <span className="text-slate-900">
+                        {conversation.subject}
+                      </span>
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-extrabold text-[10px] shrink-0 ${
+                        conversation.status === "resolved"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {conversation.status === "resolved" ? "Resolved" : "Open"}
+                    </span>
+                  </div>
+
+                  {messages.map((msg) => {
+                    if (msg.senderRole === "system") {
+                      return (
+                        <div key={msg.id} className="flex justify-center">
+                          <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-900 font-medium text-center max-w-[92%] leading-relaxed">
+                            {msg.content}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const isUser = msg.senderRole === "user";
                     return (
-                      <div key={msg.id} className="flex justify-center">
-                        <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-900 font-medium text-center max-w-[92%] leading-relaxed">
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col ${
+                          isUser ? "items-end" : "items-start"
+                        }`}
+                      >
+                        <span className="text-[10px] font-bold text-slate-400 mb-0.5 px-1 flex items-center gap-1">
+                          {isUser ? (
+                            <>
+                              <User className="w-2.5 h-2.5 text-emerald-600" />
+                              <span>{loggedUser.fullName}</span>
+                            </>
+                          ) : (
+                            <span>{msg.senderName || "PaperWala Support"}</span>
+                          )}
+                        </span>
+                        <div
+                          className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed max-w-[85%] whitespace-pre-wrap break-words shadow-2xs ${
+                            isUser
+                              ? "bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-br-sm"
+                              : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
+                          }`}
+                        >
                           {msg.content}
                         </div>
                       </div>
                     );
-                  }
+                  })}
 
-                  const isUser = msg.senderRole === "user";
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`flex flex-col ${
-                        isUser ? "items-end" : "items-start"
-                      }`}
-                    >
-                      <span className="text-[10px] font-bold text-slate-400 mb-0.5 px-1">
-                        {isUser ? "You" : msg.senderName || "PaperWala Support"}
+                  {conversation.status === "resolved" && (
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] text-emerald-900">
+                      <span className="flex items-center gap-1.5 font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        Ticket marked resolved
                       </span>
-                      <div
-                        className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed max-w-[85%] whitespace-pre-wrap break-words shadow-2xs ${
-                          isUser
-                            ? "bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-br-sm"
-                            : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => setForceNewForm(true)}
+                        className="font-black text-emerald-700 hover:underline cursor-pointer"
                       >
-                        {msg.content}
-                      </div>
+                        New Ticket
+                      </button>
                     </div>
-                  );
-                })}
+                  )}
 
-                {conversation.status === "resolved" && (
-                  <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] text-emerald-900">
-                    <span className="flex items-center gap-1.5 font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      Ticket marked resolved
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setForceNewForm(true)}
-                      className="font-black text-emerald-700 hover:underline cursor-pointer"
-                    >
-                      New Chat
-                    </button>
-                  </div>
+                  <div ref={messagesEndRef} />
+                </>
+              )}
+            </div>
+
+            {/* Input Footer (only active when user is signed in) */}
+            {loggedUser && (
+              <form
+                onSubmit={handleSend}
+                className="p-3 bg-white border-t border-slate-200/80 space-y-2 shrink-0"
+              >
+                {errorMsg && (
+                  <p className="text-[11px] font-bold text-rose-600 px-1">
+                    {errorMsg}
+                  </p>
                 )}
-
-                <div ref={messagesEndRef} />
-              </>
+                <div className="flex items-end gap-2">
+                  <textarea
+                    rows={2}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend(e);
+                      }
+                    }}
+                    placeholder={
+                      showStarterForm
+                        ? "Type your question or message here..."
+                        : "Reply to PaperWala Support..."
+                    }
+                    className="flex-1 resize-none px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !draft.trim()}
+                    className="px-3.5 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-45 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+                    aria-label="Send message"
+                  >
+                    {sending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
-
-          {/* Input Footer */}
-          <form
-            onSubmit={handleSend}
-            className="p-3 bg-white border-t border-slate-200/80 space-y-2 shrink-0"
-          >
-            {errorMsg && (
-              <p className="text-[11px] font-bold text-rose-600 px-1">
-                {errorMsg}
-              </p>
-            )}
-            <div className="flex items-end gap-2">
-              <textarea
-                rows={2}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend(e);
-                  }
-                }}
-                placeholder={
-                  showStarterForm
-                    ? "Type your question or message here..."
-                    : "Reply to PaperWala Support..."
-                }
-                className="flex-1 resize-none px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-              />
-              <button
-                type="submit"
-                disabled={sending || !draft.trim()}
-                className="px-3.5 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-45 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
-                aria-label="Send message"
-              >
-                {sending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Send</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Floating Toggle Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        id="btn-support-chat-toggle"
-        aria-expanded={isOpen}
-        aria-label={isOpen ? "Close Support Chat" : "Open Support Chat"}
-        className="pointer-events-auto relative flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 hover:from-emerald-300 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_5px_0_0_#065f46,0_14px_28px_-4px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 cursor-pointer"
-      >
-        {isOpen ? (
-          <X className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-        ) : (
-          <span className="relative flex items-center justify-center">
-            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-200 ring-2 ring-emerald-600 animate-pulse" />
-          </span>
         )}
-        <span>{isOpen ? "Close Chat" : "Chat Support"}</span>
 
-        {!isOpen && unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 border-2 border-white text-white text-[10px] font-black flex items-center justify-center shadow-sm">
-            {unreadCount}
-          </span>
-        )}
-      </button>
-    </div>
+        {/* Floating Toggle Button */}
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen((prev) => {
+              const next = !prev;
+              if (next) {
+                fetchChat(true);
+              }
+              return next;
+            });
+          }}
+          id="btn-support-chat-toggle"
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Close Support Chat" : "Open Support Chat"}
+          className="pointer-events-auto relative flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 hover:from-emerald-300 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_5px_0_0_#065f46,0_14px_28px_-4px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 cursor-pointer"
+        >
+          {isOpen ? (
+            <X className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+          ) : (
+            <span className="relative flex items-center justify-center">
+              <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-200 ring-2 ring-emerald-600 animate-pulse" />
+            </span>
+          )}
+          <span>{isOpen ? "Close Chat" : "Chat Support"}</span>
+
+          {!isOpen && loggedUser && unreadCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 border-2 border-white text-white text-[10px] font-black flex items-center justify-center shadow-sm">
+              {unreadCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Inline Sign-In Modal triggered directly from Support Chat */}
+      <ClientAuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={() => {
+          setAuthModalOpen(false);
+          fetchChat(true, null);
+          router.refresh();
+        }}
+      />
+    </>
   );
 }

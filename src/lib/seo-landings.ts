@@ -54,7 +54,7 @@ export const SEO_CATEGORY_META: Record<
 
 const pricingFaq = (label: string) => ({
   q: `What does PaperWala cost for ${label} papers?`,
-  a: `You can subscribe to PaperWala's Monthly Unlimited Educator Plan for Rs. 2,000/month (50% OFF from Rs. 4,000) to generate and export unlimited print-ready PDF and editable Word (.docx) ${label} papers with your custom school logo and answer keys.`,
+  a: `You can subscribe to PaperWala for Rs. 500/month for unlimited ${label} papers in a single subject, or Rs. 1,000/month for unlimited print-ready PDF and editable Word (.docx) papers across all subjects and classes with your custom school logo and answer keys.`,
 });
 
 interface BiseBoardSpec {
@@ -555,7 +555,7 @@ export const SEO_LANDINGS: SeoLanding[] = [
     faqs: [
       {
         q: "Can academies run full 2nd Year pre-board series on PaperWala?",
-        a: "Yes. With the Rs. 2,000/month unlimited plan, academies can generate unlimited chapter-wise, half-book, and full-book pre-board papers across all 2nd Year subjects and batches.",
+        a: "Yes. With the Rs. 1,000/month All Papers plan (or Rs. 500/month per subject), academies can generate unlimited chapter-wise, half-book, and full-book pre-board papers across all 2nd Year subjects and batches.",
       },
       {
         q: "Does PaperWala include OMR bubble sheets for 2nd Year MCQ tests?",
@@ -1195,13 +1195,13 @@ export const SEO_LANDINGS: SeoLanding[] = [
       { label: "Built For", value: "Schools, Colleges, Academies & Teachers" },
       { label: "Boards", value: "All 9 Punjab BISE + Federal Board (FBISE)" },
       { label: "Classes", value: "9th, 10th, 1st Year (11th) & 2nd Year (12th)" },
-      { label: "Pricing", value: "Rs. 30 / Paper or Rs. 2,000 / Month Unlimited" },
+      { label: "Pricing", value: "Rs. 500 / Subject or Rs. 1,000 / Month All Papers" },
     ],
     points: [
       "Verified chapter-wise question bank plus AI Quick Paper from any topic, pasted text, or book photo (OCR)",
       "Saved institution template: school/academy name, monogram crest, watermark, fonts, and instructions",
       "Shuffled Paper Codes A, B, C, D with OMR bubble sheets and automatic teacher answer keys",
-      "Transparent local pricing: Rs. 30 per paper or Rs. 2,000/month unlimited papers",
+      "Transparent local pricing: Rs. 500/month per subject or Rs. 1,000/month unlimited all papers",
     ],
     syllabusDetails: {
       heading: "Used Across Every Exam Cycle in the Pakistani Academic Calendar",

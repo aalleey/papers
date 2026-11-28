@@ -82,6 +82,9 @@ export function SiteNavbar({
     try {
       await fetch("/api/auth/client/logout", { method: "POST" });
       setInternalUser(null);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("pw-auth-changed"));
+      }
       router.refresh();
     } catch (err) {
       console.error("Failed to log out:", err);

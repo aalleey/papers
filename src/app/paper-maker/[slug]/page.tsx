@@ -105,8 +105,8 @@ export default async function SeoLandingPage({
         description: page.description,
         offers: {
           "@type": "AggregateOffer",
-          lowPrice: "2000",
-          highPrice: "3000",
+          lowPrice: "500",
+          highPrice: "1000",
           priceCurrency: "PKR",
           offerCount: "2",
         },
@@ -223,7 +223,7 @@ export default async function SeoLandingPage({
               href="/pricing"
               className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-xs font-bold text-emerald-800 hover:underline"
             >
-              <span>Unlimited Plan: Rs. 2,000/mo (50% OFF)</span>
+              <span>Plans: Rs. 500/Subject or Rs. 1,000/mo All Papers</span>
             </Link>
           </div>
         </section>

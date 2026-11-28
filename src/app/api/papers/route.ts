@@ -1,23 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { supportChatDb } from "@/lib/support-chat";
 import { isPaidSubscriber } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/papers - the logged-in client's own paper history + stats
+// GET /api/papers - the logged-in client's own paper history + stats + linked support chats
 export async function GET() {
   const client = await getCurrentClient();
   if (!client) {
     return NextResponse.json({ error: "Login required.", requireLogin: true }, { status: 401 });
   }
 
-  const [papers, stats] = await Promise.all([
+  const [papers, stats, supportResult] = await Promise.all([
     db.getPapersByClient(client.id),
     db.getClientPaperStats(client.id),
+    supportChatDb.getConversationByUser(client.id, null, client.email),
   ]);
 
-  return NextResponse.json({ client, papers, stats });
+  return NextResponse.json({
+    client,
+    papers,
+    stats,
+    supportChats: supportResult.conversations,
+  });
 }
 
 // POST /api/papers - record a paper the client just generated / printed

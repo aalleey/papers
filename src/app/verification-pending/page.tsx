@@ -21,8 +21,6 @@ import {
   PaymentQr,
   OFFICIAL_WHATSAPP,
   OFFICIAL_WHATSAPP_INTL,
-  HBL_ACCOUNT_TITLE,
-  HBL_ACCOUNT_NUMBER,
 } from "@/components/PaymentQr";
 
 export default function VerificationPendingPage() {
@@ -70,6 +68,9 @@ export default function VerificationPendingPage() {
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/client/logout", { method: "POST" });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("pw-auth-changed"));
+      }
       router.push("/login");
       router.refresh();
     } catch {
@@ -231,7 +232,7 @@ export default function VerificationPendingPage() {
                     </span>
                   </div>
                   <span className="text-[10px] text-emerald-800 font-bold">
-                    HBL ({HBL_ACCOUNT_TITLE})
+                    WhatsApp Verification
                   </span>
                 </div>
 
@@ -244,6 +245,24 @@ export default function VerificationPendingPage() {
                     <div className="flex justify-between">
                       <span className="text-slate-500">Sender Account:</span>
                       <strong className="text-slate-800">{submission.senderName}</strong>
+                    </div>
+                  )}
+                  {submission.planRequested && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Selected Plan:</span>
+                      <strong className="text-slate-900">
+                        {submission.planRequested === "per_subject"
+                          ? "Per Subject Unlimited (Rs. 500/subject)"
+                          : "All Papers Monthly (Rs. 1,000/mo)"}
+                      </strong>
+                    </div>
+                  )}
+                  {submission.requestedSubjectLabels && submission.requestedSubjectLabels.length > 0 && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500 shrink-0">Subject(s):</span>
+                      <strong className="text-indigo-800 text-right">
+                        {submission.requestedSubjectLabels.join(", ")}
+                      </strong>
                     </div>
                   )}
                   {submission.amount && (

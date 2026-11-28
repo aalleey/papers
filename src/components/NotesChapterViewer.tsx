@@ -900,7 +900,7 @@ export function NotesChapterViewer({
 
               <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
                 You have viewed the {questions.length} free preview questions for this chapter. Upgrade to a{" "}
-                <strong>PaperWala Paid Subscription (Rs. 2,000 / month — 50% OFF)</strong> to unlock the remaining{" "}
+                <strong>PaperWala Paid Plan (Rs. 500/subject or Rs. 1,000/month for All Papers)</strong> to unlock the remaining{" "}
                 <strong>
                   {lockedMcqCount} Solved MCQs, {lockedShortCount} Short Questions, and {lockedLongCount} Long Questions
                 </strong>{" "}
@@ -935,8 +935,8 @@ export function NotesChapterViewer({
                 <Crown className="w-4 h-4" />
                 <span>
                   {isLoggedInFreeUser
-                    ? "Upgrade to Paid (Rs. 2,000/mo)"
-                    : "Subscribe Now (Rs. 2,000/mo)"}
+                    ? "Upgrade (From Rs. 500/mo)"
+                    : "Subscribe Now (From Rs. 500/mo)"}
                 </span>
               </Link>
 

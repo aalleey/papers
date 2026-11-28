@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, fullName, academyName, phone, password, planId } = body;
+    const { email, fullName, academyName, phone, password, planId, requestedSubjectIds } = body;
 
     if (!email || !fullName) {
       return NextResponse.json({ error: "Name and Email are required." }, { status: 400 });
@@ -29,15 +29,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedPlan: SubscriptionPlanId =
+      planId === "per_subject" ? "per_subject" : (planId as SubscriptionPlanId) || "monthly";
+    const cleanSubjectIds: string[] = Array.isArray(requestedSubjectIds)
+      ? Array.from(
+          new Set(
+            requestedSubjectIds
+              .map((v: unknown) => String(v || "").trim())
+              .filter(Boolean)
+          )
+        )
+      : [];
+
     const client = await createClientSession({
       email,
       fullName,
       academyName: academyName || "My Academy",
       phone: phone || null,
       password: password || null,
-      planId: (planId as SubscriptionPlanId) || "standard",
+      planId: normalizedPlan,
       subscription: {
         status: "pending_verification",
+        ...(normalizedPlan === "per_subject"
+          ? {
+              canAccessAllClasses: false,
+              allowedClassIds: [],
+              allowedSubjectIds: cleanSubjectIds,
+            }
+          : {}),
       },
       isVerified: false,
     });

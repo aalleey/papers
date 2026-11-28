@@ -4,9 +4,9 @@ import { SITE_URL } from "@/lib/site-url";
 const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "School & Academy Subscription Plans – Unlimited Online Paper Maker",
+  title: "School & Academy Subscription Plans – Rs. 500/Subject & Rs. 1,000/Month Unlimited",
   description:
-    "Subscribe to PaperWala for Rs. 2,000/month (50% OFF). Generate unlimited BISE & FBISE board-pattern exam papers with custom school logo, Urdu Nastaliq, PDF & Word export.",
+    "Subscribe to PaperWala starting at Rs. 500/month per subject or Rs. 1,000/month for all papers & classes. Generate unlimited BISE & FBISE board-pattern exam papers with Urdu Nastaliq, PDF & Word export.",
   keywords: [
     "online paper maker pricing Pakistan",
     "school exam software price",
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_PK",
     siteName: "PaperWala",
-    title: "School & Academy Subscription – Unlimited Paper Maker | PaperWala",
+    title: "PaperWala Pricing – Rs. 500/Subject & Rs. 1,000/Month All Papers",
     description:
-      "Get unlimited board-pattern exam paper generation for Pakistani schools, colleges, and coaching academies for Rs. 2,000/month (50% OFF).",
+      "Unlimited board-pattern exam paper generation for Pakistani schools, academies & subject teachers starting at Rs. 500/subject or Rs. 1,000/month all papers.",
     url: "/pricing",
     images: [
       {
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "School & Academy Subscription – Unlimited Paper Maker | PaperWala",
+    title: "PaperWala Pricing – Rs. 500/Subject & Rs. 1,000/Month All Papers",
     description:
-      "Subscribe to PaperWala for Rs. 2,000/month (50% OFF). Generate unlimited BISE & FBISE board-pattern exam papers with custom school logo, PDF & Word export.",
+      "Get unlimited exam paper generation for Rs. 500/subject/month or Rs. 1,000/month for all classes & subjects with PDF and Word (.docx) export.",
     images: ["/twitter-image"],
   },
 };
@@ -56,20 +56,30 @@ const pricingJsonLd = {
       "url": `${siteUrl}/pricing`,
       "name": "School & Academy Subscription Plans – PaperWala Online Paper Maker",
       "description":
-        "Unlimited online paper making subscription for Pakistani schools, colleges, and coaching academies at Rs. 2,000/month (50% OFF).",
+        "Unlimited online paper making plans: Rs. 500/month per subject unlimited or Rs. 1,000/month for all classes and subjects.",
       "mainEntity": {
         "@type": "OfferCatalog",
         "name": "PaperWala Educator & School Subscription Plans",
         "itemListElement": [
           {
             "@type": "Offer",
-            "name": "Monthly Unlimited Educator Plan",
+            "name": "Per Subject Unlimited Plan",
             "description":
-              "Unlimited board-pattern exam papers, AI Quick Paper Maker, Bilingual translator, custom school header & Word/PDF export for 30 days.",
-            "price": "2000",
+              "Unlimited board-pattern paper generation for any chosen subject with custom school branding, Word (.docx) & 1-page A4 PDF export for 30 days.",
+            "price": "500",
             "priceCurrency": "PKR",
             "availability": "https://schema.org/InStock",
-            "url": `${siteUrl}/pricing`,
+            "url": `${siteUrl}/pricing?plan=per_subject`,
+          },
+          {
+            "@type": "Offer",
+            "name": "All Papers Monthly Unlimited Plan",
+            "description":
+              "Unlimited board-pattern exam papers across all classes & subjects, AI Quick Paper Maker, Bilingual translator, custom school header & Word/PDF export for 30 days.",
+            "price": "1000",
+            "priceCurrency": "PKR",
+            "availability": "https://schema.org/InStock",
+            "url": `${siteUrl}/pricing?plan=monthly`,
           },
         ],
       },

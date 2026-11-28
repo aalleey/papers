@@ -1,35 +1,105 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import crypto from "crypto";
 import { getCurrentClient, getCurrentUser, isCurrentUserAdmin } from "@/lib/auth";
-import { supportChatDb } from "@/lib/support-chat";
+import { db } from "@/lib/db";
+import { supportChatDb, type SupportConversation } from "@/lib/support-chat";
+import type { ClientUser } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const SUPPORT_COOKIE = "pm_support_token";
 
-async function getOrCreateVisitorToken(
-  fallbackToken?: string | null
-): Promise<{ token: string; isNew: boolean }> {
-  const cookieStore = await cookies();
-  const existing = cookieStore.get(SUPPORT_COOKIE)?.value;
-  if (existing && existing.length >= 8) {
-    return { token: existing, isNew: false };
-  }
-  if (fallbackToken && fallbackToken.trim().length >= 8) {
-    return { token: fallbackToken.trim(), isNew: true };
-  }
-  return { token: crypto.randomUUID(), isNew: true };
+interface LinkedAccountProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  academyName: string | null;
+  planName: string | null;
+  subscriptionStatus: string | null;
 }
 
-function attachSupportCookie(res: NextResponse, token: string) {
-  res.cookies.set(SUPPORT_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 90,
-  });
-  return res;
+async function resolveAuthenticatedAccount(): Promise<LinkedAccountProfile | null> {
+  const client = await getCurrentClient();
+  if (client) {
+    return {
+      id: client.id,
+      fullName: client.fullName || "Educator",
+      email: client.email,
+      phone: client.phone || null,
+      academyName: client.academyName || null,
+      planName: client.subscription?.planName || null,
+      subscriptionStatus: client.subscription?.status || null,
+    };
+  }
+
+  const authUser = await getCurrentUser();
+  if (authUser) {
+    const linkedClient = authUser.email
+      ? await db.getClientByEmail(authUser.email)
+      : null;
+    if (linkedClient) {
+      return {
+        id: linkedClient.id,
+        fullName: linkedClient.fullName || authUser.fullName || "Educator",
+        email: linkedClient.email,
+        phone: linkedClient.phone || null,
+        academyName: linkedClient.academyName || null,
+        planName: linkedClient.subscription?.planName || null,
+        subscriptionStatus: linkedClient.subscription?.status || null,
+      };
+    }
+
+    return {
+      id: authUser.id,
+      fullName: authUser.fullName || authUser.email || "Educator",
+      email: authUser.email,
+      phone: null,
+      academyName: authUser.role === "admin" ? "PaperWala Administration" : null,
+      planName: authUser.role === "admin" ? "Administrator" : null,
+      subscriptionStatus: "active",
+    };
+  }
+
+  return null;
+}
+
+function enrichConversationWithClient(
+  conv: SupportConversation,
+  clientsMap: Map<string, ClientUser>,
+  clientsByEmail: Map<string, ClientUser>
+): SupportConversation {
+  const matchedClient =
+    (conv.userId ? clientsMap.get(conv.userId) : undefined) ||
+    (conv.userEmail ? clientsByEmail.get(conv.userEmail.toLowerCase()) : undefined);
+
+  if (!matchedClient) return conv;
+
+  return {
+    ...conv,
+    userId: conv.userId || matchedClient.id,
+    userName: matchedClient.fullName || conv.userName,
+    userEmail: matchedClient.email || conv.userEmail || null,
+    userPhone: matchedClient.phone || conv.userPhone || null,
+    academyName: matchedClient.academyName || conv.academyName || null,
+    planName: matchedClient.subscription?.planName || conv.planName || null,
+    subscriptionStatus:
+      matchedClient.subscription?.status || conv.subscriptionStatus || null,
+  };
+}
+
+async function buildClientMaps(): Promise<{
+  byId: Map<string, ClientUser>;
+  byEmail: Map<string, ClientUser>;
+}> {
+  const allClients = await db.getClients();
+  const byId = new Map<string, ClientUser>();
+  const byEmail = new Map<string, ClientUser>();
+  for (const c of allClients) {
+    byId.set(c.id, c);
+    if (c.email) byEmail.set(c.email.toLowerCase(), c);
+  }
+  return { byId, byEmail };
 }
 
 // GET /api/support-chat
@@ -47,6 +117,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const { byId, byEmail } = await buildClientMaps();
     const conversationId = searchParams.get("conversationId");
     if (conversationId) {
       const { conversation, messages } =
@@ -61,43 +132,65 @@ export async function GET(req: NextRequest) {
         await supportChatDb.markRead(conversationId, "admin");
         conversation.unreadByAdmin = 0;
       }
-      return NextResponse.json({ conversation, messages });
+      return NextResponse.json({
+        conversation: enrichConversationWithClient(conversation, byId, byEmail),
+        messages,
+      });
     }
 
     const status = searchParams.get("status") || "all";
-    const [filtered, all] = await Promise.all([
+    const userIdFilter = searchParams.get("userId")?.trim() || "";
+    const [filteredRaw, allRaw] = await Promise.all([
       supportChatDb.listAllConversations(status),
       supportChatDb.listAllConversations("all"),
     ]);
 
+    const enrichedFiltered = filteredRaw
+      .map((c) => enrichConversationWithClient(c, byId, byEmail))
+      .filter((c) => !userIdFilter || c.userId === userIdFilter);
+    const enrichedAll = allRaw.map((c) =>
+      enrichConversationWithClient(c, byId, byEmail)
+    );
+
     const stats = {
-      total: all.length,
-      open: all.filter((c) => c.status === "open").length,
-      resolved: all.filter((c) => c.status === "resolved").length,
-      unread: all.reduce((sum, c) => sum + (c.unreadByAdmin || 0), 0),
+      total: enrichedAll.length,
+      open: enrichedAll.filter((c) => c.status === "open").length,
+      resolved: enrichedAll.filter((c) => c.status === "resolved").length,
+      unread: enrichedAll.reduce((sum, c) => sum + (c.unreadByAdmin || 0), 0),
     };
 
-    return NextResponse.json({ conversations: filtered, stats });
+    return NextResponse.json({ conversations: enrichedFiltered, stats });
   }
 
-  // Visitor / Educator Query
-  const client = await getCurrentClient();
+  // Logged-in User Support Chat Query (strictly tied to user login account)
+  const account = await resolveAuthenticatedAccount();
+  if (!account) {
+    return NextResponse.json({
+      requireLogin: true,
+      account: null,
+      conversation: null,
+      conversations: [],
+      messages: [],
+    });
+  }
+
+  // Migrate any legacy unlinked visitor conversation from this browser into the user's account
   const cookieStore = await cookies();
-  const cookieToken = cookieStore.get(SUPPORT_COOKIE)?.value || "";
-  const queryToken =
+  const legacyCookieToken = cookieStore.get(SUPPORT_COOKIE)?.value || "";
+  const legacyHeaderToken =
     searchParams.get("visitorToken") || req.headers.get("x-support-token") || "";
-  const visitorToken = cookieToken || queryToken;
-  const conversationId = searchParams.get("conversationId") || null;
-
-  if (!visitorToken && !client?.id && !conversationId) {
-    return NextResponse.json({ conversation: null, messages: [] });
+  const legacyToken = legacyCookieToken || legacyHeaderToken;
+  if (legacyToken && !legacyToken.startsWith("user:")) {
+    await supportChatDb.claimVisitorConversationsForUser(legacyToken, account);
   }
 
-  const { conversation, messages } = await supportChatDb.getConversationByVisitor(
-    visitorToken || (client?.id ? `user:${client.id}` : ""),
-    client?.id || null,
-    conversationId
-  );
+  const conversationId = searchParams.get("conversationId") || null;
+  const { conversation, messages, conversations } =
+    await supportChatDb.getConversationByUser(
+      account.id,
+      conversationId,
+      account.email
+    );
 
   if (
     conversation &&
@@ -106,15 +199,37 @@ export async function GET(req: NextRequest) {
   ) {
     await supportChatDb.markRead(conversation.id, "user");
     conversation.unreadByUser = 0;
+    const targetInList = conversations.find((c) => c.id === conversation.id);
+    if (targetInList) targetInList.unreadByUser = 0;
   }
 
-  const res = NextResponse.json({
-    conversation,
-    messages,
-    visitorToken: conversation?.visitorToken || visitorToken || undefined,
+  const totalUnread = conversations.reduce(
+    (sum, c) => sum + Number(c.unreadByUser || 0),
+    0
+  );
+
+  const enrichOwn = (c: SupportConversation): SupportConversation => ({
+    ...c,
+    userId: account.id,
+    userName: account.fullName,
+    userEmail: account.email || c.userEmail || null,
+    userPhone: account.phone || c.userPhone || null,
+    academyName: account.academyName || c.academyName || null,
+    planName: account.planName || c.planName || null,
+    subscriptionStatus: account.subscriptionStatus || c.subscriptionStatus || null,
   });
-  if (!cookieToken && (conversation?.visitorToken || visitorToken)) {
-    attachSupportCookie(res, conversation?.visitorToken || visitorToken);
+
+  const res = NextResponse.json({
+    requireLogin: false,
+    account,
+    conversation: conversation ? enrichOwn(conversation) : null,
+    conversations: conversations.map(enrichOwn),
+    messages,
+    totalUnread,
+  });
+
+  if (legacyCookieToken) {
+    res.cookies.delete(SUPPORT_COOKIE);
   }
   return res;
 }
@@ -158,10 +273,15 @@ export async function POST(req: NextRequest) {
           { status: 404 }
         );
       }
-      const updated = await supportChatDb.getConversationWithMessages(conversationId);
+      const [updated, { byId, byEmail }] = await Promise.all([
+        supportChatDb.getConversationWithMessages(conversationId),
+        buildClientMaps(),
+      ]);
       return NextResponse.json({
         message,
-        conversation: updated.conversation,
+        conversation: updated.conversation
+          ? enrichConversationWithClient(updated.conversation, byId, byEmail)
+          : null,
         messages: updated.messages,
       });
     }
@@ -184,16 +304,24 @@ export async function POST(req: NextRequest) {
           { status: 404 }
         );
       }
-      return NextResponse.json({ conversation: updated });
+      const { byId, byEmail } = await buildClientMaps();
+      return NextResponse.json({
+        conversation: enrichConversationWithClient(updated, byId, byEmail),
+      });
     }
 
-    // 3. Visitor / Educator Send Message or Start New Conversation
-    const client = await getCurrentClient();
-    const clientTokenHint =
-      typeof body.visitorToken === "string"
-        ? body.visitorToken
-        : req.headers.get("x-support-token");
-    const { token, isNew } = await getOrCreateVisitorToken(clientTokenHint);
+    // 3. Authenticated User Send Message or Start New Conversation
+    const account = await resolveAuthenticatedAccount();
+    if (!account) {
+      return NextResponse.json(
+        {
+          error: "Please sign in to your PaperWala account to use Chat Support.",
+          requireLogin: true,
+        },
+        { status: 401 }
+      );
+    }
+
     const content = String(body.content || "").trim();
     if (!content) {
       return NextResponse.json(
@@ -207,74 +335,74 @@ export async function POST(req: NextRequest) {
       typeof body.conversationId === "string" && body.conversationId.trim()
         ? body.conversationId.trim()
         : null;
-    let existingConv = null;
 
+    let existingConv: SupportConversation | null = null;
     if (!forceNew) {
-      const lookup = await supportChatDb.getConversationByVisitor(
-        token,
-        client?.id || null,
+      const lookup = await supportChatDb.getConversationByUser(
+        account.id,
         requestedConvId
       );
       existingConv = lookup.conversation;
     }
 
+    // Ensure strict ownership: user can only post to a conversation owned by their account
     if (
       existingConv &&
+      existingConv.userId === account.id &&
       (!requestedConvId || requestedConvId === existingConv.id)
     ) {
-      const senderName =
-        client?.fullName ||
-        existingConv.userName ||
-        String(body.userName || "Guest Educator");
+      await supportChatDb.syncConversationUserMetadata(existingConv.id, account);
+
       const message = await supportChatDb.addMessage({
         conversationId: existingConv.id,
         senderRole: "user",
-        senderName,
+        senderName: account.fullName,
         content: content.slice(0, 2000),
       });
 
-      const updated = await supportChatDb.getConversationWithMessages(
-        existingConv.id
-      );
+      const { conversation: updatedConv, messages, conversations } =
+        await supportChatDb.getConversationByUser(account.id, existingConv.id);
 
-      const res = NextResponse.json({
-        conversation: updated.conversation || existingConv,
-        messages: updated.messages,
+      const finalConv = updatedConv || existingConv;
+      return NextResponse.json({
+        account,
+        conversation: {
+          ...finalConv,
+          academyName: account.academyName,
+          planName: account.planName,
+          subscriptionStatus: account.subscriptionStatus,
+        },
+        conversations,
+        messages,
         message,
-        visitorToken: existingConv.visitorToken || token,
       });
-      if (isNew) attachSupportCookie(res, existingConv.visitorToken || token);
-      return res;
     }
 
-    // Create new conversation
-    const userName =
-      client?.fullName || String(body.userName || "").trim() || "Guest Educator";
-    const userEmail =
-      client?.email || (String(body.userEmail || "").trim() || null);
-    const userPhone =
-      client?.phone || (String(body.userPhone || "").trim() || null);
+    // Create new conversation linked to the logged-in user's account
     const subject = String(body.subject || "").trim() || "General Support";
-
     const created = await supportChatDb.createConversationWithMessage({
-      visitorToken: token,
-      userId: client?.id || null,
-      userName,
-      userEmail,
-      userPhone,
+      visitorToken: `user:${account.id}`,
+      userId: account.id,
+      userName: account.fullName,
+      userEmail: account.email,
+      userPhone: account.phone,
+      academyName: account.academyName,
+      planName: account.planName,
+      subscriptionStatus: account.subscriptionStatus,
       subject,
       content: content.slice(0, 2000),
     });
 
-    const res = NextResponse.json(
+    const conversations = await supportChatDb.listUserConversations(account.id);
+
+    return NextResponse.json(
       {
+        account,
         ...created,
-        visitorToken: token,
+        conversations,
       },
       { status: 201 }
     );
-    if (isNew) attachSupportCookie(res, token);
-    return res;
   } catch (err: unknown) {
     const message =
       err instanceof Error ? err.message : "Failed to process chat message.";

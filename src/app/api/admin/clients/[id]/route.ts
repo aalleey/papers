@@ -88,6 +88,13 @@ export async function PUT(
         canUnlimitedExport: basePlan.canUnlimitedExport,
         canAccessAllClasses: basePlan.canAccessAllClasses,
         maxQuestionsPerPaper: basePlan.maxQuestionsPerPaper,
+        allowedSubjectIds:
+          basePlan.planId === "per_subject"
+            ? targetSub.allowedSubjectIds && targetSub.allowedSubjectIds.length > 0
+              ? targetSub.allowedSubjectIds
+              : client.paymentSubmission?.requestedSubjectIds || []
+            : [],
+        allowedClassIds: basePlan.planId === "monthly" ? [] : targetSub.allowedClassIds || [],
       };
       if (basePlan.expiresAt) targetSub.expiresAt = basePlan.expiresAt;
       if (basePlan.paperCredits !== undefined) targetSub.paperCredits = basePlan.paperCredits;
@@ -127,6 +134,28 @@ export async function PUT(
       }
       if (permissions.canAccessAllClasses !== undefined) {
         targetSub.canAccessAllClasses = Boolean(permissions.canAccessAllClasses);
+      }
+      if (permissions.allowedClassIds !== undefined) {
+        targetSub.allowedClassIds = Array.isArray(permissions.allowedClassIds)
+          ? Array.from(
+              new Set(
+                permissions.allowedClassIds
+                  .map((v: unknown) => String(v || "").trim())
+                  .filter(Boolean)
+              )
+            )
+          : [];
+      }
+      if (permissions.allowedSubjectIds !== undefined) {
+        targetSub.allowedSubjectIds = Array.isArray(permissions.allowedSubjectIds)
+          ? Array.from(
+              new Set(
+                permissions.allowedSubjectIds
+                  .map((v: unknown) => String(v || "").trim())
+                  .filter(Boolean)
+              )
+            )
+          : [];
       }
       if (permissions.maxQuestionsPerPaper !== undefined) {
         targetSub.maxQuestionsPerPaper = Number(permissions.maxQuestionsPerPaper);

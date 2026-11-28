@@ -7,12 +7,14 @@ import { ClientProfileView } from "@/components/ClientProfileView";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { ClientUser, PaperRecord, ClientPaperStats } from "@/lib/types";
+import type { SupportConversation } from "@/lib/support-chat";
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [client, setClient] = useState<ClientUser | null>(null);
   const [papers, setPapers] = useState<PaperRecord[]>([]);
   const [stats, setStats] = useState<ClientPaperStats | null>(null);
+  const [supportChats, setSupportChats] = useState<SupportConversation[]>([]);
   const [showAuth, setShowAuth] = useState(false);
 
   async function load() {
@@ -24,6 +26,7 @@ export default function ProfilePage() {
         setClient(data.client);
         setPapers(data.papers);
         setStats(data.stats);
+        setSupportChats(Array.isArray(data.supportChats) ? data.supportChats : []);
       } else {
         setClient(null);
       }
@@ -43,6 +46,10 @@ export default function ProfilePage() {
     setClient(null);
     setPapers([]);
     setStats(null);
+    setSupportChats([]);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("pw-auth-changed"));
+    }
   }
 
   return (
@@ -79,7 +86,12 @@ export default function ProfilePage() {
             </Link>
           </div>
         ) : (
-          <ClientProfileView client={client} papers={papers} stats={stats} />
+          <ClientProfileView
+            client={client}
+            papers={papers}
+            stats={stats}
+            supportChats={supportChats}
+          />
         )}
       </main>
 

@@ -48,6 +48,10 @@ export default function LoginPage() {
         return;
       }
 
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("pw-auth-changed"));
+      }
+
       // If default admin, show choice options
       if (
         data.isAdmin ||

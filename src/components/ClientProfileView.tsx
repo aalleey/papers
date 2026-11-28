@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   FileText,
   CalendarDays,
@@ -37,8 +37,16 @@ import {
   ExternalLink,
   AlertTriangle,
   LayoutTemplate,
+  MessageCircle,
 } from "lucide-react";
+import Link from "next/link";
+import type { SupportConversation } from "@/lib/support-chat";
 import { PaperTemplateSettings } from "@/components/PaperTemplateSettings";
+import {
+  ClassSubjectAccessPicker,
+  type ClassSubjectAccessValue,
+} from "@/components/admin/ClassSubjectAccessPicker";
+import { getSubscriptionAccessScope } from "@/lib/curriculum-access";
 import {
   ClientUser,
   PaperRecord,
@@ -46,6 +54,9 @@ import {
   InvoiceRecord,
   EmailRecord,
   QuestionReportRecord,
+  ClassItem,
+  Course,
+  Subject,
 } from "@/lib/types";
 
 interface Props {
@@ -55,6 +66,7 @@ interface Props {
   invoices?: InvoiceRecord[];
   emails?: EmailRecord[];
   reports?: QuestionReportRecord[];
+  supportChats?: SupportConversation[];
   isAdminView?: boolean;
   onClientUpdated?: (updated: ClientUser) => void;
 }
@@ -100,6 +112,7 @@ export function ClientProfileView({
   invoices = [],
   emails = [],
   reports = [],
+  supportChats = [],
   isAdminView = false,
   onClientUpdated,
 }: Props) {
@@ -113,6 +126,54 @@ export function ClientProfileView({
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Class & Subject access state for Permissions tab
+  const [curriculumClasses, setCurriculumClasses] = useState<ClassItem[]>([]);
+  const [curriculumCourses, setCurriculumCourses] = useState<Course[]>([]);
+  const [curriculumSubjects, setCurriculumSubjects] = useState<Subject[]>([]);
+  const [accessDraft, setAccessDraft] = useState<ClassSubjectAccessValue>({
+    canAccessAllClasses: client.subscription.canAccessAllClasses !== false,
+    allowedClassIds: Array.isArray(client.subscription.allowedClassIds)
+      ? client.subscription.allowedClassIds
+      : [],
+    allowedSubjectIds: Array.isArray(client.subscription.allowedSubjectIds)
+      ? client.subscription.allowedSubjectIds
+      : [],
+  });
+
+  useEffect(() => {
+    setAccessDraft({
+      canAccessAllClasses: client.subscription.canAccessAllClasses !== false,
+      allowedClassIds: Array.isArray(client.subscription.allowedClassIds)
+        ? client.subscription.allowedClassIds
+        : [],
+      allowedSubjectIds: Array.isArray(client.subscription.allowedSubjectIds)
+        ? client.subscription.allowedSubjectIds
+        : [],
+    });
+  }, [
+    client.id,
+    client.subscription.canAccessAllClasses,
+    client.subscription.allowedClassIds,
+    client.subscription.allowedSubjectIds,
+  ]);
+
+  useEffect(() => {
+    if (activeTab !== "permissions" || curriculumClasses.length > 0) return;
+    Promise.all([
+      fetch("/api/classes").then((r) => (r.ok ? r.json() : { classes: [] })),
+      fetch("/api/courses").then((r) => (r.ok ? r.json() : { courses: [] })),
+      fetch("/api/subjects").then((r) => (r.ok ? r.json() : { subjects: [] })),
+    ])
+      .then(([clsData, crsData, subData]) => {
+        if (Array.isArray(clsData.classes)) setCurriculumClasses(clsData.classes);
+        if (Array.isArray(crsData.courses)) setCurriculumCourses(crsData.courses);
+        if (Array.isArray(subData.subjects)) setCurriculumSubjects(subData.subjects);
+      })
+      .catch(() => {
+        // ignore curriculum fetch error
+      });
+  }, [activeTab, curriculumClasses.length]);
 
   const sub = client.subscription;
   const isPending = sub.status === "pending_verification" || client.isVerified === false;
@@ -732,7 +793,7 @@ export function ClientProfileView({
             { id: "papers", label: `Paper History (${papers.length})`, icon: FileText },
             ...(isAdminView ? [] : [{ id: "template", label: "Paper Template", icon: LayoutTemplate }]),
             { id: "billing", label: `Billing & Raast (${invoices.length + (client.paymentSubmission ? 1 : 0)})`, icon: Receipt },
-            { id: "communications", label: `Emails & Reports (${emails.length + reports.length})`, icon: Mail },
+            { id: "communications", label: `Support, Emails & Reports (${supportChats.length + emails.length + reports.length})`, icon: MessageCircle },
             { id: "permissions", label: "Entitlements & Access", icon: ShieldCheck },
           ].map((t) => {
             const Icon = t.icon;
@@ -1129,7 +1190,7 @@ export function ClientProfileView({
                   <span>Raast Payment Verification Details</span>
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Official PaperWala Payment WhatsApp: <strong className="font-mono text-slate-800">03473576122</strong> &bull; HBL Account: <strong className="font-mono text-slate-800">11727901764099</strong>
+                  Official PaperWala Payment WhatsApp: <strong className="font-mono text-slate-800">03473576122</strong> (all payment details are provided via WhatsApp)
                 </p>
               </div>
             </div>
@@ -1145,7 +1206,7 @@ export function ClientProfileView({
                 <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
                   <span className="text-[10px] font-bold uppercase text-emerald-700 block">Amount Transferred</span>
                   <span className="text-base font-black text-emerald-950 mt-0.5 block">
-                    Rs. {client.paymentSubmission.amount || "2,000"}
+                    Rs. {client.paymentSubmission.amount || "1,000"}
                   </span>
                 </div>
                 <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
@@ -1225,11 +1286,97 @@ export function ClientProfileView({
       )}
 
       {/* =====================================================================
-          TAB 4: COMMUNICATIONS & QUESTION REPORTS
+          TAB 4: SUPPORT CHATS, COMMUNICATIONS & QUESTION REPORTS
           ===================================================================== */}
       {activeTab === "communications" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Transactional Emails Sent */}
+        <div className="space-y-5">
+          {/* Linked Account Support Chat Tickets */}
+          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>Linked Support Chat Tickets ({supportChats.length})</span>
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Live support conversations tied directly to {client.fullName}&apos;s login account
+                </p>
+              </div>
+              {isAdminView ? (
+                <Link
+                  href="/admin/support"
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Open Support Inbox</span>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const toggle = document.getElementById("btn-support-chat-toggle");
+                    if (toggle) toggle.click();
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Open Live Chat</span>
+                </button>
+              )}
+            </div>
+
+            {supportChats.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-400">
+                No support chat tickets created from this account yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                {supportChats.map((sc) => (
+                  <div
+                    key={sc.id}
+                    className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-black text-slate-900 truncate">
+                          {sc.subject}
+                        </span>
+                        {!isAdminView && sc.unreadByUser > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
+                            {sc.unreadByUser} new
+                          </span>
+                        )}
+                        {isAdminView && sc.unreadByAdmin > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
+                            {sc.unreadByAdmin} unread
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 line-clamp-1">
+                        {sc.lastMessagePreview || "No messages yet"}
+                      </p>
+                      <div className="text-[10px] text-slate-400">
+                        Last activity: {fmtDate(sc.lastMessageAt)} {fmtTime(sc.lastMessageAt)}
+                      </div>
+                    </div>
+                    <span
+                      className={`self-start sm:self-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
+                        sc.status === "resolved"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {sc.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Transactional Emails Sent */}
           <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -1320,6 +1467,7 @@ export function ClientProfileView({
               </div>
             )}
           </div>
+          </div>
         </div>
       )}
 
@@ -1394,6 +1542,110 @@ export function ClientProfileView({
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Class-wise & Per-Subject Access Section */}
+          <div className="pt-2 space-y-3">
+            {isAdminView && onClientUpdated ? (
+              <div className="space-y-3">
+                <ClassSubjectAccessPicker
+                  value={accessDraft}
+                  onChange={setAccessDraft}
+                  classes={curriculumClasses}
+                  courses={curriculumCourses}
+                  subjects={curriculumSubjects}
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={actionLoading !== null}
+                    onClick={() =>
+                      handleQuickAdminUpdate(
+                        {
+                          permissions: {
+                            canAccessAllClasses: accessDraft.canAccessAllClasses,
+                            allowedClassIds: accessDraft.allowedClassIds,
+                            allowedSubjectIds: accessDraft.allowedSubjectIds,
+                          },
+                        },
+                        "Saved Class & Subject access permissions!"
+                      )
+                    }
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-black shadow-sm cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Save Class &amp; Subject Access</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              (() => {
+                const scope = getSubscriptionAccessScope(sub);
+                const allowedClassNames = curriculumClasses
+                  .filter((c) => scope.allowedClassIds.includes(c.id))
+                  .map((c) => c.name);
+                const allowedSubjectNames = curriculumSubjects
+                  .filter((s) => scope.allowedSubjectIds.includes(s.id))
+                  .map((s) => s.name);
+
+                return (
+                  <div className="p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-indigo-600" />
+                        <span>Assigned Classes &amp; Subjects Scope</span>
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 text-indigo-800 border border-indigo-200">
+                        {scope.mode === "all"
+                          ? "All Classes & Subjects"
+                          : scope.mode === "classes"
+                          ? "Class-wise Plan"
+                          : "Subject-wise Plan"}
+                      </span>
+                    </div>
+                    {scope.mode === "all" ? (
+                      <p className="text-xs text-slate-600">
+                        You have full access to generate papers for <strong>all classes and all subjects</strong>.
+                      </p>
+                    ) : scope.mode === "classes" ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {allowedClassNames.length > 0 ? (
+                          allowedClassNames.map((name) => (
+                            <span
+                              key={name}
+                              className="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-900 text-xs font-bold"
+                            >
+                              {name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-amber-800 font-semibold">
+                            No classes assigned yet. Contact PaperWala Support (03473576122).
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {allowedSubjectNames.length > 0 ? (
+                          allowedSubjectNames.map((name) => (
+                            <span
+                              key={name}
+                              className="px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-violet-900 text-xs font-bold"
+                            >
+                              {name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-amber-800 font-semibold">
+                            No subjects assigned yet. Contact PaperWala Support (03473576122).
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
+            )}
           </div>
         </div>
       )}

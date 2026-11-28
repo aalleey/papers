@@ -618,7 +618,7 @@ export default function PaperEditorPage() {
     if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
       setSubModalTitle("No Paper Credits Left");
       setSubModalSubtitle(
-        "You have used all your Go as you pay credits (Rs. 30 per paper). Buy more or switch to Standard / Annual for unlimited papers."
+        "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
       );
       setSubModalHighlight("standard");
       setShowSubModal(true);
@@ -1185,7 +1185,7 @@ export default function PaperEditorPage() {
                   }}
                   className="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-xs font-bold transition-all text-center cursor-pointer"
                 >
-                  Go as you pay Demo (Rs. 30)
+                  Per Subject Demo (Rs. 500)
                 </button>
               </div>
             </div>
@@ -1231,36 +1231,50 @@ export default function PaperEditorPage() {
             </p>
           </div>
 
-          <div className="max-w-lg mx-auto w-full">
-            <div className="bg-slate-800/90 border-2 border-emerald-500 rounded-3xl p-6 flex flex-col justify-between shadow-2xl shadow-emerald-950/60 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md">
-                UNLIMITED PAPER PRINTING &amp; EXPORT
-              </div>
-              <div className="space-y-3 text-center pt-2">
-                <span className="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">30 Days Full Access</span>
-                <h3 className="font-extrabold text-white text-xl">Monthly Subscription</h3>
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="text-slate-500 line-through text-base font-bold">Rs. 4,000</span>
-                  <span className="text-3xl sm:text-4xl font-black text-white">Rs. 2,000</span>
-                  <span className="text-xs font-semibold text-slate-400">/ month</span>
-                  <span className="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full ml-1">50% OFF</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            <div className="bg-slate-800/90 border border-indigo-400/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+              <div className="space-y-2.5 text-center pt-1">
+                <span className="text-[10px] font-extrabold text-indigo-300 uppercase tracking-wider">Single Subject &bull; 30 Days</span>
+                <h3 className="font-extrabold text-white text-lg">Per Subject Unlimited</h3>
+                <div className="flex items-baseline justify-center gap-1.5 pt-1">
+                  <span className="text-3xl font-black text-white">Rs. 500</span>
+                  <span className="text-xs font-semibold text-slate-400">/ subject</span>
                 </div>
-                <p className="text-xs text-slate-300 max-w-sm mx-auto">
-                  Print and export unlimited exam papers, answer keys, bubble sheets, and customize with your academy crest &amp; header.
+                <p className="text-xs text-slate-300">
+                  Unlimited paper printing &amp; Word/PDF exports for your selected subject with academy branding.
                 </p>
               </div>
-              <button
-                onClick={() => {
-                  setSubModalTitle("Subscribe to Monthly Plan (Rs. 2,000)");
-                  setSubModalSubtitle("Enjoy 30 days of unlimited paper printing and exports with your academy branding.");
-                  setSubModalHighlight("monthly");
-                  setShowSubModal(true);
-                }}
-                className="mt-6 w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-95 text-center flex items-center justify-center gap-2 cursor-pointer"
+              <Link
+                href="/pricing?plan=per_subject"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm transition-all shadow-lg text-center flex items-center justify-center gap-2"
+              >
+                <Crown className="w-4 h-4 fill-white" />
+                <span>Per Subject (Rs. 500)</span>
+              </Link>
+            </div>
+
+            <div className="bg-slate-800/90 border-2 border-emerald-500 rounded-3xl p-5 flex flex-col justify-between shadow-2xl shadow-emerald-950/60 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+                ALL CLASSES &amp; SUBJECTS
+              </div>
+              <div className="space-y-2.5 text-center pt-2">
+                <span className="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">30 Days Full Access</span>
+                <h3 className="font-extrabold text-white text-lg">All Papers Monthly</h3>
+                <div className="flex items-baseline justify-center gap-1.5 pt-1">
+                  <span className="text-3xl font-black text-white">Rs. 1,000</span>
+                  <span className="text-xs font-semibold text-slate-400">/ month</span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Print and export unlimited exam papers across all classes &amp; subjects with answer keys and academy crest.
+                </p>
+              </div>
+              <Link
+                href="/pricing?plan=monthly"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
                 <Crown className="w-4 h-4 fill-slate-950" />
-                <span>Subscribe Monthly (Rs. 2,000)</span>
-              </button>
+                <span>All Papers (Rs. 1,000)</span>
+              </Link>
             </div>
           </div>
 

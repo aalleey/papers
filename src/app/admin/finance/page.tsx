@@ -22,7 +22,7 @@ export default function FinancePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [form, setForm] = useState({ clientId: "", description: "PaperWala subscription", amount: "2000", dueDate: "", notes: "", status: "draft" });
+  const [form, setForm] = useState({ clientId: "", description: "PaperWala subscription", amount: "1000", dueDate: "", notes: "", status: "draft" });
 
   const load = async () => {
     setLoading(true);

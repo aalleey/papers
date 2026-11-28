@@ -118,8 +118,8 @@ export default function Home() {
           "Pakistan's #1 online paper maker and board pattern exam generator for schools, colleges, and academies. Create 9th, 10th, 1st Year & 2nd Year test papers with Urdu Nastaliq, KaTeX Math, 1-page A4 PDF print, and editable Word (.docx) download.",
         "offers": {
           "@type": "AggregateOffer",
-          "lowPrice": "2000",
-          "highPrice": "3000",
+          "lowPrice": "500",
+          "highPrice": "1000",
           "priceCurrency": "PKR",
           "offerCount": "2",
         },
@@ -393,8 +393,8 @@ export default function Home() {
                       {clientUser
                         ? isPaidSubscriber(clientUser)
                           ? `Active Plan: ${clientUser.subscription.planName}`
-                          : `Current: ${clientUser.subscription.planName} (Paid monthly subscription required to generate)`
-                        : "Monthly Subscription: Rs. 2,000/month &bull; Unlimited Papers &bull; 30 Days Access"}
+                          : `Current: ${clientUser.subscription.planName} (Paid subscription required to generate)`
+                        : "Rs. 500/mo Per Subject • Rs. 1,000/mo All Papers (Unlimited)"}
                     </span>
                   </div>
 
@@ -416,7 +416,7 @@ export default function Home() {
                         className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-700/25 transition-all"
                       >
                         <Crown className="w-4 h-4 fill-white" />
-                        <span>Subscribe to Generate (Rs. 2,000/mo)</span>
+                        <span>Subscribe (From Rs. 500/mo)</span>
                         <ArrowRight className="w-4 h-4" />
                       </Link>
                     )
@@ -428,7 +428,7 @@ export default function Home() {
                         className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-md shadow-emerald-700/25 transition-all"
                       >
                         <Crown className="w-3.5 h-3.5 fill-white" />
-                        <span>View Monthly Plan (Rs. 2,000)</span>
+                        <span>View Plans (From Rs. 500)</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                       <button
@@ -459,8 +459,8 @@ export default function Home() {
                   <div className="text-[11px] text-slate-500 font-medium">A, B, C, D Shuffled</div>
                 </div>
                 <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                  <div className="text-xl sm:text-2xl font-black text-emerald-700">Rs. 2,000/mo</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Unlimited Monthly Access</div>
+                  <div className="text-xl sm:text-2xl font-black text-emerald-700">Rs. 500–1,000</div>
+                  <div className="text-[11px] text-slate-500 font-medium">Subject or All Papers / mo</div>
                 </div>
               </div>
             </div>
@@ -1507,7 +1507,7 @@ export default function Home() {
                 Start Generating Exam Papers Today
               </h2>
               <p className="text-xs sm:text-sm text-emerald-100">
-                Join thousands of Pakistani schools &amp; academies saving 10+ hours every examination cycle. Unlimited Monthly Subscription is only Rs. 2,000 / month (50% OFF).
+                Join thousands of Pakistani schools &amp; academies saving 10+ hours every examination cycle. Plans start at Rs. 500/subject/mo or Rs. 1,000/month for unlimited papers across all subjects.
               </p>
             </div>
 
@@ -1526,7 +1526,7 @@ export default function Home() {
                   className="px-8 py-3.5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-black text-sm shadow-md transition-all flex items-center gap-2"
                 >
                   <Crown className="w-4 h-4 text-emerald-900 fill-emerald-900" />
-                  <span>Subscribe to Generate (Rs. 2,000/mo)</span>
+                  <span>View Plans (From Rs. 500/mo)</span>
                 </Link>
               )}
               {!clientUser && (

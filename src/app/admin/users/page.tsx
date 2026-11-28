@@ -51,8 +51,17 @@ import {
   InvoiceRecord,
   EmailRecord,
   QuestionReportRecord,
+  ClassItem,
+  Course,
+  Subject,
 } from "@/lib/types";
+import type { SupportConversation } from "@/lib/support-chat";
 import { ClientProfileView } from "@/components/ClientProfileView";
+import {
+  ClassSubjectAccessPicker,
+  type ClassSubjectAccessValue,
+} from "@/components/admin/ClassSubjectAccessPicker";
+import { formatAccessScopeBadge } from "@/lib/curriculum-access";
 
 interface StatsData {
   total: number;
@@ -101,6 +110,7 @@ export default function AdminUsersPage() {
     invoices: InvoiceRecord[];
     emails: EmailRecord[];
     reports: QuestionReportRecord[];
+    supportChats: SupportConversation[];
   } | null>(null);
 
   // Edit Modal State
@@ -131,7 +141,14 @@ export default function AdminUsersPage() {
   const [permFullBoard, setPermFullBoard] = useState(false);
   const [permUnlimitedExport, setPermUnlimitedExport] = useState(false);
   const [permAllClasses, setPermAllClasses] = useState(true);
+  const [permAllowedClassIds, setPermAllowedClassIds] = useState<string[]>([]);
+  const [permAllowedSubjectIds, setPermAllowedSubjectIds] = useState<string[]>([]);
   const [permMaxQuestions, setPermMaxQuestions] = useState(10);
+
+  // Curriculum metadata for Class-wise & Subject-wise access picker
+  const [curriculumClasses, setCurriculumClasses] = useState<ClassItem[]>([]);
+  const [curriculumCourses, setCurriculumCourses] = useState<Course[]>([]);
+  const [curriculumSubjects, setCurriculumSubjects] = useState<Subject[]>([]);
 
   // Add Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -143,6 +160,11 @@ export default function AdminUsersPage() {
   const [addAcademyName, setAddAcademyName] = useState("");
   const [addPlanId, setAddPlanId] = useState<SubscriptionPlanId>("standard");
   const [addNotes, setAddNotes] = useState("");
+  const [addAccessScope, setAddAccessScope] = useState<ClassSubjectAccessValue>({
+    canAccessAllClasses: true,
+    allowedClassIds: [],
+    allowedSubjectIds: [],
+  });
   const [savingAdd, setSavingAdd] = useState(false);
 
   // Delete Confirmation State
@@ -196,6 +218,22 @@ export default function AdminUsersPage() {
     loadClients();
   }, [searchTerm, filterPlan, filterStatus]);
 
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/classes").then((r) => (r.ok ? r.json() : { classes: [] })),
+      fetch("/api/courses").then((r) => (r.ok ? r.json() : { courses: [] })),
+      fetch("/api/subjects").then((r) => (r.ok ? r.json() : { subjects: [] })),
+    ])
+      .then(([clsData, crsData, subData]) => {
+        if (Array.isArray(clsData.classes)) setCurriculumClasses(clsData.classes);
+        if (Array.isArray(crsData.courses)) setCurriculumCourses(crsData.courses);
+        if (Array.isArray(subData.subjects)) setCurriculumSubjects(subData.subjects);
+      })
+      .catch(() => {
+        // ignore curriculum fetch failure
+      });
+  }, []);
+
   // Open Inline Rich Profile Dossier Modal
   const handleOpenDossier = async (clientId: string) => {
     setInspectingClientId(clientId);
@@ -212,6 +250,7 @@ export default function AdminUsersPage() {
         invoices: data.invoices || [],
         emails: data.emails || [],
         reports: data.reports || [],
+        supportChats: data.supportChats || [],
       });
     } catch (err) {
       showToast("Failed to load educator profile dossier", "error");
@@ -244,7 +283,13 @@ export default function AdminUsersPage() {
     setPermAnswerKey(Boolean(c.subscription.canExportAnswerKey));
     setPermFullBoard(Boolean(c.subscription.canFullBoardPaper));
     setPermUnlimitedExport(Boolean(c.subscription.canUnlimitedExport));
-    setPermAllClasses(Boolean(c.subscription.canAccessAllClasses));
+    setPermAllClasses(c.subscription.canAccessAllClasses !== false);
+    setPermAllowedClassIds(
+      Array.isArray(c.subscription.allowedClassIds) ? c.subscription.allowedClassIds : []
+    );
+    setPermAllowedSubjectIds(
+      Array.isArray(c.subscription.allowedSubjectIds) ? c.subscription.allowedSubjectIds : []
+    );
     setPermMaxQuestions(c.subscription.maxQuestionsPerPaper || 10);
   };
 
@@ -263,8 +308,8 @@ export default function AdminUsersPage() {
   const handlePlanChangeInEdit = (newPlan: SubscriptionPlanId) => {
     setEditPlanId(newPlan);
     const now = new Date();
-    if (newPlan === "annual") {
-      const exp = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+    if (newPlan === "per_subject") {
+      const exp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       setEditExpiresAt(exp.toISOString().substring(0, 10));
       setEditPaperCredits(999999);
       setPermAutoBoard(true);
@@ -272,10 +317,11 @@ export default function AdminUsersPage() {
       setPermAnswerKey(true);
       setPermFullBoard(true);
       setPermUnlimitedExport(true);
-      setPermAllClasses(true);
+      setPermAllClasses(false);
       setPermMaxQuestions(100);
-    } else if (newPlan === "standard") {
-      const exp = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
+    } else if (newPlan === "monthly" || newPlan === "standard" || newPlan === "annual") {
+      const days = newPlan === "annual" ? 365 : 30;
+      const exp = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
       setEditExpiresAt(exp.toISOString().substring(0, 10));
       setEditPaperCredits(999999);
       setPermAutoBoard(true);
@@ -284,6 +330,8 @@ export default function AdminUsersPage() {
       setPermFullBoard(true);
       setPermUnlimitedExport(true);
       setPermAllClasses(true);
+      setPermAllowedClassIds([]);
+      setPermAllowedSubjectIds([]);
       setPermMaxQuestions(100);
     } else if (newPlan === "pay_as_you_go" || newPlan === "pay_per_paper") {
       setEditExpiresAt("");
@@ -338,6 +386,8 @@ export default function AdminUsersPage() {
             canFullBoardPaper: permFullBoard,
             canUnlimitedExport: permUnlimitedExport,
             canAccessAllClasses: permAllClasses,
+            allowedClassIds: permAllowedClassIds,
+            allowedSubjectIds: permAllowedSubjectIds,
             maxQuestionsPerPaper: Number(permMaxQuestions) || 10,
           },
         }),
@@ -377,6 +427,11 @@ export default function AdminUsersPage() {
           academyName: addAcademyName.trim() || null,
           planId: addPlanId,
           notes: addNotes.trim() || null,
+          permissions: {
+            canAccessAllClasses: addAccessScope.canAccessAllClasses,
+            allowedClassIds: addAccessScope.allowedClassIds,
+            allowedSubjectIds: addAccessScope.allowedSubjectIds,
+          },
         }),
       });
 
@@ -392,6 +447,11 @@ export default function AdminUsersPage() {
       setShowAddPassword(false);
       setAddAcademyName("");
       setAddNotes("");
+      setAddAccessScope({
+        canAccessAllClasses: true,
+        allowedClassIds: [],
+        allowedSubjectIds: [],
+      });
       await loadClients();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to register educator";
@@ -897,9 +957,10 @@ export default function AdminUsersPage() {
           >
             <option value="all">All Subscription Plans</option>
             <option value="free">Free (Rs. 0)</option>
-            <option value="pay_as_you_go">Go as you pay (Rs. 30)</option>
-            <option value="standard">Standard (Rs. 2000)</option>
-            <option value="annual">Annual Premium (Rs. 3000)</option>
+            <option value="per_subject">Per Subject (Rs. 500)</option>
+            <option value="monthly">All Papers Monthly (Rs. 1,000)</option>
+            <option value="standard">Legacy Standard</option>
+            <option value="annual">Legacy Annual</option>
           </select>
         </div>
       </div>
@@ -1737,6 +1798,28 @@ export default function AdminUsersPage() {
                                 </span>
                               )}
 
+                              {(() => {
+                                const scopeBadge = formatAccessScopeBadge(
+                                  c.subscription,
+                                  curriculumClasses,
+                                  curriculumSubjects
+                                );
+                                return (
+                                  <span
+                                    title={scopeBadge.detail || scopeBadge.label}
+                                    className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${
+                                      scopeBadge.mode === "all"
+                                        ? "bg-emerald-500/10 text-emerald-800 border-emerald-500/20"
+                                        : scopeBadge.mode === "classes"
+                                        ? "bg-blue-500/10 text-blue-800 border-blue-500/20"
+                                        : "bg-violet-500/10 text-violet-800 border-violet-500/20"
+                                    }`}
+                                  >
+                                    {scopeBadge.label}
+                                  </span>
+                                );
+                              })()}
+
                               <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200/80 tabular-nums">
                                 Max {c.subscription.maxQuestionsPerPaper} Qs
                               </span>
@@ -1887,6 +1970,7 @@ export default function AdminUsersPage() {
                   invoices={dossierData.invoices}
                   emails={dossierData.emails}
                   reports={dossierData.reports}
+                  supportChats={dossierData.supportChats}
                   isAdminView={true}
                   onClientUpdated={(updated) => {
                     setDossierData((prev) => (prev ? { ...prev, client: updated } : prev));
@@ -2067,8 +2151,8 @@ export default function AdminUsersPage() {
                     <label className="block font-bold text-slate-700 mb-1.5">
                       Select Subscription Tier:
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {(["free", "pay_as_you_go", "standard", "annual"] as SubscriptionPlanId[]).map(
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(["free", "per_subject", "monthly"] as SubscriptionPlanId[]).map(
                         (pid) => {
                           const meta = PLAN_METADATA[pid];
                           const isSelected = editPlanId === pid;
@@ -2286,22 +2370,22 @@ export default function AdminUsersPage() {
                       />
                     </label>
 
-                    <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                      <div>
-                        <span className="font-bold text-slate-900 block">
-                          Cross-Class Access (9th &amp; 10th Curriculum)
-                        </span>
-                        <span className="text-[11px] text-slate-500">
-                          Grant access across all classes and future subjects
-                        </span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={permAllClasses}
-                        onChange={(e) => setPermAllClasses(e.target.checked)}
-                        className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                    </label>
+                    {/* Class-wise & Per-Subject Access Control */}
+                    <ClassSubjectAccessPicker
+                      value={{
+                        canAccessAllClasses: permAllClasses,
+                        allowedClassIds: permAllowedClassIds,
+                        allowedSubjectIds: permAllowedSubjectIds,
+                      }}
+                      onChange={(next) => {
+                        setPermAllClasses(next.canAccessAllClasses);
+                        setPermAllowedClassIds(next.allowedClassIds);
+                        setPermAllowedSubjectIds(next.allowedSubjectIds);
+                      }}
+                      classes={curriculumClasses}
+                      courses={curriculumCourses}
+                      subjects={curriculumSubjects}
+                    />
 
                     <div className="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
                       <div>
@@ -2458,13 +2542,23 @@ export default function AdminUsersPage() {
                   className="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500/20"
                 >
                   <option value="monthly">
-                    Monthly Subscription (Rs. 2000 / Month - Unlimited)
+                    All Papers Monthly (Rs. 1,000 / Month - All Subjects)
                   </option>
-                  <option value="standard">Standard Plan (Rs. 2000 - 6 Months)</option>
-                  <option value="annual">Annual Premium Plan (Rs. 3000 - 1 Year)</option>
+                  <option value="per_subject">
+                    Per Subject Unlimited (Rs. 500 / Subject - 1 Month)
+                  </option>
                   <option value="free">Free Plan (Browse Only)</option>
                 </select>
               </div>
+
+              <ClassSubjectAccessPicker
+                value={addAccessScope}
+                onChange={setAddAccessScope}
+                classes={curriculumClasses}
+                courses={curriculumCourses}
+                subjects={curriculumSubjects}
+                compact
+              />
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Notes / Reference</label>

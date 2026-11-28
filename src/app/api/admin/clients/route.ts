@@ -79,7 +79,17 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { email, fullName, academyName, phone, password, planId, subscription, notes } = body;
+    const {
+      email,
+      fullName,
+      academyName,
+      phone,
+      password,
+      planId,
+      subscription,
+      permissions,
+      notes,
+    } = body;
 
     if (!email || !fullName) {
       return NextResponse.json(
@@ -97,6 +107,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const mergedSubscriptionOverride =
+      subscription || permissions
+        ? {
+            ...(subscription || {}),
+            ...(permissions?.canAccessAllClasses !== undefined
+              ? { canAccessAllClasses: Boolean(permissions.canAccessAllClasses) }
+              : {}),
+            ...(Array.isArray(permissions?.allowedClassIds)
+              ? {
+                  allowedClassIds: Array.from(
+                    new Set(
+                      permissions.allowedClassIds
+                        .map((v: unknown) => String(v || "").trim())
+                        .filter(Boolean)
+                    )
+                  ),
+                }
+              : {}),
+            ...(Array.isArray(permissions?.allowedSubjectIds)
+              ? {
+                  allowedSubjectIds: Array.from(
+                    new Set(
+                      permissions.allowedSubjectIds
+                        .map((v: unknown) => String(v || "").trim())
+                        .filter(Boolean)
+                    )
+                  ),
+                }
+              : {}),
+          }
+        : undefined;
+
     const client = await db.saveClient({
       email,
       fullName,
@@ -104,7 +146,7 @@ export async function POST(req: NextRequest) {
       phone: phone || null,
       password: password || "eduPass" + Math.floor(1000 + Math.random() * 9000),
       planId: (planId as SubscriptionPlanId) || "free",
-      subscription: subscription || undefined,
+      subscription: mergedSubscriptionOverride,
       notes: notes || null,
     });
 

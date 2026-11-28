@@ -259,7 +259,7 @@ export default async function NotesHubPage() {
               href="/pricing"
               className="px-5 py-3 rounded-xl bg-emerald-950/60 hover:bg-emerald-950 text-white border border-emerald-400/30 font-bold text-xs sm:text-sm"
             >
-              Subscribe (Rs. 2,000/mo)
+              Subscribe (From Rs. 500/mo)
             </Link>
           </div>
         </section>

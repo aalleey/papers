@@ -14,6 +14,9 @@ export interface SupportConversation {
   userName: string;
   userEmail?: string | null;
   userPhone?: string | null;
+  academyName?: string | null;
+  planName?: string | null;
+  subscriptionStatus?: string | null;
   subject: string;
   status: SupportConversationStatus;
   unreadByAdmin: number;
@@ -171,7 +174,7 @@ function mapSupabaseConversation(row: Record<string, unknown>): SupportConversat
     id: String(row.id),
     visitorToken: String(row.visitor_token || ""),
     userId: row.user_id ? String(row.user_id) : null,
-    userName: String(row.user_name || "Guest Educator"),
+    userName: String(row.user_name || "Educator"),
     userEmail: row.user_email ? String(row.user_email) : null,
     userPhone: row.user_phone ? String(row.user_phone) : null,
     subject: String(row.subject || "General Support"),
@@ -202,11 +205,169 @@ function mapSupabaseMessage(row: Record<string, unknown>): SupportMessage {
 }
 
 export const supportChatDb = {
+  /**
+   * Claims any unlinked conversation started on this browser (`visitorToken`)
+   * and binds it to the authenticated user's login account (`userId`).
+   */
+  async claimVisitorConversationsForUser(
+    visitorToken: string,
+    user: {
+      id: string;
+      fullName: string;
+      email?: string | null;
+      phone?: string | null;
+      academyName?: string | null;
+      planName?: string | null;
+      subscriptionStatus?: string | null;
+    }
+  ): Promise<void> {
+    if (!visitorToken || !user.id) return;
+    const now = new Date().toISOString();
+
+    const supabase = createAdminSupabaseClient();
+    if (supabase) {
+      try {
+        await supabase
+          .from("support_conversations")
+          .update({
+            user_id: user.id,
+            user_name: user.fullName,
+            user_email: user.email || null,
+            user_phone: user.phone || null,
+            visitor_token: `user:${user.id}`,
+            updated_at: now,
+          })
+          .eq("visitor_token", visitorToken)
+          .is("user_id", null);
+      } catch {
+        // Fallback to persistent store
+      }
+    }
+
+    const store = await readPersistentStore();
+    let changed = false;
+    for (const conv of store.conversations) {
+      if (conv.visitorToken === visitorToken && !conv.userId) {
+        conv.userId = user.id;
+        conv.userName = user.fullName;
+        conv.userEmail = user.email || conv.userEmail || null;
+        conv.userPhone = user.phone || conv.userPhone || null;
+        conv.academyName = user.academyName || conv.academyName || null;
+        conv.planName = user.planName || conv.planName || null;
+        conv.subscriptionStatus =
+          user.subscriptionStatus || conv.subscriptionStatus || null;
+        conv.visitorToken = `user:${user.id}`;
+        conv.updatedAt = now;
+        changed = true;
+      }
+    }
+    if (changed) {
+      await writePersistentStore(store);
+    }
+  },
+
+  /**
+   * Lists all support conversations strictly owned by the authenticated user (`userId`),
+   * optionally claiming legacy unlinked conversations matching `userEmail`.
+   */
+  async listUserConversations(
+    userId: string,
+    userEmail?: string | null
+  ): Promise<SupportConversation[]> {
+    if (!userId) return [];
+    const normalizedEmail = userEmail ? userEmail.trim().toLowerCase() : null;
+
+    const supabase = createAdminSupabaseClient();
+    if (supabase) {
+      try {
+        if (normalizedEmail) {
+          await supabase
+            .from("support_conversations")
+            .update({ user_id: userId, visitor_token: `user:${userId}` })
+            .ilike("user_email", normalizedEmail)
+            .is("user_id", null);
+        }
+
+        const { data, error } = await supabase
+          .from("support_conversations")
+          .select("*")
+          .eq("user_id", userId)
+          .order("updated_at", { ascending: false });
+
+        if (!error && data) {
+          return data.map(mapSupabaseConversation);
+        }
+      } catch {
+        // Fallback to persistent store
+      }
+    }
+
+    const store = await readPersistentStore();
+    if (normalizedEmail) {
+      let dirty = false;
+      for (const c of store.conversations) {
+        if (
+          !c.userId &&
+          c.userEmail &&
+          c.userEmail.trim().toLowerCase() === normalizedEmail
+        ) {
+          c.userId = userId;
+          c.visitorToken = `user:${userId}`;
+          dirty = true;
+        }
+      }
+      if (dirty) {
+        await writePersistentStore(store);
+      }
+    }
+
+    return store.conversations
+      .filter((c) => c.userId === userId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  },
+
+  /**
+   * Fetches the active or requested conversation strictly belonging to `userId`.
+   */
+  async getConversationByUser(
+    userId: string,
+    conversationId?: string | null,
+    userEmail?: string | null
+  ): Promise<{
+    conversation: SupportConversation | null;
+    messages: SupportMessage[];
+    conversations: SupportConversation[];
+  }> {
+    if (!userId) {
+      return { conversation: null, messages: [], conversations: [] };
+    }
+
+    const conversations = await this.listUserConversations(userId, userEmail);
+    const active = conversationId
+      ? conversations.find((c) => c.id === conversationId) || conversations[0] || null
+      : conversations[0] || null;
+
+    if (!active) {
+      return { conversation: null, messages: [], conversations: [] };
+    }
+
+    const { messages } = await this.getConversationWithMessages(active.id);
+    return { conversation: active, messages, conversations };
+  },
+
   async getConversationByVisitor(
     visitorToken: string,
     userId?: string | null,
     conversationId?: string | null
   ): Promise<{ conversation: SupportConversation | null; messages: SupportMessage[] }> {
+    if (userId) {
+      const { conversation, messages } = await this.getConversationByUser(
+        userId,
+        conversationId
+      );
+      return { conversation, messages };
+    }
+
     const supabase = createAdminSupabaseClient();
     if (supabase) {
       try {
@@ -217,13 +378,9 @@ export const supportChatDb = {
           .limit(1);
 
         if (conversationId) {
-          query = query.eq("id", conversationId);
-        } else if (userId && visitorToken) {
-          query = query.or(`visitor_token.eq.${visitorToken},user_id.eq.${userId}`);
-        } else if (userId) {
-          query = query.eq("user_id", userId);
+          query = query.eq("id", conversationId).eq("visitor_token", visitorToken);
         } else {
-          query = query.eq("visitor_token", visitorToken);
+          query = query.eq("visitor_token", visitorToken).is("user_id", null);
         }
 
         const { data: convRows, error } = await query;
@@ -251,9 +408,9 @@ export const supportChatDb = {
     const matched = store.conversations
       .filter(
         (c) =>
-          (conversationId && c.id === conversationId) ||
-          (visitorToken && c.visitorToken === visitorToken) ||
-          (userId && c.userId === userId)
+          !c.userId &&
+          ((conversationId && c.id === conversationId && c.visitorToken === visitorToken) ||
+            (!conversationId && visitorToken && c.visitorToken === visitorToken))
       )
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
@@ -335,19 +492,66 @@ export const supportChatDb = {
     return { conversation: conv, messages };
   },
 
+  async syncConversationUserMetadata(
+    conversationId: string,
+    user: {
+      id: string;
+      fullName: string;
+      email?: string | null;
+      phone?: string | null;
+      academyName?: string | null;
+      planName?: string | null;
+      subscriptionStatus?: string | null;
+    }
+  ): Promise<void> {
+    const supabase = createAdminSupabaseClient();
+    if (supabase) {
+      try {
+        await supabase
+          .from("support_conversations")
+          .update({
+            user_id: user.id,
+            user_name: user.fullName,
+            user_email: user.email || null,
+            user_phone: user.phone || null,
+          })
+          .eq("id", conversationId);
+        return;
+      } catch {
+        // Fallback to persistent store
+      }
+    }
+
+    const store = await readPersistentStore();
+    const conv = store.conversations.find((c) => c.id === conversationId);
+    if (!conv) return;
+    conv.userId = user.id;
+    conv.userName = user.fullName;
+    conv.userEmail = user.email || conv.userEmail || null;
+    conv.userPhone = user.phone || conv.userPhone || null;
+    conv.academyName = user.academyName || conv.academyName || null;
+    conv.planName = user.planName || conv.planName || null;
+    conv.subscriptionStatus =
+      user.subscriptionStatus || conv.subscriptionStatus || null;
+    await writePersistentStore(store);
+  },
+
   async createConversationWithMessage(input: {
     visitorToken: string;
-    userId?: string | null;
+    userId: string;
     userName: string;
     userEmail?: string | null;
     userPhone?: string | null;
+    academyName?: string | null;
+    planName?: string | null;
+    subscriptionStatus?: string | null;
     subject: string;
     content: string;
   }): Promise<{ conversation: SupportConversation; messages: SupportMessage[] }> {
     const now = new Date().toISOString();
     const preview = input.content.slice(0, 140);
     const autoReplyText =
-      "Assalam-o-Alaikum! Thank you for messaging PaperWala Support. Our team has received your message and will reply shortly. For instant payment verification or urgent help, you can also tap the WhatsApp button above (03473576122).";
+      "Assalam-o-Alaikum! Thank you for messaging PaperWala Support. Your ticket is linked to your educator account and our team will reply shortly. For instant payment verification or urgent help, you can also tap the WhatsApp button above (03473576122).";
 
     const supabase = createAdminSupabaseClient();
     if (supabase) {
@@ -355,8 +559,8 @@ export const supportChatDb = {
         const { data: convRow, error: convErr } = await supabase
           .from("support_conversations")
           .insert({
-            visitor_token: input.visitorToken,
-            user_id: input.userId || null,
+            visitor_token: input.visitorToken || `user:${input.userId}`,
+            user_id: input.userId,
             user_name: input.userName,
             user_email: input.userEmail || null,
             user_phone: input.userPhone || null,
@@ -373,7 +577,12 @@ export const supportChatDb = {
           .single();
 
         if (!convErr && convRow) {
-          const conv = mapSupabaseConversation(convRow);
+          const conv: SupportConversation = {
+            ...mapSupabaseConversation(convRow),
+            academyName: input.academyName || null,
+            planName: input.planName || null,
+            subscriptionStatus: input.subscriptionStatus || null,
+          };
           const { data: msgRows } = await supabase
             .from("support_messages")
             .insert([
@@ -407,11 +616,14 @@ export const supportChatDb = {
     const store = await readPersistentStore();
     const conv: SupportConversation = {
       id: crypto.randomUUID(),
-      visitorToken: input.visitorToken,
-      userId: input.userId || null,
+      visitorToken: input.visitorToken || `user:${input.userId}`,
+      userId: input.userId,
       userName: input.userName,
       userEmail: input.userEmail || null,
       userPhone: input.userPhone || null,
+      academyName: input.academyName || null,
+      planName: input.planName || null,
+      subscriptionStatus: input.subscriptionStatus || null,
       subject: input.subject,
       status: "open",
       unreadByAdmin: 1,

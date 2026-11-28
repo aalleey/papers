@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { supportChatDb } from "@/lib/support-chat";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/admin/clients/[id]/papers - admin view of a client's profile + paper history
+// GET /api/admin/clients/[id]/papers - admin view of a client's profile + paper history + support chats
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -20,12 +21,13 @@ export async function GET(
     return NextResponse.json({ error: "Client not found." }, { status: 404 });
   }
 
-  const [papers, stats, allInvoices, emails, allReports] = await Promise.all([
+  const [papers, stats, allInvoices, emails, allReports, supportResult] = await Promise.all([
     db.getPapersByClient(id),
     db.getClientPaperStats(id),
     db.getInvoices(500),
     db.getEmailsByRecipient(client.email),
     db.getQuestionReports(),
+    supportChatDb.getConversationByUser(id, null, client.email),
   ]);
 
   const invoices = allInvoices.filter(
@@ -38,5 +40,13 @@ export async function GET(
       (rep.reporterEmail && rep.reporterEmail.toLowerCase() === client.email.toLowerCase())
   );
 
-  return NextResponse.json({ client, papers, stats, invoices, emails, reports });
+  return NextResponse.json({
+    client,
+    papers,
+    stats,
+    invoices,
+    emails,
+    reports,
+    supportChats: supportResult.conversations,
+  });
 }

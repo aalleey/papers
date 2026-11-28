@@ -79,6 +79,9 @@ export function ClientAuthModal({
           return;
         }
         onSuccess(data.client);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("pw-auth-changed"));
+        }
         onClose();
       }
     } catch {
@@ -161,6 +164,9 @@ export function ClientAuthModal({
                   type="button"
                   onClick={() => {
                     onSuccess(adminClient);
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new Event("pw-auth-changed"));
+                    }
                     onClose();
                   }}
                   className="w-full py-3 px-4 bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-black text-xs rounded-2xl shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.4),inset_0_2px_2px_rgba(255,255,255,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-center gap-2 group transition-all cursor-pointer"

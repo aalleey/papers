@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS public.support_conversations (
 CREATE INDEX IF NOT EXISTS idx_support_conversations_visitor
   ON public.support_conversations(visitor_token, updated_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_support_conversations_user
+  ON public.support_conversations(user_id, updated_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_support_conversations_status
   ON public.support_conversations(status, last_message_at DESC);
 

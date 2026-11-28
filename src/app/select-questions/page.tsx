@@ -23,6 +23,7 @@ import { getUrduTranslation } from "@/lib/urdu-translations";
 import { SubscriptionModal } from "@/components/SubscriptionModal";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { BrandLogo } from "@/components/BrandLogo";
+import type { AccessControlInfo } from "@/lib/curriculum-access";
 import {
   ChevronUp,
   ChevronDown,
@@ -100,6 +101,7 @@ export default function SelectQuestionsPage() {
   const [currentChapter, setCurrentChapter] = useState<Chapter | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+  const [accessControl, setAccessControl] = useState<AccessControlInfo | null>(null);
 
   // Step-by-step Class -> Subject -> Chapter selector wizard state
   const [wizardMode, setWizardMode] = useState<boolean>(true);
@@ -271,33 +273,38 @@ export default function SelectQuestionsPage() {
 
       const data = await res.json();
 
-      // 1. Process Classes & Courses
-      if (data.classes?.length) {
-        setClassesList(data.classes);
-      }
-      if (data.courses?.length) {
-        setCoursesList(data.courses);
+      // 1. Process Classes, Courses & Access Scope
+      const rawClasses: ClassItem[] = Array.isArray(data.classes) ? data.classes : [];
+      const rawCourses: Course[] = Array.isArray(data.courses) ? data.courses : [];
+      setClassesList(rawClasses);
+      setCoursesList(rawCourses);
+      if (data.accessControl) {
+        setAccessControl(data.accessControl);
       }
 
       // 2. Process All Subjects
-      const rawSubjects: Subject[] = data.subjects || [];
+      const rawSubjects: Subject[] = Array.isArray(data.subjects) ? data.subjects : [];
       setAllSubjectsList(rawSubjects);
 
-      // Determine active class
-      let activeClass = targetClassId;
-      if (!activeClass && data.classes?.length) {
+      // Determine active class (must be within user's allowed classes)
+      let activeClass = rawClasses.some((c) => c.id === targetClassId) ? targetClassId : "";
+      if (!activeClass && rawClasses.length > 0) {
         // Find if targetSubId belongs to a course with a class
         if (targetSubId) {
           const matchedSub = rawSubjects.find((s) => s.id === targetSubId);
-          if (matchedSub && data.courses) {
-            const matchedCourse = data.courses.find((c: Course) => c.id === matchedSub.course_id);
-            if (matchedCourse) activeClass = matchedCourse.class_id;
+          if (matchedSub && rawCourses.length > 0) {
+            const matchedCourse = rawCourses.find((c: Course) => c.id === matchedSub.course_id);
+            if (matchedCourse && rawClasses.some((cls) => cls.id === matchedCourse.class_id)) {
+              activeClass = matchedCourse.class_id;
+            }
           }
         }
         if (!activeClass) {
-          // Default to class 10 if exists, or first class
-          const class10 = data.classes.find((c: ClassItem) => c.numeric_order === 10 || c.name.includes("10"));
-          activeClass = class10 ? class10.id : data.classes[0].id;
+          // Default to class 10 if exists, or first allowed class
+          const class10 = rawClasses.find(
+            (c: ClassItem) => c.numeric_order === 10 || c.name.includes("10")
+          );
+          activeClass = class10 ? class10.id : rawClasses[0].id;
         }
       }
       setSelectedClassId(activeClass);
@@ -807,9 +814,9 @@ export default function SelectQuestionsPage() {
     if (!isPaidSubscriber(clientUser)) {
       setSubModalTitle("Paid Subscription Required");
       setSubModalSubtitle(
-        "Only registered educators with an active paid subscription are eligible to generate examination papers. Upgrade to Go as you pay (Rs. 30), Standard, or Annual Plan to generate papers!"
+        "Only registered educators with an active paid subscription can generate papers. Choose Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
       );
-      setSubModalHighlight("pay_as_you_go");
+      setSubModalHighlight("monthly");
       setShowSubModal(true);
       return;
     }
@@ -1004,7 +1011,7 @@ export default function SelectQuestionsPage() {
                 }}
                 className="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-xs font-bold transition-all text-center"
               >
-                Go as you pay Demo (Rs. 30)
+                Per Subject Demo (Rs. 500)
               </button>
             </div>
           </div>
@@ -1049,37 +1056,53 @@ export default function SelectQuestionsPage() {
             </p>
           </div>
 
-          {/* Monthly Subscription Card */}
-          <div className="max-w-lg mx-auto w-full">
-            <div className="bg-slate-800/90 border-2 border-emerald-500 rounded-3xl p-6 flex flex-col justify-between shadow-2xl shadow-emerald-950/60 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md">
-                UNLIMITED PAPER GENERATION
-              </div>
-              <div className="space-y-3 text-center pt-2">
-                <span className="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">30 Days Full Access</span>
-                <h3 className="font-extrabold text-white text-xl">Monthly Subscription</h3>
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="text-slate-500 line-through text-base font-bold">Rs. 4,000</span>
-                  <span className="text-3xl sm:text-4xl font-black text-white">Rs. 2,000</span>
-                  <span className="text-xs font-semibold text-slate-400">/ month</span>
-                  <span className="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full ml-1">50% OFF</span>
+          {/* Subscription Plan Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            {/* Per Subject Plan */}
+            <div className="bg-slate-800/90 border border-indigo-400/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl relative">
+              <div className="space-y-2.5 text-center pt-1">
+                <span className="text-[10px] font-extrabold text-indigo-300 uppercase tracking-wider">Single Subject &bull; 30 Days</span>
+                <h3 className="font-extrabold text-white text-lg">Per Subject Unlimited</h3>
+                <div className="flex items-baseline justify-center gap-1.5 pt-1">
+                  <span className="text-3xl font-black text-white">Rs. 500</span>
+                  <span className="text-xs font-semibold text-slate-400">/ subject</span>
                 </div>
-                <p className="text-xs text-slate-300 max-w-sm mx-auto">
-                  Unlimited papers for all classes (9th–12th), auto board pattern (ALP), custom academy crest, answer keys &amp; instant PDF export.
+                <p className="text-xs text-slate-300">
+                  Unlimited papers for any 1 chosen subject, all chapters, Word &amp; A4 PDF export, and custom academy branding.
                 </p>
               </div>
-              <button
-                onClick={() => {
-                  setSubModalTitle("Subscribe to Monthly Plan (Rs. 2,000)");
-                  setSubModalSubtitle("Enjoy 30 days of unlimited paper generation with academy branding & answer keys.");
-                  setSubModalHighlight("monthly");
-                  setShowSubModal(true);
-                }}
-                className="mt-6 w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-95 text-center flex items-center justify-center gap-2"
+              <Link
+                href="/pricing?plan=per_subject"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm transition-all shadow-lg text-center flex items-center justify-center gap-2"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Choose Subject (Rs. 500)</span>
+              </Link>
+            </div>
+
+            {/* All Papers Monthly Plan */}
+            <div className="bg-slate-800/90 border-2 border-emerald-500 rounded-3xl p-5 flex flex-col justify-between shadow-2xl shadow-emerald-950/60 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+                ALL CLASSES &amp; SUBJECTS
+              </div>
+              <div className="space-y-2.5 text-center pt-2">
+                <span className="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">30 Days Full Access</span>
+                <h3 className="font-extrabold text-white text-lg">All Papers Monthly</h3>
+                <div className="flex items-baseline justify-center gap-1.5 pt-1">
+                  <span className="text-3xl font-black text-white">Rs. 1,000</span>
+                  <span className="text-xs font-semibold text-slate-400">/ month</span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Unlimited papers across all classes (9th–12th) &amp; all subjects, auto BISE/FBISE pattern, answer keys &amp; Word/PDF export.
+                </p>
+              </div>
+              <Link
+                href="/pricing?plan=monthly"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
                 <Crown className="w-4 h-4 fill-slate-950" />
-                <span>Subscribe Monthly (Rs. 2,000)</span>
-              </button>
+                <span>Subscribe All Papers (Rs. 1,000)</span>
+              </Link>
             </div>
           </div>
 
@@ -1249,7 +1272,7 @@ export default function SelectQuestionsPage() {
                       }
                       if (!clientUser.subscription.canAutoBoardPattern) {
                         setSubModalTitle("Auto Board Pattern Generator is Locked");
-                        setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Go as you pay (Rs. 30), Standard, or Annual Plan for automatic board selection.");
+                        setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
                         setSubModalHighlight("standard");
                         setShowSubModal(true);
                         return;
@@ -1390,8 +1413,8 @@ export default function SelectQuestionsPage() {
                         }
                         if (!clientUser.subscription.canAutoBoardPattern) {
                           setSubModalTitle("Auto Board Pattern Generator is Locked");
-                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Go as you pay (Rs. 30), Standard, or Annual Plan to generate papers with Board patterns.");
-                          setSubModalHighlight("standard");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers with Board patterns.");
+                          setSubModalHighlight("monthly");
                           setShowSubModal(true);
                           return;
                         }
@@ -1414,8 +1437,8 @@ export default function SelectQuestionsPage() {
                         }
                         if (!clientUser.subscription.canAutoBoardPattern) {
                           setSubModalTitle("Auto Pattern Selection is Locked");
-                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Go as you pay (Rs. 30), Standard, or Annual Plan to generate papers automatically.");
-                          setSubModalHighlight("standard");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers automatically.");
+                          setSubModalHighlight("monthly");
                           setShowSubModal(true);
                           return;
                         }
@@ -1903,17 +1926,25 @@ export default function SelectQuestionsPage() {
                 <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center mx-auto">
                   <Crown className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-black text-slate-900">Active Monthly Subscription Required</h3>
+                <h3 className="text-xl font-black text-slate-900">Active Subscription Required</h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Upgrade to the Monthly Subscription Plan (Rs. 2,000/month) to unlock all classes, subjects, chapters, and unlimited PDF/DOCX exam paper generation.
+                  Subscribe for <strong>Rs. 500/month</strong> (Per Subject Unlimited) or{" "}
+                  <strong>Rs. 1,000/month</strong> (All Papers across all classes &amp; subjects) with unlimited PDF &amp; Word (.docx) export.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <Link
-                    href="/pricing"
+                    href="/pricing?plan=per_subject"
+                    className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Per Subject — Rs. 500 / mo</span>
+                  </Link>
+                  <Link
+                    href="/pricing?plan=monthly"
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2"
                   >
                     <Crown className="w-4 h-4" />
-                    <span>Subscribe Now — Rs. 2,000 / Month</span>
+                    <span>All Papers — Rs. 1,000 / mo</span>
                   </Link>
                 </div>
               </div>
@@ -1924,6 +1955,54 @@ export default function SelectQuestionsPage() {
                     ========================================================= */}
                 {wizardStep === "class" && (
                   <div className="space-y-4">
+                    {accessControl?.isRestricted && (
+                      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50/70 to-emerald-50/60 border border-indigo-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-indigo-950 font-bold">
+                          <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <span>
+                            {accessControl.mode === "subjects"
+                              ? `Per-Subject Access Active: You have access to ${allSubjectsList.length} assigned subject${
+                                  allSubjectsList.length === 1 ? "" : "s"
+                                } across ${classesList.length} class${
+                                  classesList.length === 1 ? "" : "es"
+                                }.`
+                              : `Class-wise Access Active: You have access to ${classesList.length} assigned class${
+                                  classesList.length === 1 ? "" : "es"
+                                }.`}
+                          </span>
+                        </div>
+                        <a
+                          href="https://wa.me/923473576122?text=Assalam-o-Alaikum%20PaperWala!%20I%20would%20like%20to%20add%20more%20classes%20or%20subjects%20to%20my%20subscription."
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-black text-emerald-700 hover:underline shrink-0"
+                        >
+                          Request More Classes / Subjects &rarr;
+                        </a>
+                      </div>
+                    )}
+
+                    {classesList.length === 0 ? (
+                      <div className="p-10 rounded-2xl bg-amber-50/70 border border-amber-200 text-center space-y-3 max-w-lg mx-auto">
+                        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                          <Lock className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-base font-black text-slate-900">
+                          No Classes or Subjects Assigned Yet
+                        </h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          Your account currently has restricted access with no classes or subjects enabled. Please contact PaperWala Admin on WhatsApp (<strong>03473576122</strong>) to unlock your classes or subjects.
+                        </p>
+                        <a
+                          href="https://wa.me/923473576122?text=Assalam-o-Alaikum%20PaperWala!%20Please%20assign%20classes%20and%20subjects%20to%20my%20account."
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-sm"
+                        >
+                          <span>Contact Admin on WhatsApp (03473576122)</span>
+                        </a>
+                      </div>
+                    ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {[...classesList]
                         .sort((a, b) => {
@@ -2003,6 +2082,7 @@ export default function SelectQuestionsPage() {
                           );
                         })}
                     </div>
+                    )}
                   </div>
                 )}
 
