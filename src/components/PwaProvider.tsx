@@ -31,6 +31,10 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+interface PwaWindow extends Window {
+  __pwDeferredInstallPrompt?: BeforeInstallPromptEvent | null;
+}
+
 export type PwaPlatform = "android" | "desktop" | "ios" | "other";
 
 interface PwaContextValue {
@@ -155,6 +159,8 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const waitingWorkerRef = useRef<ServiceWorker | null>(null);
+  const reloadRequestedRef = useRef(false);
+  const installedToastTimerRef = useRef<number | null>(null);
 
   const [hasNativePrompt, setHasNativePrompt] = useState(false);
   const [installedNow, setInstalledNow] = useState(false);
@@ -199,21 +205,43 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   const bannerDismissed = manuallyDismissed || storedBannerDismissed;
 
-  // Listen for native Android/Desktop install events
+  // Listen for native Android/Desktop install events (including any captured pre-hydration)
   useEffect(() => {
+    const pwaWindow = window as PwaWindow;
+
+    const captureDeferredPrompt = (promptEvent: BeforeInstallPromptEvent) => {
+      deferredPromptRef.current = promptEvent;
+      pwaWindow.__pwDeferredInstallPrompt = null;
+      setHasNativePrompt(true);
+    };
+
+    if (pwaWindow.__pwDeferredInstallPrompt) {
+      queueMicrotask(() => {
+        if (pwaWindow.__pwDeferredInstallPrompt) {
+          captureDeferredPrompt(pwaWindow.__pwDeferredInstallPrompt);
+        }
+      });
+    }
+
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      deferredPromptRef.current = event as BeforeInstallPromptEvent;
-      setHasNativePrompt(true);
+      captureDeferredPrompt(event as BeforeInstallPromptEvent);
     };
 
     const handleAppInstalled = () => {
       deferredPromptRef.current = null;
+      pwaWindow.__pwDeferredInstallPrompt = null;
       setHasNativePrompt(false);
       setInstalledNow(true);
       setIosGuideOpen(false);
       setInstalledToast(true);
-      window.setTimeout(() => setInstalledToast(false), 4500);
+      if (installedToastTimerRef.current !== null) {
+        window.clearTimeout(installedToastTimerRef.current);
+      }
+      installedToastTimerRef.current = window.setTimeout(() => {
+        setInstalledToast(false);
+        installedToastTimerRef.current = null;
+      }, 4500);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -222,6 +250,10 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
+      if (installedToastTimerRef.current !== null) {
+        window.clearTimeout(installedToastTimerRef.current);
+        installedToastTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -233,7 +265,9 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
     let refreshing = false;
     const handleControllerChange = () => {
-      if (refreshing) return;
+      // Only reload when the user explicitly clicked "Reload" on the update toast.
+      // Never force-reload on first-visit clients.claim() or unexpected background updates.
+      if (!reloadRequestedRef.current || refreshing) return;
       refreshing = true;
       window.location.reload();
     };
@@ -323,6 +357,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleApplyUpdate = useCallback(() => {
+    reloadRequestedRef.current = true;
     if (waitingWorkerRef.current) {
       waitingWorkerRef.current.postMessage({ type: "SKIP_WAITING" });
     } else {
@@ -371,7 +406,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed top-3 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-lg border border-slate-700/80 backdrop-blur-md"
+          className="no-print fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-lg border border-slate-700/80 backdrop-blur-md"
         >
           <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>You&apos;re offline — reconnect for live paper generation</span>
@@ -383,7 +418,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed top-14 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-emerald-950/95 text-white text-xs font-semibold shadow-xl border border-emerald-700/70 backdrop-blur-md"
+          className="no-print fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-[70] flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-emerald-950/95 text-white text-xs font-semibold shadow-xl border border-emerald-700/70 backdrop-blur-md"
         >
           <span>New PaperWala update is ready</span>
           <button
@@ -410,7 +445,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl"
+          className="no-print fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[70] flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>PaperWala app installed! Open it anytime from your home screen.</span>
@@ -421,7 +456,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       {showInstallBanner && (
         <aside
           aria-label="Install PaperWala App"
-          className="no-print fixed bottom-3 left-3 right-[4.5rem] sm:right-auto sm:bottom-4 sm:left-4 sm:w-[340px] z-[55] rounded-2xl bg-white/95 backdrop-blur-2xl border border-emerald-200/90 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22),0_4px_14px_-2px_rgba(16,185,129,0.18)] p-3.5"
+          className="no-print fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-3 right-[4.5rem] sm:right-auto sm:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:left-4 sm:w-[340px] z-[55] rounded-2xl bg-white/95 backdrop-blur-2xl border border-emerald-200/90 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22),0_4px_14px_-2px_rgba(16,185,129,0.18)] p-3.5"
         >
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-600 to-teal-900 border border-amber-300/80 flex items-center justify-center text-white font-black text-sm shrink-0 shadow-sm">

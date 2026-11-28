@@ -389,6 +389,11 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwDeferredInstallPrompt=e;},{once:true});`,
+          }}
+        />
       </head>
       <body
         suppressHydrationWarning

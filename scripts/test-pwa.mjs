@@ -33,12 +33,14 @@ class MockResponse {
     this.status = init.status ?? 200;
     this.ok = this.status >= 200 && this.status < 300;
     this.type = init.type ?? "basic";
+    this.redirected = init.redirected ?? false;
     this.headers = new Headers(init.headers || {});
   }
   clone() {
     return new MockResponse(this._body, {
       status: this.status,
       type: this.type,
+      redirected: this.redirected,
       headers: this.headers,
     });
   }
@@ -104,6 +106,7 @@ const cachesMock = {
 let skipWaitingCount = 0;
 let clientsClaimCalled = false;
 let networkOnline = true;
+let nextFetchOptions = {};
 
 const sandbox = {
   self: {
@@ -135,11 +138,14 @@ const sandbox = {
   Promise,
   fetch: async (req) => {
     const url = typeof req === "string" ? req : req.url;
+    const opts = nextFetchOptions;
+    nextFetchOptions = {};
     if (!networkOnline) throw new TypeError("Network offline");
-    return new MockResponse(`live:${url}`, {
-      status: 200,
-      type: "basic",
-      headers: { "content-type": "text/html" },
+    return new MockResponse(opts.body ?? `live:${url}`, {
+      status: opts.status ?? 200,
+      type: opts.type ?? "basic",
+      redirected: opts.redirected ?? false,
+      headers: opts.headers ?? { "content-type": "text/html" },
     });
   },
 };
@@ -147,7 +153,7 @@ const sandbox = {
 const swCode = fs.readFileSync("public/sw.js", "utf8");
 vm.runInNewContext(swCode, sandbox);
 
-// Test install
+// Test install: precaches core assets and does NOT unconditionally skipWaiting
 let installWait;
 listeners.install({
   waitUntil(p) {
@@ -155,13 +161,13 @@ listeners.install({
   },
 });
 await installWait;
-assert.equal(skipWaitingCount, 1, "skipWaiting called on install");
+assert.equal(skipWaitingCount, 0, "install must NOT unconditionally call skipWaiting");
 assert.ok(store.has("paperwala-static-v1"), "static cache created");
 assert.ok(store.get("paperwala-static-v1").has("/offline"), "/offline precached");
 
 // Test SKIP_WAITING message
 listeners.message({ data: { type: "SKIP_WAITING" } });
-assert.equal(skipWaitingCount, 2, "skipWaiting called on SKIP_WAITING message");
+assert.equal(skipWaitingCount, 1, "skipWaiting called on SKIP_WAITING message");
 
 // Test activate cleans old paperwala caches only
 store.set("paperwala-static-v0", new Map());
@@ -245,5 +251,45 @@ assert.equal(await static1.text(), "live:https://www.paperwala.world/_next/stati
 networkOnline = false;
 const static2 = await dispatchFetch("https://www.paperwala.world/_next/static/chunk-123.js");
 assert.equal(await static2.text(), "live:https://www.paperwala.world/_next/static/chunk-123.js");
+
+// Uncached static asset when offline resolves cleanly to Response.error() (no unhandled rejection)
+const missingStatic = await dispatchFetch("https://www.paperwala.world/_next/static/uncached.js");
+assert.equal(missingStatic.type, "error", "uncached static asset offline returns Response.error()");
+
+// Redirected HTML response must NOT be cached
+networkOnline = true;
+nextFetchOptions = { redirected: true, body: "redirected-login-html" };
+const redirectedRes = await dispatchFetch("https://www.paperwala.world/home", { mode: "navigate" });
+assert.equal(await redirectedRes.text(), "redirected-login-html");
+assert.ok(
+  !store.get("paperwala-pages-v1")?.has("https://www.paperwala.world/home"),
+  "redirected HTML must not be cached"
+);
+
+// Cache-Control: no-store / private HTML must NOT be cached
+nextFetchOptions = {
+  body: "private-html",
+  headers: { "content-type": "text/html", "cache-control": "private, no-store" },
+};
+const privateRes = await dispatchFetch("https://www.paperwala.world/select-questions", {
+  mode: "navigate",
+});
+assert.equal(await privateRes.text(), "private-html");
+assert.ok(
+  !store.get("paperwala-pages-v1")?.has("https://www.paperwala.world/select-questions"),
+  "no-store/private HTML must not be cached"
+);
+
+// /manifest.webmanifest is Network-First when online and falls back to cache when offline
+networkOnline = true;
+nextFetchOptions = {
+  body: '{"name":"PaperWala v2"}',
+  headers: { "content-type": "application/manifest+json" },
+};
+const manifestOnline = await dispatchFetch("https://www.paperwala.world/manifest.webmanifest");
+assert.equal(await manifestOnline.text(), '{"name":"PaperWala v2"}');
+networkOnline = false;
+const manifestOffline = await dispatchFetch("https://www.paperwala.world/manifest.webmanifest");
+assert.equal(await manifestOffline.text(), '{"name":"PaperWala v2"}');
 
 console.log("PASS: All Service Worker lifecycle & edge-case tests passed!");
