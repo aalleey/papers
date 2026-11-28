@@ -12,7 +12,7 @@ const PRECACHE_URLS = [
 ];
 
 const PRIVATE_PATH_PREFIXES = [
-  "/api/",
+  "/api",
   "/admin",
   "/login",
   "/register",
@@ -22,7 +22,7 @@ const PRIVATE_PATH_PREFIXES = [
 
 function isPrivatePath(pathname) {
   return PRIVATE_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix)
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 }
 
@@ -31,11 +31,25 @@ function isStaticAsset(pathname) {
     pathname.startsWith("/_next/static/") ||
     pathname.startsWith("/icons/") ||
     pathname === "/favicon.ico" ||
-    pathname === "/manifest.webmanifest" ||
     pathname === "/icon" ||
     pathname === "/apple-icon" ||
     /\.(?:png|jpg|jpeg|webp|svg|gif|ico|woff2?|ttf|otf|css|js)$/i.test(pathname)
   );
+}
+
+function isCacheableHtmlResponse(response) {
+  if (!response || !response.ok || response.redirected) {
+    return false;
+  }
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("text/html")) {
+    return false;
+  }
+  const cacheControl = (response.headers.get("cache-control") || "").toLowerCase();
+  if (cacheControl.includes("no-store") || cacheControl.includes("private")) {
+    return false;
+  }
+  return true;
 }
 
 self.addEventListener("install", (event) => {
@@ -49,7 +63,6 @@ self.addEventListener("install", (event) => {
           )
         )
       )
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -126,12 +139,11 @@ self.addEventListener("fetch", (event) => {
       return;
     }
 
-    // Public routes: network-first, update cache on 200 HTML, fallback to cache -> /offline
+    // Public routes: network-first, update cache on cacheable 200 HTML, fallback to cache -> /offline
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const contentType = response.headers.get("content-type") || "";
-          if (response.ok && contentType.includes("text/html")) {
+          if (isCacheableHtmlResponse(response)) {
             const copy = response.clone();
             caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy));
           }
@@ -147,18 +159,39 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: cache-first with network fallback & cache refresh
-  if (isStaticAsset(url.pathname)) {
+  // Web App Manifest: network-first so manifest updates propagate, with offline cache fallback
+  if (url.pathname === "/manifest.webmanifest") {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
+      fetch(request)
+        .then((response) => {
           if (response.ok && response.type === "basic") {
             const copy = response.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
           }
           return response;
-        });
+        })
+        .catch(async () => {
+          const cachedManifest = await caches.match(request);
+          return cachedManifest || Response.error();
+        })
+    );
+    return;
+  }
+
+  // Static assets: cache-first with network fallback & cache refresh
+  if (isStaticAsset(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request)
+          .then((response) => {
+            if (response.ok && response.type === "basic") {
+              const copy = response.clone();
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => Response.error());
       })
     );
   }
