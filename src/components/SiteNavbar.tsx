@@ -118,17 +118,18 @@ export function SiteNavbar({
 
   return (
     <>
-      <header className="sticky top-2 sm:top-3 z-50 px-2 sm:px-4 lg:px-8 pointer-events-none">
-        <div className="pointer-events-auto max-w-7xl mx-auto rounded-[20px] sm:rounded-[22px] bg-gradient-to-b from-white/75 via-white/55 to-white/70 backdrop-blur-3xl border border-white/90 ring-1 ring-slate-900/[0.04] shadow-[0_22px_55px_-12px_rgba(15,23,42,0.18),0_6px_20px_-4px_rgba(16,185,129,0.12),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(255,255,255,0.7)] transition-all duration-200">
-          <div className="px-2.5 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3 xl:gap-5">
+      <header className="sticky top-2 sm:top-3 z-50 w-full px-2 sm:px-4 lg:px-6 pointer-events-none">
+        <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl bg-white/90 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.14)] transition-all duration-200 overflow-hidden">
+          <div className="px-2.5 sm:px-4 lg:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3">
             {/* Zone 1: Brand Logo */}
             <div className="shrink-0 min-w-0">
-              <BrandLogo id="nav-brand-logo" size="sm" variant="full" />
+              <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" className="sm:hidden" />
+              <BrandLogo id="nav-brand-logo" size="sm" variant="full" className="hidden sm:inline-flex" />
             </div>
 
-            {/* Zone 2: Desktop Navigation Track */}
+            {/* Zone 2: Desktop Navigation Track (xl+ so lg laptops never crowd) */}
             <nav
-              className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 p-1 xl:p-1.5 rounded-2xl bg-slate-900/[0.04] backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] text-[11px] xl:text-xs font-semibold text-slate-700 min-w-0"
+              className="hidden xl:flex items-center gap-1 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 text-xs font-semibold text-slate-700 min-w-0"
               aria-label="Main Navigation"
             >
               <Link
@@ -182,18 +183,18 @@ export function SiteNavbar({
             </nav>
 
             {/* Zone 3: Account Controls & Primary Action */}
-            <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0 min-w-0">
-              <ThemeToggle variant="pill" />
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+              <ThemeToggle variant="icon" className="hidden sm:inline-flex" />
               {canInstall && !isStandalone && (
                 <button
                   type="button"
                   onClick={promptInstall}
                   id="nav-install-app-btn"
                   title="Install PaperWala App"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-50/90 via-white/60 to-emerald-100/70 hover:from-white hover:to-emerald-100/90 backdrop-blur-2xl border border-emerald-200/90 text-emerald-900 text-xs font-bold shadow-[0_3px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="hidden xl:inline">Install App</span>
+                  <span className="hidden 2xl:inline">Install App</span>
                 </button>
               )}
 
@@ -203,7 +204,7 @@ export function SiteNavbar({
                 onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
                 title="Chat Support"
                 aria-label="Open Chat Support"
-                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
+                className="hidden sm:inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
               >
                 <MessageCircle className="w-4 h-4" />
               </button>
@@ -280,17 +281,6 @@ export function SiteNavbar({
                 </div>
               )}
 
-              <button
-                type="button"
-                id="nav-support-chat-btn"
-                onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
-                title="Chat Support"
-                aria-label="Open Chat Support"
-                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </button>
-
               {clientUser ? (
                 isPaidSubscriber(clientUser) ? (
                   <Link
@@ -298,7 +288,8 @@ export function SiteNavbar({
                     id="nav-generate-paper-btn"
                     className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_#065f46,0_14px_24px_-4px_rgba(16,185,129,0.55),inset_0_2px_2px_rgba(255,255,255,0.75)] active:translate-y-0.5 active:shadow-[0_2px_0_0_#065f46] transition-all duration-150 whitespace-nowrap shrink-0"
                   >
-                    <span>Generate Paper</span>
+                    <span className="sm:hidden">Generate</span>
+                    <span className="hidden sm:inline">Generate Paper</span>
                     <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </Link>
                 ) : (
@@ -307,7 +298,8 @@ export function SiteNavbar({
                     id="nav-generate-paper-btn"
                     className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#9a3412,0_10px_20px_-4px_rgba(245,158,11,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
                   >
-                    <span>Upgrade Plan</span>
+                    <span className="sm:hidden">Upgrade</span>
+                    <span className="hidden sm:inline">Upgrade Plan</span>
                     <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </Link>
                 )
@@ -317,7 +309,8 @@ export function SiteNavbar({
                   id="nav-generate-paper-btn"
                   className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_#065f46,0_14px_24px_-4px_rgba(16,185,129,0.55),inset_0_2px_2px_rgba(255,255,255,0.75)] active:translate-y-0.5 active:shadow-[0_2px_0_0_#065f46] transition-all duration-150 whitespace-nowrap shrink-0"
                 >
-                  <span>Plans &amp; Pricing</span>
+                  <span className="sm:hidden">Pricing</span>
+                  <span className="hidden sm:inline">Plans &amp; Pricing</span>
                   <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </Link>
               )}
@@ -438,18 +431,7 @@ export function SiteNavbar({
                   <ThemeToggle variant="full" className="w-44" />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                <button
-                type="button"
-                id="nav-support-chat-btn"
-                onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
-                title="Chat Support"
-                aria-label="Open Chat Support"
-                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </button>
-
-              {clientUser ? (
+                {clientUser ? (
                   <>
                     <Link
                       href="/profile"
