@@ -1487,6 +1487,12 @@ export default function Home() {
                     Preview solved bilingual English &amp; Urdu Nastaliq MCQs, Short Questions, and Long Questions online (full chapters unlocked for paid subscribers).
                   </li>
                   <li>
+                    <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">
+                      Smart Syllabus 2026–27 (ALP) &amp; Pairing Schemes PDF →
+                    </Link>{" "}
+                    Official PECTAA 9th Class deleted topics, 2027 annual exam pairing schemes, and model papers for Physics, Chemistry, Math, Biology, English, Urdu &amp; Islamiyat.
+                  </li>
+                  <li>
                     <Link href="/paper-maker" className="font-bold text-emerald-700 hover:underline">
                       Browse All 27 Board &amp; Subject Pages →
                     </Link>
@@ -1560,6 +1566,9 @@ export default function Home() {
               <Link href="/notes" className="hover:text-emerald-700 transition-colors">
                 Study Notes
               </Link>
+              <Link href="/smart-syllabus" className="hover:text-emerald-700 transition-colors">
+                Smart Syllabus 2026–27
+              </Link>
               <Link href="/paper-editor" className="hover:text-emerald-700 transition-colors">
                 Paper Editor &amp; Word Export
               </Link>
@@ -1603,6 +1612,17 @@ export default function Home() {
             <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="hover:text-emerald-700">Bilingual Urdu/English</Link>
             <Link href="/paper-maker/word-docx-exam-paper-generator" className="hover:text-emerald-700">Word (.docx) &amp; PDF</Link>
             <Link href="/paper-maker/online-paper-maker-pakistan" className="hover:text-emerald-700">Online Paper Maker PK</Link>
+          </nav>
+
+          <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-[11px] font-medium pt-2 border-t border-slate-100">
+            <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
+            <Link href="/smart-syllabus/9th-class-physics-2026-27" className="hover:text-emerald-700">9th Physics ALP</Link>
+            <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="hover:text-emerald-700">9th Chemistry ALP</Link>
+            <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="hover:text-emerald-700">9th Math ALP</Link>
+            <Link href="/smart-syllabus/9th-class-biology-2026-27" className="hover:text-emerald-700">9th Biology ALP</Link>
+            <Link href="/smart-syllabus/9th-class-english-2026-27" className="hover:text-emerald-700">9th English ALP</Link>
+            <Link href="/smart-syllabus/9th-class-urdu-2026-27" className="hover:text-emerald-700">9th Urdu ALP</Link>
+            <Link href="/smart-syllabus/9th-class-islamiyat-2026-27" className="hover:text-emerald-700">9th Islamiyat ALP</Link>
           </nav>
 
           <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-400 text-[11px]">

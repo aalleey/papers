@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Download,
   FileText,
   LogIn,
   LogOut,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
+import { usePwa } from "@/components/PwaProvider";
 import { ClientUser, isPaidSubscriber } from "@/lib/types";
 
 interface SiteNavbarProps {
@@ -33,6 +35,7 @@ export function SiteNavbar({
 }: SiteNavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { canInstall, isStandalone, promptInstall } = usePwa();
 
   const isControlled = controlledUser !== undefined;
   const [internalUser, setInternalUser] = useState<ClientUser | null>(null);
@@ -93,6 +96,8 @@ export function SiteNavbar({
 
   const isHome = pathname === "/";
   const isNotes = pathname === "/notes" || pathname.startsWith("/notes/");
+  const isSmartSyllabus =
+    pathname === "/smart-syllabus" || pathname.startsWith("/smart-syllabus/");
   const isPricing = pathname === "/pricing";
 
   const howItWorksHref = isHome ? "#how-it-works" : "/#how-it-works";
@@ -139,6 +144,14 @@ export function SiteNavbar({
                 Study Notes
               </Link>
               <Link
+                href="/smart-syllabus"
+                className={`px-2.5 xl:px-3.5 py-1.5 ${
+                  isSmartSyllabus ? activeNavItem : navItemBase
+                }`}
+              >
+                Smart Syllabus
+              </Link>
+              <Link
                 href={samplePaperHref}
                 className={`hidden xl:inline-block px-3 py-1.5 ${navItemBase}`}
               >
@@ -164,6 +177,19 @@ export function SiteNavbar({
 
             {/* Zone 3: Account Controls & Primary Action */}
             <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0 min-w-0">
+              {canInstall && !isStandalone && (
+                <button
+                  type="button"
+                  onClick={promptInstall}
+                  id="nav-install-app-btn"
+                  title="Install PaperWala App"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-50/90 via-white/60 to-emerald-100/70 hover:from-white hover:to-emerald-100/90 backdrop-blur-2xl border border-emerald-200/90 text-emerald-900 text-xs font-bold shadow-[0_3px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="hidden xl:inline">Install App</span>
+                </button>
+              )}
+
               {clientUser ? (
                 <>
                   <Link
@@ -317,6 +343,13 @@ export function SiteNavbar({
                   Study Notes
                 </Link>
                 <Link
+                  href="/smart-syllabus"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
+                >
+                  Smart Syllabus 2026–27
+                </Link>
+                <Link
                   href={samplePaperHref}
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
@@ -352,6 +385,19 @@ export function SiteNavbar({
                   >
                     Admin Panel
                   </Link>
+                )}
+                {canInstall && !isStandalone && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      promptInstall();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50/95 border border-emerald-200 text-emerald-900 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all text-left cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Install App</span>
+                  </button>
                 )}
               </nav>
 

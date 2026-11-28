@@ -14,28 +14,33 @@ export default function AppleIcon() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(145deg, #34d399 0%, #059669 55%, #064e3b 100%)",
-          borderRadius: "40px",
-          border: "6px solid #fbbf24",
+          background: "linear-gradient(145deg, #10b981 0%, #059669 50%, #064e3b 100%)",
+          padding: "14px",
+          boxSizing: "border-box",
         }}
       >
         <div
           style={{
+            width: "100%",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
+            borderRadius: "24px",
+            border: "4px solid rgba(251, 191, 36, 0.9)",
+            background: "rgba(6, 78, 59, 0.22)",
+            boxSizing: "border-box",
           }}
         >
           <span
             style={{
-              fontSize: 84,
+              fontSize: 64,
               fontWeight: 900,
               color: "#ffffff",
-              letterSpacing: "-4px",
+              letterSpacing: "-3px",
               lineHeight: 1,
             }}
           >
@@ -43,11 +48,11 @@ export default function AppleIcon() {
           </span>
           <span
             style={{
-              fontSize: 20,
+              fontSize: 15,
               fontWeight: 800,
               color: "#fef08a",
               letterSpacing: "2px",
-              marginTop: 6,
+              marginTop: 5,
             }}
           >
             PAPERWALA

@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
+import { PwaProvider } from "@/components/PwaProvider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -24,6 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#059669" },
     { media: "(prefers-color-scheme: dark)", color: "#064e3b" },
@@ -78,6 +80,10 @@ export const metadata: Metadata = {
     "OMR bubble sheet generator",
     "Pakistani academy test generator",
     "chapter wise test maker 9th 10th",
+    "smart syllabus 2026-27 punjab board",
+    "9th class smart syllabus 2026-27 alp pdf",
+    "pectaa smart syllabus 2026-27",
+    "9th class pairing scheme 2027 punjab board",
   ],
   authors: [{ name: "PaperWala Education Systems", url: siteUrl }],
   creator: "PaperWala Education Systems",
@@ -93,6 +99,15 @@ export const metadata: Metadata = {
     telephone: false,
   },
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   alternates: {
     canonical: "/",
     languages: {
@@ -310,6 +325,13 @@ const rootJsonLd = {
         {
           "@type": "SiteNavigationElement",
           "position": 4,
+          "name": "Smart Syllabus 2026-27 (ALP) & Pairing Schemes PDF",
+          "description": "Official PECTAA Grade-9 Smart Syllabus 2026-27 deleted topics, 2027 pairing schemes, and model papers for all 9 Punjab Boards.",
+          "url": `${siteUrl}/smart-syllabus`,
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 5,
           "name": "School & Academy Subscription Plans",
           "description": "Rs. 500/subject or Rs. 1,000/month unlimited all papers with custom school header, PDF & Word export.",
           "url": `${siteUrl}/pricing`,
@@ -372,8 +394,10 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900"
       >
-        {children}
-        <SupportChatWidget />
+        <PwaProvider>
+          {children}
+          <SupportChatWidget />
+        </PwaProvider>
       </body>
     </html>
   );

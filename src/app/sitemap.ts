@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { SEO_LANDINGS } from "@/lib/seo-landings";
 import { getNotesCatalog } from "@/lib/notes";
+import { SMART_SYLLABUS_SUBJECTS } from "@/lib/smart-syllabus";
 import { SITE_URL } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -46,6 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/quick-paper", changeFrequency: "daily", priority: 0.95 },
     { path: "/paper-editor", changeFrequency: "weekly", priority: 0.9 },
     { path: "/paper-maker", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/smart-syllabus", changeFrequency: "daily", priority: 0.95 },
+    ...SMART_SYLLABUS_SUBJECTS.map((s) => ({
+      path: `/smart-syllabus/${s.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.92,
+    })),
     { path: "/pricing", changeFrequency: "weekly", priority: 0.85 },
     { path: "/register", changeFrequency: "monthly", priority: 0.75 },
     { path: "/login", changeFrequency: "monthly", priority: 0.65 },
