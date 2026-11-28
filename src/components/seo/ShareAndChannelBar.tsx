@@ -17,7 +17,9 @@ export function ShareAndChannelBar({ title, url, hashtags }: ShareAndChannelBarP
   const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 
-  const channelUrl = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || "";
+  const channelUrl =
+    process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+    "https://whatsapp.com/channel/0029Vb9jwUeISTkTx0Vj5Z3d";
 
   const handleCopy = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {

@@ -21,7 +21,8 @@ export function OrganizationJsonLd() {
         url: SITE_URL,
         logo: `${SITE_URL}/icons/icon-512.png`,
         sameAs: [
-          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || "https://www.paperwala.world",
+          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+            "https://whatsapp.com/channel/0029Vb9jwUeISTkTx0Vj5Z3d",
         ],
       }}
     />

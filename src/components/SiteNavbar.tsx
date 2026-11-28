@@ -10,6 +10,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  MessageCircle,
   ShieldCheck,
   User,
   X,
@@ -196,6 +197,17 @@ export function SiteNavbar({
                 </button>
               )}
 
+              <button
+                type="button"
+                id="nav-support-chat-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
+                title="Chat Support"
+                aria-label="Open Chat Support"
+                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </button>
+
               {clientUser ? (
                 <>
                   <Link
@@ -267,6 +279,17 @@ export function SiteNavbar({
                   </Link>
                 </div>
               )}
+
+              <button
+                type="button"
+                id="nav-support-chat-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
+                title="Chat Support"
+                aria-label="Open Chat Support"
+                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </button>
 
               {clientUser ? (
                 isPaidSubscriber(clientUser) ? (
@@ -407,9 +430,26 @@ export function SiteNavbar({
                 )}
               </nav>
 
-              <div className="pt-2 border-t border-slate-200/60">
+              <div className="pt-2 border-t border-slate-200/60 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                {clientUser ? (
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Appearance
+                  </span>
+                  <ThemeToggle variant="full" className="w-44" />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                <button
+                type="button"
+                id="nav-support-chat-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"))}
+                title="Chat Support"
+                aria-label="Open Chat Support"
+                className="inline-flex items-center justify-center p-2 rounded-xl bg-white/80 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </button>
+
+              {clientUser ? (
                   <>
                     <Link
                       href="/profile"

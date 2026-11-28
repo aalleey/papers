@@ -89,6 +89,21 @@ export function SupportChatWidget() {
     conversationRef.current = conversation;
   }, [conversation]);
 
+  useEffect(() => {
+    const onToggle = () => {
+      setIsOpen((prev) => {
+        const next = !prev;
+        if (next) {
+          fetchChat(true);
+        }
+        return next;
+      });
+    };
+    window.addEventListener("paperwala:toggle-support-chat", onToggle);
+    return () => window.removeEventListener("paperwala:toggle-support-chat", onToggle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const hideWidget = pathname.startsWith("/admin") || pathname === "/login";
 
   const saveAccountCache = useCallback(
@@ -792,38 +807,6 @@ export function SupportChatWidget() {
         )}
 
         {/* Floating Toggle Button */}
-        <button
-          type="button"
-          onClick={() => {
-            setIsOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                fetchChat(true);
-              }
-              return next;
-            });
-          }}
-          id="btn-support-chat-toggle"
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "Close Support Chat" : "Open Support Chat"}
-          className="pointer-events-auto relative flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 hover:from-emerald-300 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_5px_0_0_#065f46,0_14px_28px_-4px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 cursor-pointer"
-        >
-          {isOpen ? (
-            <X className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-          ) : (
-            <span className="relative flex items-center justify-center">
-              <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-200 ring-2 ring-emerald-600 animate-pulse" />
-            </span>
-          )}
-          <span>{isOpen ? "Close Chat" : "Chat Support"}</span>
-
-          {!isOpen && loggedUser && unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 border-2 border-white text-white text-[10px] font-black flex items-center justify-center shadow-sm">
-              {unreadCount}
-            </span>
-          )}
-        </button>
       </div>
 
       {/* Inline Sign-In Modal triggered directly from Support Chat */}
