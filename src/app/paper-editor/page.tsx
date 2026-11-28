@@ -1329,7 +1329,7 @@ export default function PaperEditorPage() {
   return (
     <div
       onClick={() => setActiveDropdown(null)}
-      className={`min-h-screen bg-[#eef2f7] bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.06),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(79,70,229,0.05),_transparent_55%)] print:bg-white print:bg-none text-slate-900 font-sans pb-24 print:pb-0 selection:bg-emerald-500 selection:text-white ${
+      className={`min-h-screen bg-slate-50 print:bg-white text-slate-900 font-sans pb-24 print:pb-0 selection:bg-emerald-600 selection:text-white ${
         entireContentBold ? "font-bold" : ""
       }`}
     >

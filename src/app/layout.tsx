@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({

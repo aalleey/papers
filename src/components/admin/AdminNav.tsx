@@ -26,6 +26,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AdminNavProps {
   user: AuthUser | null;
@@ -73,6 +74,7 @@ export function AdminNav({ user }: AdminNavProps) {
         <BrandLogo size="sm" theme="light" subtitle="Admin Console" />
 
         <div className="flex items-center gap-2">
+          <ThemeToggle variant="icon" />
           <NextLink
             href="/select-questions"
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition-colors"
@@ -229,7 +231,8 @@ export function AdminNav({ user }: AdminNavProps) {
         </nav>
 
         {/* User Profile & Logout Footer */}
-        <div className="p-3.5 border-t border-slate-100 bg-slate-50/70">
+        <div className="p-3.5 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
+          <ThemeToggle variant="full" />
           <div className="flex items-center justify-between p-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">

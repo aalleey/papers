@@ -401,7 +401,14 @@ export function SiteNavbar({
                 )}
               </nav>
 
-              <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
+              <div className="pt-2 border-t border-slate-200/60 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Appearance
+                  </span>
+                  <ThemeToggle variant="full" className="w-44" />
+                </div>
+                <div className="flex items-center justify-between gap-2">
                 {clientUser ? (
                   <>
                     <Link
@@ -440,6 +447,7 @@ export function SiteNavbar({
                     </Link>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           )}
