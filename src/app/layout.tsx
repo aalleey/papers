@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
@@ -156,7 +157,10 @@ export const metadata: Metadata = {
     ],
   },
   verification: {
-    google: process.env.GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    google:
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      process.env.GOOGLE_SITE_VERIFICATION ||
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     yandex: process.env.YANDEX_VERIFICATION,
     other: process.env.BING_SITE_VERIFICATION
       ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
@@ -384,8 +388,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('pw-theme');if(t==='amoled'){var r=document.documentElement;r.setAttribute('data-theme','amoled');r.classList.add('dark','amoled');r.style.colorScheme='dark';}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
@@ -400,10 +409,12 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900"
       >
-        <PwaProvider>
-          {children}
-          <SupportChatWidget />
-        </PwaProvider>
+        <ThemeProvider>
+          <PwaProvider>
+            {children}
+            <SupportChatWidget />
+          </PwaProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

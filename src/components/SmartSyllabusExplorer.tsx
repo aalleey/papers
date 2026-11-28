@@ -16,6 +16,7 @@ import {
 import {
   SMART_SYLLABUS_NOTIFICATION,
   SMART_SYLLABUS_SUBJECTS,
+  getNotificationForSubject,
   type SmartSyllabusSubject,
 } from "@/lib/smart-syllabus";
 
@@ -30,6 +31,7 @@ const BADGE_STYLES: Record<SmartSyllabusSubject["badgeColor"], string> = {
 };
 
 export function SmartSyllabusExplorer() {
+  const [selectedClass, setSelectedClass] = useState<"all" | "Class 9th" | "Class 11th">("all");
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [showPdfPreview, setShowPdfPreview] = useState(false);
@@ -37,10 +39,12 @@ export function SmartSyllabusExplorer() {
   const filteredSubjects = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return SMART_SYLLABUS_SUBJECTS.filter((sub) => {
+      if (selectedClass !== "all" && sub.classLabel !== selectedClass) return false;
       if (selectedSlug !== "all" && sub.slug !== selectedSlug) return false;
       if (!q) return true;
       return (
         sub.subjectName.toLowerCase().includes(q) ||
+        sub.classLabel.toLowerCase().includes(q) ||
         sub.subjectNameUr.includes(searchTerm.trim()) ||
         sub.exclusions.some(
           (ex) =>
@@ -50,7 +54,7 @@ export function SmartSyllabusExplorer() {
         )
       );
     });
-  }, [selectedSlug, searchTerm]);
+  }, [selectedClass, selectedSlug, searchTerm]);
 
   return (
     <div className="space-y-8">
@@ -89,6 +93,31 @@ export function SmartSyllabusExplorer() {
           </div>
         </div>
 
+        {/* Class Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-slate-100">
+          {(["all", "Class 9th", "Class 11th"] as const).map((cls) => (
+            <button
+              key={cls}
+              type="button"
+              onClick={() => {
+                setSelectedClass(cls);
+                setSelectedSlug("all");
+              }}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+                selectedClass === cls
+                  ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400"
+              }`}
+            >
+              {cls === "all"
+                ? `All Classes (${SMART_SYLLABUS_SUBJECTS.length})`
+                : cls === "Class 9th"
+                ? "Class 9th (7 Subjects)"
+                : "Class 11th / 1st Year (8 Subjects)"}
+            </button>
+          ))}
+        </div>
+
         {/* Subject Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -100,9 +129,11 @@ export function SmartSyllabusExplorer() {
                 : "bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400"
             }`}
           >
-            All 7 Subjects
+            All Subjects
           </button>
-          {SMART_SYLLABUS_SUBJECTS.map((sub) => (
+          {SMART_SYLLABUS_SUBJECTS.filter(
+            (s) => selectedClass === "all" || s.classLabel === selectedClass
+          ).map((sub) => (
             <button
               key={sub.slug}
               type="button"
@@ -113,7 +144,7 @@ export function SmartSyllabusExplorer() {
                   : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
               }`}
             >
-              {sub.subjectName}
+              {selectedClass === "all" ? `${sub.classLabel.replace("Class ", "")} ${sub.subjectName}` : sub.subjectName}
             </button>
           ))}
         </div>
@@ -279,7 +310,7 @@ export function SmartSyllabusExplorer() {
                   </Link>
 
                   <a
-                    href={`${SMART_SYLLABUS_NOTIFICATION.pdfUrl}#page=${sub.pdfStartPage}`}
+                    href={`${getNotificationForSubject(sub).pdfUrl}#page=${sub.pdfStartPage}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition-colors"

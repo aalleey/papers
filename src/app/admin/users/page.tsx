@@ -592,17 +592,7 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="relative space-y-6 pb-8">
-      {/* Ambient Liquid Glass Mesh Blobs */}
-      <div
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-75"
-        aria-hidden="true"
-      >
-        <div className="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
-        <div className="absolute top-1/3 -left-20 w-80 h-80 rounded-full bg-indigo-400/15 blur-3xl" />
-        <div className="absolute bottom-10 right-10 w-96 h-96 rounded-full bg-cyan-400/15 blur-3xl" />
-      </div>
-
+    <div className="space-y-5 pb-8">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -927,8 +917,8 @@ export default function AdminUsersPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/90 backdrop-blur-md border border-slate-200/80 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold max-w-full overflow-x-auto no-scrollbar">
             {[
               { id: "all", label: "All Profiles" },
               { id: "pending_verification", label: `Hold (${stats.pendingVerification})` },

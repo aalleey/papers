@@ -2,6 +2,8 @@ import { MetadataRoute } from "next";
 import { SEO_LANDINGS } from "@/lib/seo-landings";
 import { getNotesCatalog } from "@/lib/notes";
 import { SMART_SYLLABUS_SUBJECTS } from "@/lib/smart-syllabus";
+import { SEO_BOARDS, SEO_CLASSES, SEO_SUBJECTS } from "@/lib/seo/seoData";
+import { UPDATE_POSTS } from "@/lib/seo/updates-data";
 import { SITE_URL } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -47,6 +49,45 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/quick-paper", changeFrequency: "daily", priority: 0.95 },
     { path: "/paper-editor", changeFrequency: "weekly", priority: 0.9 },
     { path: "/paper-maker", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/punjab-smart-syllabus-2027", changeFrequency: "daily", priority: 0.96 },
+    { path: "/paper-generator", changeFrequency: "weekly", priority: 0.94 },
+    { path: "/updates", changeFrequency: "daily", priority: 0.9 },
+    ...SEO_CLASSES.map((c) => ({
+      path: `/punjab-smart-syllabus-2027/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.93,
+    })),
+    ...SEO_CLASSES.flatMap((c) =>
+      SEO_SUBJECTS.filter((s) => s.classes.includes(c.number)).map((s) => ({
+        path: `/punjab-smart-syllabus-2027/${c.slug}/${s.slug}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+      }))
+    ),
+    ...SEO_BOARDS.flatMap((b) =>
+      SEO_CLASSES.map((c) => ({
+        path: `/model-papers-2027/${b.slug}/${c.slug}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.88,
+      }))
+    ),
+    ...SEO_CLASSES.flatMap((c) =>
+      SEO_SUBJECTS.filter((s) => s.classes.includes(c.number)).map((s) => ({
+        path: `/paper-generator/${c.slug}/${s.slug}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.89,
+      }))
+    ),
+    ...SEO_CLASSES.map((c) => ({
+      path: `/pairing-scheme-2027/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.91,
+    })),
+    ...UPDATE_POSTS.map((p) => ({
+      path: `/updates/${p.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.88,
+    })),
     { path: "/smart-syllabus", changeFrequency: "daily", priority: 0.95 },
     ...SMART_SYLLABUS_SUBJECTS.map((s) => ({
       path: `/smart-syllabus/${s.slug}`,

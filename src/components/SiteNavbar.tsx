@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePwa } from "@/components/PwaProvider";
 import { ClientUser, isPaidSubscriber } from "@/lib/types";
 
@@ -93,6 +94,10 @@ export function SiteNavbar({
       console.error("Failed to log out:", err);
     }
   };
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const isHome = pathname === "/";
   const isNotes = pathname === "/notes" || pathname.startsWith("/notes/");
@@ -177,6 +182,7 @@ export function SiteNavbar({
 
             {/* Zone 3: Account Controls & Primary Action */}
             <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0 min-w-0">
+              <ThemeToggle variant="pill" />
               {canInstall && !isStandalone && (
                 <button
                   type="button"
@@ -401,13 +407,7 @@ export function SiteNavbar({
                 )}
               </nav>
 
-              <div className="pt-2 border-t border-slate-200/60 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Appearance
-                  </span>
-                  <ThemeToggle variant="full" className="w-44" />
-                </div>
+              <div className="pt-2 border-t border-slate-200/60">
                 <div className="flex items-center justify-between gap-2">
                 {clientUser ? (
                   <>

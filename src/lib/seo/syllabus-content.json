@@ -1,0 +1,22 @@
+{
+  "lastUpdated": "2026-11-28",
+  "pectaaNotice": "TODO_VERIFY: Official PECTAA Smart Syllabus 2027 notification & exact deleted/reduced unit list pending final Punjab Curriculum & Textbook Authority (PECTAA) release.",
+  "classes": {
+    "9th-class": {
+      "summary": "TODO_VERIFY: 9th Class (Matric Part-I) Punjab Smart Syllabus 2027 reduced/condensed unit breakdown as per PECTAA.",
+      "pairingNote": "TODO_VERIFY: 9th Class 2027 official BISE pairing scheme (MCQs, Short Questions, Long Questions weightage per chapter)."
+    },
+    "10th-class": {
+      "summary": "TODO_VERIFY: 10th Class (Matric Part-II) Punjab Smart Syllabus 2027 reduced/condensed unit breakdown as per PECTAA.",
+      "pairingNote": "TODO_VERIFY: 10th Class 2027 official BISE pairing scheme (MCQs, Short Questions, Long Questions weightage per chapter)."
+    },
+    "11th-class": {
+      "summary": "TODO_VERIFY: 11th Class (1st Year / FSc / ICS Part-I) Punjab Smart Syllabus 2027 condensed unit breakdown as per PECTAA.",
+      "pairingNote": "TODO_VERIFY: 11th Class 2027 official BISE pairing scheme (MCQs, Short Questions, Long Questions weightage per chapter)."
+    },
+    "12th-class": {
+      "summary": "TODO_VERIFY: 12th Class (2nd Year / FSc / ICS Part-II) Punjab Smart Syllabus 2027 condensed unit breakdown as per PECTAA.",
+      "pairingNote": "TODO_VERIFY: 12th Class 2027 official BISE pairing scheme (MCQs, Short Questions, Long Questions weightage per chapter)."
+    }
+  }
+}

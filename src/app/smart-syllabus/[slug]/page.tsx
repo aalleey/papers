@@ -19,6 +19,7 @@ import { SiteNavbar } from "@/components/SiteNavbar";
 import {
   SMART_SYLLABUS_NOTIFICATION,
   SMART_SYLLABUS_SUBJECTS,
+  getNotificationForSubject,
   getSmartSyllabusBySlug,
 } from "@/lib/smart-syllabus";
 import { SITE_URL } from "@/lib/site-url";
@@ -83,6 +84,7 @@ export default async function SmartSyllabusSubjectPage({
   const sub = getSmartSyllabusBySlug(slug);
   if (!sub) notFound();
 
+  const notif = getNotificationForSubject(sub);
   const pageUrl = `${siteUrl}/smart-syllabus/${sub.slug}`;
   const otherSubjects = SMART_SYLLABUS_SUBJECTS.filter((s) => s.slug !== sub.slug);
 
@@ -177,7 +179,7 @@ export default async function SmartSyllabusSubjectPage({
               <span>All Smart Syllabus Subjects</span>
             </Link>
             <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
-              {SMART_SYLLABUS_NOTIFICATION.notificationNo}
+              {notif.notificationNo}
             </span>
           </div>
 
@@ -231,7 +233,7 @@ export default async function SmartSyllabusSubjectPage({
           {/* Quick Action Buttons */}
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <a
-              href={`${SMART_SYLLABUS_NOTIFICATION.pdfUrl}#page=${sub.pdfStartPage}`}
+              href={`${notif.pdfUrl}#page=${sub.pdfStartPage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-sm"
@@ -241,7 +243,7 @@ export default async function SmartSyllabusSubjectPage({
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
-              href={`${SMART_SYLLABUS_NOTIFICATION.pdfUrl}#page=${sub.pdfModelPaperPage}`}
+              href={`${notif.pdfUrl}#page=${sub.pdfModelPaperPage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold"
@@ -250,8 +252,8 @@ export default async function SmartSyllabusSubjectPage({
               <span>Model Paper PDF (Page {sub.pdfModelPaperPage})</span>
             </a>
             <a
-              href={SMART_SYLLABUS_NOTIFICATION.pdfUrl}
-              download={SMART_SYLLABUS_NOTIFICATION.pdfFilename}
+              href={notif.pdfUrl}
+              download={notif.pdfFilename}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold"
             >
               <Download className="w-4 h-4 text-emerald-600" />
@@ -355,7 +357,7 @@ export default async function SmartSyllabusSubjectPage({
               </p>
             </div>
             <a
-              href={`${SMART_SYLLABUS_NOTIFICATION.pdfUrl}#page=${sub.pdfPairingPage}`}
+              href={`${notif.pdfUrl}#page=${sub.pdfPairingPage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-extrabold text-indigo-700 hover:underline inline-flex items-center gap-1"

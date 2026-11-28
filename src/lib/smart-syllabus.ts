@@ -45,9 +45,12 @@ export const SMART_SYLLABUS_NOTIFICATION = {
   dated: "06.11.2026",
   meetingRef: "13th Meeting of Academics Committee held on 05.11.2026",
   session: "2026-27",
-  examTitle: "BISEs Annual Examination 2027 (Grade-9)",
+  examTitle: "BISEs Annual Examination 2027 (Grade-9 & Grade-11)",
   pdfUrl: "/smart-syllabus/ALP-9-Notification-2026-27-PECTAA.pdf",
   pdfFilename: "PECTAA-Grade-9-Smart-Syllabus-ALP-2026-27.pdf",
+  grade11NotificationNo: "PECTAA/C&C Unit/2026/1239",
+  grade11PdfUrl: "/smart-syllabus/ALP-11-Notification-2026-27-PECTAA.pdf",
+  grade11PdfFilename: "PECTAA-Grade-11-Smart-Syllabus-ALP-2026-27.pdf",
   boards: [
     "BISE Lahore",
     "BISE Gujranwala",
@@ -60,6 +63,21 @@ export const SMART_SYLLABUS_NOTIFICATION = {
     "BISE Bahawalpur",
   ],
 };
+
+export function getNotificationForSubject(sub: SmartSyllabusSubject) {
+  if (sub.classLabel === "Class 11th") {
+    return {
+      notificationNo: SMART_SYLLABUS_NOTIFICATION.grade11NotificationNo,
+      pdfUrl: SMART_SYLLABUS_NOTIFICATION.grade11PdfUrl,
+      pdfFilename: SMART_SYLLABUS_NOTIFICATION.grade11PdfFilename,
+    };
+  }
+  return {
+    notificationNo: SMART_SYLLABUS_NOTIFICATION.notificationNo,
+    pdfUrl: SMART_SYLLABUS_NOTIFICATION.pdfUrl,
+    pdfFilename: SMART_SYLLABUS_NOTIFICATION.pdfFilename,
+  };
+}
 
 export const SMART_SYLLABUS_SUBJECTS: SmartSyllabusSubject[] = [
   {
@@ -1154,6 +1172,541 @@ export const SMART_SYLLABUS_SUBJECTS: SmartSyllabusSubject[] = [
         a: "Under the official PECTAA 2026-27 notification, Grade-9 Islamiyat Compulsory is a 100-mark paper (20 Objective MCQs + 40 Short Questions + 40 Subjective/Ahadith/Long Questions) with 3 hours duration.",
       },
     ],
+  },
+  // =========================================================================
+  // CLASS 11th (1st Year / Inter Part-I) — PECTAA/C&C Unit/2026/1239
+  // =========================================================================
+  {
+    slug: "11th-class-physics-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Physics",
+    subjectNameUr: "فزکس (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 85,
+    objectiveMarks: 17,
+    subjectiveMarks: 68,
+    duration: "3 Hours (20 min Objective + 2:40 hrs Subjective)",
+    pdfStartPage: 33,
+    pdfPairingPage: 36,
+    pdfModelPaperPage: 38,
+    badgeColor: "blue",
+    seoTitle:
+      "11th Class Physics Smart Syllabus 2026-27 (ALP) – Deleted Topics, Pairing Scheme & Model Paper PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Physics Smart Syllabus (ALP) 2026-27 for all 9 Punjab Boards. View chapter-wise deleted topics, excluded numericals, 85-mark pairing scheme, and model paper PDF.",
+    keywords: [
+      "11th class physics smart syllabus 2026-27",
+      "1st year physics alp deleted topics 2026-27",
+      "11th physics pairing scheme 2027 punjab board",
+      "pectaa physics class 11 smart syllabus pdf",
+    ],
+    officialNote:
+      "Selected topics and questions of Physics-11 have been reduced under the Smart Syllabus / ALP for Academic Session 2026-27 while retaining all core concepts required for progression.",
+    exclusions: [
+      {
+        chapterNo: "1",
+        chapterName: "Measurements",
+        deletedTopics: ["1.1 Physical quantities and their units (P 2)", "1.2 International system of units (P 2–5)"],
+        deletedExercises: ["MCQs: 1.2, 1.3, 1.4, 1.14, 1.16 | SAQs: 1.1, 1.3, 1.4, 1.5 | CRQs: 1.1, 1.3, 1.5–1.9, 1.11 | Numericals: 1.1, 1.2, 1.8"],
+      },
+      {
+        chapterNo: "2",
+        chapterName: "Force and Motion",
+        deletedTopics: ["2.1 Scalars, 2.2 Vectors, Graphical derivation of equations of motion", "2.10 Elastic & 2.11 Inelastic collision in 2D, 2.12 Rocket propulsion, Examples 2.1, 2.4"],
+        deletedExercises: ["MCQs: 2.8 | SAQs: 2.7 | CRQs: 2.3, 2.4 | Numericals: 2.4, 2.10, 2.11, 2.12"],
+      },
+      {
+        chapterNo: "3",
+        chapterName: "Circular and Rotational Motion",
+        deletedTopics: ["Applications of centripetal force, Flywheel, The Gyroscope, Example 3.2"],
+        deletedExercises: ["MCQs: 3.6, 3.8, 3.9 | SAQs: 3.3, 3.6, 3.8 | Numericals: 3.3, 3.5, 3.10"],
+      },
+      {
+        chapterNo: "4",
+        chapterName: "Work, Energy and Power",
+        deletedTopics: ["4.1 Work done by a constant force, 4.5 Energy (K.E.), Examples 4.3, 4.5"],
+        deletedExercises: ["MCQs: 4.2, 4.4, 4.8, 4.9 | SAQs: 4.2, 4.5, 4.8, 4.9 | Numericals: 4.2, 4.7, 4.8, 4.10"],
+      },
+      {
+        chapterNo: "5",
+        chapterName: "Solids and Fluid Dynamics",
+        deletedTopics: ["5.1 Classification of solids, 5.4 Young's modulus, 5.10 Increase in flow velocity, 5.15 Real fluids, 5.16 Superfluids"],
+        deletedExercises: ["MCQs: 5.3, 5.9, 5.12 | SAQs: 5.5, 5.6, 5.10 | Numericals: 5.3, 5.5, 5.6"],
+      },
+      {
+        chapterNo: "6",
+        chapterName: "Heat and Thermodynamics",
+        deletedTopics: ["6.1 Assumptions of kinetic theory of gases, 6.6 Heat engine, Example 6.1"],
+        deletedExercises: ["MCQs: 6.3, 6.4, 6.7, 6.8, 6.10 | Numericals: 6.1, 6.2, 6.7, 6.8"],
+      },
+      {
+        chapterNo: "7",
+        chapterName: "Waves and Vibrations",
+        deletedTopics: ["7.1 Waves, 7.4 Stationary waves, Tuning musical instruments, Examples 7.6, 7.9"],
+        deletedExercises: ["MCQs: 7.1, 7.3, 7.4, 7.9 | SAQs: 7.4, 7.5 | Numericals: 7.1, 7.2, 7.4, 7.5"],
+      },
+      {
+        chapterNo: "8",
+        chapterName: "Physical Optics and Gravitational Waves",
+        deletedTopics: ["8.2 Types of Polarization, Optical activity, Space-time distortion/tidal forces, Examples 8.5, 8.6"],
+        deletedExercises: ["MCQs: 8.5, 8.8–8.10 | Numericals: 8.1, 8.5, 8.9"],
+      },
+      {
+        chapterNo: "9",
+        chapterName: "Electrostatics and Current Electricity",
+        deletedTopics: ["Electric field lines, Applications of Gauss's law, 9.7–9.8 Motion/Path of charged particle, 9.9 Shielding, 9.19 Galvanometer"],
+        deletedExercises: ["MCQs: 9.3, 9.6, 9.10 | SAQs: 9.3, 9.8, 9.9 | Numericals: 9.3, 9.4, 9.7, 9.9"],
+      },
+      {
+        chapterNo: "10",
+        chapterName: "Electromagnetism",
+        deletedTopics: ["10.3 Magnetic flux linkage, 10.5 Velocity selector, 10.7 Lenz's law, Examples 10.2, 10.4, 10.5, 10.7"],
+        deletedExercises: ["MCQs: 10.2, 10.3, 10.10 | Numericals: 10.7–10.9, 10.11, 10.12"],
+      },
+      {
+        chapterNo: "11",
+        chapterName: "Special Theory of Relativity",
+        deletedTopics: ["11.5 Space-time in relativity (P 249–251)"],
+        deletedExercises: ["MCQ: 11.1 | SAQs: 11.1, 11.4, 11.8 | Numericals: 11.7, 11.8"],
+      },
+      {
+        chapterNo: "12",
+        chapterName: "Nuclear and Particle Physics",
+        deletedTopics: ["12.8 Conservation laws, 12.10 Plasma, 12.11 Forces between masses of particles, 12.12 Standard model"],
+        deletedExercises: ["MCQs: 12.2, 12.4, 12.5, 12.9, 12.15–12.17 | Numerical: 12.6"],
+      },
+    ],
+    pairingScheme: [
+      {
+        section: "Part-I: Objective",
+        title: "Q-1: 17 Multiple Choice Questions",
+        marks: "1 × 17 = 17 Marks",
+        details: ["1 MCQ each from Ch 1, 2, 3, 4, 6, 8, 11 | 2 MCQs each from Ch 5, 7, 9, 10, 12"],
+      },
+      {
+        section: "Part-II: Short Qs",
+        title: "Q-2 (8/12), Q-3 (8/12), Q-4 (6/9)",
+        marks: "16 + 16 + 12 = 44 Marks",
+        details: [
+          "Q-2: Ch 1 (2), Ch 2 (2), Ch 3 (4), Ch 4 (4)",
+          "Q-3: Ch 5 (4), Ch 6 (2), Ch 7 (4), Ch 8 (2) | Q-4: Ch 9 (3), Ch 10 (3), Ch 11 (1), Ch 12 (2)",
+        ],
+      },
+      {
+        section: "Part-III: Detailed",
+        title: "Q-5 to Q-9: Long Questions (Attempt 3 out of 5)",
+        marks: "3 × 8 = 24 Marks",
+        details: ["Q-5: Ch 1,2,3 | Q-6: Ch 4,5,6 | Q-7: Ch 7,8 | Q-8: Ch 9,10 | Q-9: Ch 11,12 (Part a=5, b=3)"],
+      },
+    ],
+    faqs: [
+      {
+        q: "How many marks is 11th Class Physics in Annual Exam 2027?",
+        a: "85 Marks total (17 Objective MCQs + 44 Short Questions + 24 Long Questions) with 3 hours duration.",
+      },
+    ],
+  },
+  {
+    slug: "11th-class-chemistry-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Chemistry",
+    subjectNameUr: "کیمسٹری (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 85,
+    objectiveMarks: 17,
+    subjectiveMarks: 68,
+    duration: "3 Hours (20 min Objective + 2:40 hrs Subjective)",
+    pdfStartPage: 61,
+    pdfPairingPage: 65,
+    pdfModelPaperPage: 67,
+    badgeColor: "emerald",
+    seoTitle:
+      "11th Class Chemistry Smart Syllabus 2026-27 (ALP) – Chapters 15 & 16 Deleted, Pairing Scheme & PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Chemistry Smart Syllabus (ALP) 2026-27 for Punjab Boards. Chapters 15 & 16 completely deleted. View deleted topics, 85-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class chemistry smart syllabus 2026-27",
+      "1st year chemistry alp deleted chapters 15 16",
+      "11th chemistry pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Chapters 15 (Basic Separation Techniques) and 16 (Lab Safety and Practical Skills) are completely deleted. Selected topics from Chapters 1–14 are also excluded.",
+    exclusions: [
+      { chapterNo: "1", chapterName: "Periodic Table and Periodic Properties", deletedTopics: ["1.1 Historical Background, 1.2 Modern periodic table, 1.4 Block & 1.5 Families"] },
+      { chapterNo: "2", chapterName: "Atomic Structure", deletedTopics: ["2.3.1 Atomic Spectra, 2.7 Electronic Configuration & Periodic Table, 2.8 Ions & free radicals, 2.9 Semiconductors"] },
+      { chapterNo: "3", chapterName: "Chemical Bonding", deletedTopics: ["3.1 Types of Bonding, 3.2 Electronegativity, 3.3 Intermolecular Forces, 3.4 Bond Energy & Length, 3.5 Comparison"] },
+      { chapterNo: "4", chapterName: "Stoichiometry", deletedTopics: ["4.7 Limiting & Excess Reactant, 4.9 Importance in medicine"] },
+      { chapterNo: "5", chapterName: "States and Phases of Matter", deletedTopics: ["5.10 Energetics of phase changes, 5.11 Solids"] },
+      { chapterNo: "6", chapterName: "Chemical Energetics", deletedTopics: ["6.11 Entropy, 6.12 The Free Energy Change"] },
+      { chapterNo: "7", chapterName: "Reaction Kinetics", deletedTopics: ["7.5 Determination of Rate Constant, 7.6 Reaction Mechanism"] },
+      { chapterNo: "8", chapterName: "Chemical Equilibrium", deletedTopics: ["8.3–8.5 Equilibrium events & conditions, 8.9 Equilibrium Constants, 8.16 Industrial Applications"] },
+      { chapterNo: "9", chapterName: "Acid-Base Chemistry", deletedTopics: ["9.1 Bronsted-Lowry, 9.2 Lewis concept, 9.9 Salt Hydrolysis, 9.10 Acid-Base Indicators"] },
+      { chapterNo: "10", chapterName: "Electrochemistry", deletedTopics: ["10.8–10.10 Electrolysis & Avogadro's constant, 10.16–10.20 Nernst Eq & Activity Series, 10.22 Winkler Method"] },
+      { chapterNo: "11", chapterName: "Hydrocarbons", deletedTopics: ["11.9 Conjugated Dienes, 11.10 Isomerism, 11.11 Organic Redox Reactions"] },
+      { chapterNo: "12", chapterName: "Nitrogen and Sulfur", deletedTopics: ["12.12 Role of Sulfur in Organic Synthesis, 12.13 Sulfuric Acid"] },
+      { chapterNo: "13", chapterName: "Halogens", deletedTopics: ["13.6–13.10 Thermal stabilities, reducing agents, halides with Ag+/H2SO4, Cl2 with NaOH"] },
+      { chapterNo: "14", chapterName: "Atmosphere", deletedTopics: ["14.8–14.16 Air Quality, Human Health, Monitoring, Pollution Reduction & Laws"] },
+      { chapterNo: "15", chapterName: "Basic Separation Techniques", deletedTopics: ["Full chapter is deleted / excluded"], fullChapterDeleted: true },
+      { chapterNo: "16", chapterName: "Lab Safety and Practical Skills", deletedTopics: ["Full chapter is deleted / excluded"], fullChapterDeleted: true },
+    ],
+    pairingScheme: [
+      {
+        section: "Part-I: Objective",
+        title: "Q-1: 17 Multiple Choice Questions",
+        marks: "1 × 17 = 17 Marks",
+        details: ["1 MCQ from each chapter (1–14), except Chapters 1, 6, and 10 (2 MCQs each)"],
+      },
+      {
+        section: "Part-II: Short Qs",
+        title: "Q-2 (8/12), Q-3 (8/12), Q-4 (6/9)",
+        marks: "16 + 16 + 12 = 44 Marks",
+        details: [
+          "Q-2: Ch 1(3), 2(2), 7(2), 8(2), 13(3) | Q-3: Ch 3(3), 5(2), 6(3), 9(2), 11(2)",
+          "Q-4: Ch 4(2), 10(3), 12(2), 14(2)",
+        ],
+      },
+      {
+        section: "Part-III: Detailed",
+        title: "Q-5 to Q-9: Long Questions (Attempt 3 out of 5)",
+        marks: "3 × 8 = 24 Marks",
+        details: ["Q-5: Ch 2+5 | Q-6: Ch 3+7 | Q-7: Ch 8+9 | Q-8: Ch 11+14 | Q-9: Ch 12+13 (4+4 marks each)"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-mathematics-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Mathematics",
+    subjectNameUr: "ریاضی (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 100,
+    objectiveMarks: 20,
+    subjectiveMarks: 80,
+    duration: "3 Hours (30 min Objective + 2:30 hrs Subjective)",
+    pdfStartPage: 24,
+    pdfPairingPage: 27,
+    pdfModelPaperPage: 29,
+    badgeColor: "indigo",
+    seoTitle:
+      "11th Class Mathematics Smart Syllabus 2026-27 (ALP) – Unit 8 Deleted, Pairing Scheme & PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Math Smart Syllabus 2026-27 for all Punjab Boards. Unit 8 (Mathematical Induction & Binomial Theorem) completely deleted. View 100-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class math smart syllabus 2026-27",
+      "1st year mathematics reduced syllabus 2026-27",
+      "11th math pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Unit 8 (Mathematical Induction and Binomial Theorem) is completely deleted. Units 5 (Partial Fractions) and 9 (Division of Polynomials) are 100% retained.",
+    exclusions: [
+      { chapterNo: "1", chapterName: "Complex Numbers", deletedTopics: ["1.4.1 Polar Form & 1.5 Real World"], deletedExercises: ["Exercise 1.5: Q # 2 to 22"] },
+      { chapterNo: "2", chapterName: "Functions and Graphs", deletedTopics: ["2.5 Real Life Applications"], deletedExercises: ["Exercise 2.2: Q # 4 & 5"] },
+      { chapterNo: "3", chapterName: "Theory of Quadratic Functions", deletedTopics: ["3.5 Real World Problems"], deletedExercises: ["Exercise 3.2: Q # 2 to 7"] },
+      { chapterNo: "4", chapterName: "Matrices and Determinants", deletedTopics: ["4.6–4.10 Row Operations, Echelon Form, Homogeneous/Non-Homogeneous Systems & Applications"], deletedExercises: ["Exercise 4.3: Q # 1, 2, 5–11"] },
+      { chapterNo: "6", chapterName: "Sequences and Series", deletedTopics: ["6.8 Arithmetico-Geometric Progression & 6.11 Real Life Problems"], deletedExercises: ["Ex 6.8 & 6.11 (Complete), selected Qs from 6.2–6.7, 6.9"] },
+      { chapterNo: "7", chapterName: "Permutations and Combinations", deletedTopics: ["Selected exercise questions excluded"], deletedExercises: ["Ex 7.2 (6,9,11), Ex 7.3 (9,10,11), Ex 7.4 (4–6, 17, 18)"] },
+      { chapterNo: "8", chapterName: "Mathematical Induction & Binomial Theorem", deletedTopics: ["Complete unit is deleted / excluded"], fullChapterDeleted: true },
+      { chapterNo: "10", chapterName: "Trigonometric Identities", deletedTopics: ["10.6 Triple Angle Identities"], deletedExercises: ["Ex 10.3: Q # 2(viii,ix,x,xii), Q # 5 | Ex 10.4: Q # 6–10"] },
+      { chapterNo: "11", chapterName: "Trigonometric Functions and Graphs", deletedTopics: ["11.4.1–11.4.4 Graphs of sin, cos, tan"], deletedExercises: ["Exercise 11.2 (Complete)"] },
+      { chapterNo: "12", chapterName: "Limit and Continuity", deletedTopics: ["12.4 Transcendental Functions Real World Problems"], deletedExercises: ["Exercise 12.3 (Complete)"] },
+      { chapterNo: "13", chapterName: "Differentiations", deletedTopics: ["13.7 Applications of Differentiation"], deletedExercises: ["Exercise 13.3 (Complete)"] },
+      { chapterNo: "14", chapterName: "Vectors in Space", deletedTopics: ["14.4 Scalar Triple Product"], deletedExercises: ["Ex 14.1 (9,10), Ex 14.2 (7,8,12), Ex 14.4 (Complete)"] },
+    ],
+    pairingScheme: [
+      {
+        section: "Objective Type",
+        title: "Q-1: 20 Multiple Choice Questions",
+        marks: "1 × 20 = 20 Marks",
+        details: ["2 MCQs each from Units 1, 4, 6, 7, 10, 13, 14 | 1 MCQ each from Units 2, 3, 5, 9, 11, 12"],
+      },
+      {
+        section: "Subjective (Part-I)",
+        title: "Q-2 (8/12), Q-3 (8/12), Q-4 (9/13) Short Questions",
+        marks: "16 + 16 + 18 = 50 Marks",
+        details: ["Q-2: Units 1–5 | Q-3: Units 6, 7, 9, 10 | Q-4: Units 11–14"],
+      },
+      {
+        section: "Subjective (Part-II)",
+        title: "Q-5 to Q-9: Long Questions (Attempt 3 out of 5)",
+        marks: "3 × 10 = 30 Marks",
+        details: ["Q-5: U1 + (U2/U3) | Q-6: U4 + (U5/U9) | Q-7: U6+U7 | Q-8: U10+U12 | Q-9: U13+U14"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-biology-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Biology",
+    subjectNameUr: "بیالوجی (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 85,
+    objectiveMarks: 17,
+    subjectiveMarks: 68,
+    duration: "3 Hours (20 min Objective + 2:40 hrs Subjective)",
+    pdfStartPage: 52,
+    pdfPairingPage: 55,
+    pdfModelPaperPage: 57,
+    badgeColor: "teal",
+    seoTitle:
+      "11th Class Biology Smart Syllabus 2026-27 (ALP) – Unit 7 Deleted, Pairing Scheme & Model Paper PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Biology Smart Syllabus (ALP) 2026-27 for Punjab Boards. Chapter 7 (Structural & Computational Biology) completely deleted. View 85-mark pairing scheme & PDF.",
+    keywords: [
+      "11th class biology smart syllabus 2026-27",
+      "1st year biology alp deleted topics 2026-27",
+      "11th biology pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Chapter 7 (Structural and Computational Biology) is completely deleted along with all MCQs, Short, Long, and Inquisitive questions.",
+    exclusions: [
+      { chapterNo: "1", chapterName: "Biodiversity and Classification", deletedTopics: ["1.2 Taxonomic Hierarchy, 1.5–1.8 Classification of Vertebrates/Viruses, Biodiversity, Speciation, Inquisitive Qs"] },
+      { chapterNo: "2", chapterName: "Bacteria and Viruses", deletedTopics: ["2.3 Motility, 2.5 Ecology & Diversity, 2.6 Importance of Bacteria"] },
+      { chapterNo: "3", chapterName: "Cells and Subcellular Organelles", deletedTopics: ["3.1–3.3 Cell Theory & Microscopy, Plasma membrane techniques, Eukaryotic vs Prokaryotic"] },
+      { chapterNo: "4", chapterName: "Molecular Biology", deletedTopics: ["4.1–4.3 Biological Molecules, Types of Bonds, Condensation & Hydrolysis"] },
+      { chapterNo: "5", chapterName: "Enzymes", deletedTopics: ["5.4 Factors affecting rate of enzyme action"] },
+      { chapterNo: "6", chapterName: "Bioenergetics", deletedTopics: ["ATP Energy Currency, Photosynthetic Pigments, 6.3 Photorespiration"] },
+      { chapterNo: "7", chapterName: "Structural and Computational Biology", deletedTopics: ["Entire unit is deleted (Pages 167–176)"], fullChapterDeleted: true },
+      { chapterNo: "8", chapterName: "Plant Physiology", deletedTopics: ["8.1 Nutrition, 8.3 Support, 8.4 Water Potential, Plant Growth Regulators"] },
+      { chapterNo: "9", chapterName: "Human Digestive System", deletedTopics: ["Storage and Metabolic Role of the Liver"] },
+      { chapterNo: "10", chapterName: "Human Respiratory System", deletedTopics: ["Properties of Respiratory Surface, 10.2 Transport of Gases, Otitis media"] },
+      { chapterNo: "11", chapterName: "Human Circulatory System", deletedTopics: ["11.2 Blood vessels, 11.4 Cardiovascular Disorders"] },
+      { chapterNo: "12", chapterName: "Human Skeletal and Muscular Systems", deletedTopics: ["Bone Development, 12.2 Disorders of Skeletal System, Tetany vs Tetanus"] },
+    ],
+    pairingScheme: [
+      {
+        section: "Part-I: Objective",
+        title: "Q-1: 17 Multiple Choice Questions",
+        marks: "1 × 17 = 17 Marks",
+        details: ["2 MCQs each from Ch 1, 4, 6, 8, 11, 12 | 1 MCQ each from Ch 2, 3, 5, 9, 10"],
+      },
+      {
+        section: "Part-II: Short Qs",
+        title: "Q-2 (8/12), Q-3 (8/12), Q-4 (6/9)",
+        marks: "16 + 16 + 12 = 44 Marks",
+        details: ["Q-2: Ch 1, 3, 8, 11 | Q-3: Ch 2, 5, 9, 12 | Q-4: Ch 4, 6, 10"],
+      },
+      {
+        section: "Part-III: Detailed",
+        title: "Q-5 to Q-9: Long Questions (Attempt 3 out of 5)",
+        marks: "3 × 8 = 24 Marks",
+        details: ["Q-5: Ch 1+11 | Q-6: Ch 3+9 | Q-7: Ch 6+10 | Q-8: Ch 2+12 | Q-9: Ch 4+8 (4+4 marks each)"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-computer-science-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Computer Science & Entrepreneurship",
+    subjectNameUr: "کمپیوٹر سائنس (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 75,
+    objectiveMarks: 15,
+    subjectiveMarks: 60,
+    duration: "2:30 Hours (20 min Objective + 2:10 hrs Subjective)",
+    pdfStartPage: 43,
+    pdfPairingPage: 45,
+    pdfModelPaperPage: 47,
+    badgeColor: "indigo",
+    seoTitle:
+      "11th Class Computer Science Smart Syllabus 2026-27 (ALP) – Deleted Topics, Pairing Scheme & PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year ICS) Computer Science & Entrepreneurship Smart Syllabus (ALP) 2026-27 for Punjab Boards. View deleted topics, 75-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class computer science smart syllabus 2026-27",
+      "1st year ics computer alp deleted topics 2026-27",
+      "11th computer pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Units 4 (Computational Structures) and 8 (Online Research & Digital Literacy) are 100% retained with no deletions.",
+    exclusions: [
+      { chapterNo: "1", chapterName: "Introduction to Software Development", deletedTopics: ["1.5 Graphical Representation of Software Systems"], deletedExercises: ["MCQ 7 | SAQs 5, 6 | Longs 1, 3, 4"] },
+      { chapterNo: "2", chapterName: "Python Programming", deletedTopics: ["2.8 OOP in Python, 2.9 Advanced Python Concepts, 2.10 Testing & Debugging"], deletedExercises: ["MCQ 6 | SAQs 5, 8 | Long 1 (a, c)"] },
+      { chapterNo: "3", chapterName: "Algorithms and Problem Solving", deletedTopics: ["3.3.3 Complexity Classes (P, NP, NP-hard, NP-complete)"], deletedExercises: ["MCQs 2–4 | Long 1"] },
+      { chapterNo: "5", chapterName: "Data Analytics", deletedTopics: ["5.3 Building Statistical Models, 5.4.1.5 Boxplots"], deletedExercises: ["MCQs 1, 4, 5, 7, 8 | SAQs 1, 2 | Longs 1, 2"] },
+      { chapterNo: "6", chapterName: "Emerging Technologies", deletedTopics: ["6.4 Introduction to Blockchain, 6.5 Applications & Implications of Blockchain"], deletedExercises: ["MCQs 3, 5, 8 | SAQs 1, 2 | Long 4"] },
+      { chapterNo: "7", chapterName: "Legal and Ethical Aspects of Computing", deletedTopics: ["7.3 The Digital Divide and its Impacts"], deletedExercises: ["MCQ 5 | SAQ 3 | Long 2"] },
+      { chapterNo: "9", chapterName: "Entrepreneurship in Digital Age", deletedTopics: ["9.5 Financial Concepts for Business"], deletedExercises: ["MCQ 8 | SAQ 7"] },
+    ],
+    pairingScheme: [
+      {
+        section: "Part-I: Objective",
+        title: "Q-1: 15 Multiple Choice Questions",
+        marks: "1 × 15 = 15 Marks",
+        details: ["Ch 1 (3), Ch 2 (1), Ch 3 (1), Ch 4 (1), Ch 5 (2), Ch 6 (1), Ch 7 (2), Ch 8 (2), Ch 9 (2)"],
+      },
+      {
+        section: "Part-II: Short Qs",
+        title: "Q-2, Q-3, Q-4: Short Answers (Attempt 6/9 each)",
+        marks: "3 × 12 = 36 Marks",
+        details: ["Q-2: Ch 1, 2, 8 | Q-3: Ch 3, 6, 7 | Q-4: Ch 4, 5, 9"],
+      },
+      {
+        section: "Part-III: Detailed",
+        title: "Q-5 to Q-9: Long Questions (Attempt 3 out of 5)",
+        marks: "3 × 8 = 24 Marks",
+        details: ["Q-5: Ch 2 | Q-6: Ch 3 | Q-7: Ch 4 | Q-8: Ch 5 | Q-9: Ch 7"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-english-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "English (Compulsory)",
+    subjectNameUr: "انگلش لازمی (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 100,
+    objectiveMarks: 20,
+    subjectiveMarks: 80,
+    duration: "3 Hours (30 min Objective + 2:30 hrs Subjective)",
+    pdfStartPage: 12,
+    pdfPairingPage: 13,
+    pdfModelPaperPage: 15,
+    badgeColor: "violet",
+    seoTitle:
+      "11th Class English Smart Syllabus 2026-27 (ALP) – Excluded Units 4, 7, 9 & 12, Pairing Scheme & PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) English Smart Syllabus (ALP) 2026-27 for Punjab Boards. Units 4, 7, 9, and 12 excluded. View 100-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class english smart syllabus 2026-27",
+      "1st year english excluded units 4 7 9 12",
+      "11th english pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Four units out of fourteen have been excluded from English-11 so students can focus on the remaining ten units.",
+    exclusions: [
+      { chapterNo: "Unit 4", chapterName: "Team Moon", deletedTopics: ["Complete Unit 4 excluded (Pages 42–55)"], fullChapterDeleted: true },
+      { chapterNo: "Unit 7", chapterName: "What You Do is What You are", deletedTopics: ["Complete Unit 7 excluded (Pages 82–94)"], fullChapterDeleted: true },
+      { chapterNo: "Unit 9", chapterName: "Freedom (Poem)", deletedTopics: ["Complete Unit 9 excluded (Pages 105–113)"], fullChapterDeleted: true },
+      { chapterNo: "Unit 12", chapterName: "The Impact of AI on Society, Human Relationships, and Ethics", deletedTopics: ["Complete Unit 12 excluded (Pages 131–138)"], fullChapterDeleted: true },
+    ],
+    pairingScheme: [
+      {
+        section: "Objective (Part-I)",
+        title: "Q-1: 20 Multiple Choice Questions",
+        marks: "1 × 20 = 20 Marks",
+        details: ["10 Synonyms + 5 Textbook MCQs + 5 Correct Form of Verb (excluding Units 4, 7, 9, 12)"],
+      },
+      {
+        section: "Subjective (Section-I)",
+        title: "Q-2 (7/10), Q-3 (5/8), Q-4 (3/5) Short Questions",
+        marks: "14 + 10 + 6 = 30 Marks",
+        details: ["Q-2: Units 1, 2, 5, 8, 10 | Q-3: Poems (Units 3, 6, 11, 13) | Q-4: Play (Unit 14)"],
+      },
+      {
+        section: "Subjective (Section-II)",
+        title: "Q-5 Letter/App, Q-6 Story, Q-7 Stanza/Punctuation/Pair of Words, Q-8 Translation",
+        marks: "50 Marks",
+        details: ["Q-5 (10) | Q-6 (10) | Q-7 (5+5+5=15) | Q-8 Translation into Urdu (15)"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-urdu-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Urdu (Compulsory)",
+    subjectNameUr: "اُردو لازمی (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 100,
+    objectiveMarks: 20,
+    subjectiveMarks: 80,
+    duration: "3 Hours (20 min Objective + 2:40 hrs Subjective)",
+    pdfStartPage: 2,
+    pdfPairingPage: 3,
+    pdfModelPaperPage: 7,
+    badgeColor: "amber",
+    seoTitle:
+      "11th Class Urdu Smart Syllabus 2026-27 (ALP) – Deleted Lessons, Pairing Scheme & Model Paper PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Urdu Compulsory Smart Syllabus (ALP) 2026-27 for Punjab Boards. 4 lessons deleted (18 remaining). View 100-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class urdu smart syllabus 2026-27",
+      "1st year urdu alp deleted lessons 2026-27",
+      "11th urdu pairing scheme 2027 punjab board",
+    ],
+    officialNote:
+      "Out of 22 lessons in Grade-11 Urdu, 4 lessons have been deleted so students can focus on the remaining 18 lessons.",
+    exclusions: [
+      { chapterNo: "حصہ نثر 1", chapterName: "چارپائی (از رشید احمد صدیقی)", deletedTopics: ["Complete prose lesson deleted (Pages 44–49)"], fullChapterDeleted: true },
+      { chapterNo: "حصہ نثر 2", chapterName: "پاکستانی زبانیں اور ان کا باہمی رشتہ (از ڈاکٹر ممتاز منگلوری)", deletedTopics: ["Complete prose lesson deleted (Pages 90–96)"], fullChapterDeleted: true },
+      { chapterNo: "حصہ نظم 3", chapterName: "کھڑا ڈنر (از سید محمد جعفری)", deletedTopics: ["Complete poem deleted (Pages 116–119)"], fullChapterDeleted: true },
+      { chapterNo: "حصہ غزل 4", chapterName: "پتا پتا، بوٹا بوٹا، حال ہمارا جانے ہے (از میر تقی میر)", deletedTopics: ["Complete ghazal deleted (Pages 121–125)"], fullChapterDeleted: true },
+    ],
+    pairingScheme: [
+      {
+        section: "معروضی طرز (Objective)",
+        title: "سوال 1: کثیر الانتخابی سوالات (20 MCQs)",
+        marks: "1 × 20 = 20 Marks",
+        details: ["5 MCQs from Prose + 15 MCQs from Grammar (Tazkeer-o-Tanees, Muhawarat, Ilm-e-Bayan, Sheri Istilahat)"],
+      },
+      {
+        section: "انشائی طرز (Subjective)",
+        title: "سوال 2 تا سوال 8: اشعار، پیراگراف، خلاصہ، مکالمہ/روداد، درخواست/رسید، تلخیص",
+        marks: "80 Marks",
+        details: ["Q-2 Ashar (20) | Q-3 Paragraph (15) | Q-4 Sabq Khulasa (10) | Q-5 Nazm Khulasa (5) | Q-6 Mukalma/Roodad (10) | Q-7 Application/Receipt (10) | Q-8 Talkhees (10)"],
+      },
+    ],
+    faqs: [],
+  },
+  {
+    slug: "11th-class-islamiyat-2026-27",
+    classLabel: "Class 11th",
+    subjectName: "Islamiyat (Compulsory)",
+    subjectNameUr: "اسلامیات لازمی (گیارہویں جماعت)",
+    session: "2026-27",
+    examYear: "2027",
+    totalMarks: 50,
+    objectiveMarks: 10,
+    subjectiveMarks: 40,
+    duration: "2 Hours",
+    pdfStartPage: 20,
+    pdfPairingPage: 21,
+    pdfModelPaperPage: 22,
+    badgeColor: "rose",
+    seoTitle:
+      "11th Class Islamiyat Smart Syllabus 2026-27 (ALP) – Deleted Topics, 50-Mark Pairing Scheme & PDF",
+    seoDescription:
+      "Official PECTAA 11th Class (1st Year) Islamiyat Compulsory Smart Syllabus (ALP) 2026-27 for Punjab Boards. View excluded Ahadith, topics, 50-mark pairing scheme & model paper PDF.",
+    keywords: [
+      "11th class islamiyat smart syllabus 2026-27",
+      "1st year islamiyat alp deleted topics 2026-27",
+      "11th islamiyat 50 marks pairing scheme 2027",
+    ],
+    officialNote:
+      "Selected Ahadith and topics from Bab 1, 4, 5, 6, and 7 are excluded for Academic Session 2026-27.",
+    exclusions: [
+      { chapterNo: "باب اول", chapterName: "احادیثِ مبارکہ", deletedTopics: ["احادیثِ مبارکہ نمبر 3، 5، 8 اور 12 حذف کر دی گئی ہیں"] },
+      { chapterNo: "باب چہارم", chapterName: "اخلاق و آداب", deletedTopics: ["معاشرتی تعلقات کے اخلاق و آداب حذف"] },
+      { chapterNo: "باب پنجم", chapterName: "حُسنِ معاملات و معاشرت", deletedTopics: ["وراثت کی اسلامی تعلیمات حذف"] },
+      { chapterNo: "باب ششم", chapterName: "صوفیہ کرامؒ", deletedTopics: ["پیر سید مہر علی شاہؒ اور میاں شیر محمد شرقپوریؒ حذف"] },
+      { chapterNo: "باب ہفتم", chapterName: "اسلامی تہذیب", deletedTopics: ["نظامِ اسلام کی نشاۃِ ثانیہ اور مسلمانوں کی ذمہ داریاں حذف"] },
+    ],
+    pairingScheme: [
+      {
+        section: "حصہ اول (Objective)",
+        title: "سوال 1: کثیر الانتخابی سوالات (10 MCQs)",
+        marks: "1 × 10 = 10 Marks",
+        details: ["Bab 2 (3 MCQs), Bab 3 (2 MCQs), Bab 1, 4, 5, 6, 7 (1 MCQ each)"],
+      },
+      {
+        section: "حصہ دوم و سوم (Subjective)",
+        title: "سوال 2 و 3 (مختصر 20)، سوال 4 (احادیث 4)، سوال 5 (تفصیلی 16)",
+        marks: "40 Marks",
+        details: ["Q-2 (5/8=10) | Q-3 (5/8=10) | Q-4 Translate 2/4 Ahadith (4) | Q-5 Attempt 2/4 Long Qs (16)"],
+      },
+    ],
+    faqs: [],
   },
 ];
 
