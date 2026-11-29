@@ -592,6 +592,7 @@ export default function SelectQuestionsPage() {
       setClientUser(null);
       setAllQuestions([]);
       setSelectedIds(new Set());
+      sessionStorage.removeItem("papermaker_selected_ids");
     } catch (e) {
       console.error("Failed to log out client", e);
     }
@@ -599,6 +600,8 @@ export default function SelectQuestionsPage() {
 
   async function handleClassChange(classId: string) {
     setSelectedClassId(classId);
+    setSelectedIds(new Set());
+    sessionStorage.removeItem("papermaker_selected_ids");
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("class_id", classId);
     newUrl.searchParams.delete("subject_id");
@@ -612,6 +615,8 @@ export default function SelectQuestionsPage() {
     const sub = subjects.find((s) => s.id === subjectId) || allSubjectsList.find((s) => s.id === subjectId);
     if (!sub) return;
     setCurrentSubject(sub);
+    setSelectedIds(new Set());
+    sessionStorage.removeItem("papermaker_selected_ids");
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("subject_id", sub.id);
     newUrl.searchParams.delete("chapter_id");
@@ -630,10 +635,20 @@ export default function SelectQuestionsPage() {
     await loadQuestionsData(selectedClassId, currentSubject?.id || ch.subject_id, ch.id);
   }
 
-  // Sync selection to sessionStorage
+  // Sync selection to sessionStorage (and remove when cleared)
+  const hasLoadedSelectionRef = React.useRef(false);
   useEffect(() => {
+    if (!hasLoadedSelectionRef.current) {
+      if (selectedIds.size > 0) {
+        hasLoadedSelectionRef.current = true;
+        sessionStorage.setItem("papermaker_selected_ids", JSON.stringify([...selectedIds]));
+      }
+      return;
+    }
     if (selectedIds.size > 0) {
       sessionStorage.setItem("papermaker_selected_ids", JSON.stringify([...selectedIds]));
+    } else {
+      sessionStorage.removeItem("papermaker_selected_ids");
     }
   }, [selectedIds]);
 
@@ -874,6 +889,9 @@ export default function SelectQuestionsPage() {
         syllabusText: syllabusLabel,
       })
     );
+    // Clear selected question IDs so starting a new paper always begins with a clean selection
+    sessionStorage.removeItem("papermaker_selected_ids");
+    setSelectedIds(new Set());
     router.push("/paper-editor");
   };
 
