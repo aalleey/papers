@@ -303,7 +303,19 @@ body {
   text-align: right !important;
   direction: rtl !important;
   font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
-  line-height: 1.75;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+.bilingual-urdu .katex,
+.urdu-text .katex,
+.ltr-in-rtl {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-block;
+  text-align: left;
+  vertical-align: middle;
+  font-family: "Times New Roman", serif;
 }
 
 /* --- BUBBLE SHEET (OMR GRID) --- */
@@ -346,17 +358,24 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 1.2px solid #000;
+  border: 1.3px solid #000;
   font-size: 7.5px;
   font-weight: bold;
   line-height: 1;
-  margin: 0 1px;
+  margin: 0 1.5px;
   background: #fff;
   cursor: pointer;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
+
+.bubble-circle.b-a { border-color: #ef4444; color: #b91c1c; background-color: #fef2f2; }
+.bubble-circle.b-b { border-color: #3b82f6; color: #1d4ed8; background-color: #eff6ff; }
+.bubble-circle.b-c { border-color: #10b981; color: #047857; background-color: #ecfdf5; }
+.bubble-circle.b-d { border-color: #f59e0b; color: #b45309; background-color: #fffbeb; }
 
 /* --- WATERMARK STYLES --- */
 .watermark-container {
@@ -552,6 +571,150 @@ body {
   height: auto;
   display: block;
   object-fit: contain;
+}
+
+/* --- TONER-SAVING QUESTION HEADINGS (MATCHING REFERENCE) --- */
+.bilingual-sub-heading,
+.question-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  background-color: #f2f2f2 !important;
+  color: #000000 !important;
+  font-weight: bold !important;
+  padding: 3px 8px !important;
+  border-top: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.bilingual-sub-heading *,
+.question-heading * {
+  color: #000000 !important;
+}
+
+/* --- 2-COLUMN DOTTED-RULE SHORT QUESTIONS (SINGLE LANGUAGE) --- */
+.short-questions-container-eng {
+  display: block !important;
+  column-gap: 36px !important;
+  column-rule: 1px dotted #000;
+  -webkit-column-rule: 1px dotted #000;
+  width: 100% !important;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.short-question-item-eng {
+  width: 100%;
+  padding-bottom: 3px;
+  box-sizing: border-box;
+  display: block;
+  break-inside: avoid;
+}
+
+/* --- DYNAMIC BOLD FORMATTING --- */
+.entire-bold,
+.entire-bold * {
+  font-weight: 700 !important;
+}
+
+.headings-bold .section-title,
+.headings-bold .bilingual-sub-heading,
+.headings-bold .question-heading,
+.headings-bold .question-heading * {
+  font-weight: 800 !important;
+}
+
+/* --- PORTRAIT AUTO-DUPLICATION CUT LINE --- */
+.dynamic-duplication-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dynamic-copy-wrapper {
+  position: relative;
+  padding: 6px 0;
+  box-sizing: border-box;
+}
+
+.dynamic-copy-wrapper:not(:last-child)::after {
+  content: "✂️  ✂️";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 8pt;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 2px dashed #000;
+  height: 0;
+  line-height: 0;
+  background-color: #fff;
+  padding: 0 10px;
+  box-sizing: border-box;
+  transform: translateY(50%);
+  z-index: 20;
+}
+
+/* --- INTERACTIVE IMAGE EDITOR TOOLBAR --- */
+.img-edit-toolbar {
+  position: fixed;
+  z-index: 10000;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  border: 1px solid #334155;
+}
+
+.img-edit-btn {
+  background: #334155;
+  color: #fff;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.img-edit-btn:hover {
+  background: #475569;
+}
+
+.img-edit-btn.delete:hover {
+  background: #ef4444;
+}
+
+.paper-sheet-body img:not(.no-img-edit) {
+  cursor: grab;
+  position: relative;
+  transition: box-shadow 0.15s ease;
+}
+
+.paper-sheet-body img:not(.no-img-edit):hover {
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+@media print {
+  .img-edit-toolbar {
+    display: none !important;
+  }
+  .paper-sheet-body img:not(.no-img-edit):hover {
+    box-shadow: none !important;
+  }
 }
 
 /* --- MOBILE SCREEN RESPONSIVENESS (DOES NOT AFFECT PRINT) --- */

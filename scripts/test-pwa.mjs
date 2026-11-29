@@ -151,6 +151,10 @@ const sandbox = {
 };
 
 const swCode = fs.readFileSync("public/sw.js", "utf8");
+const swVersionMatch = swCode.match(/const\s+CACHE_VERSION\s*=\s*["']([^"']+)["']/);
+assert.ok(swVersionMatch, "CACHE_VERSION must be defined in public/sw.js");
+const EXPECTED_STATIC_CACHE = `paperwala-static-${swVersionMatch[1]}`;
+const EXPECTED_PAGES_CACHE = `paperwala-pages-${swVersionMatch[1]}`;
 vm.runInNewContext(swCode, sandbox);
 
 // Test install: precaches core assets and does NOT unconditionally skipWaiting
@@ -162,8 +166,8 @@ listeners.install({
 });
 await installWait;
 assert.equal(skipWaitingCount, 0, "install must NOT unconditionally call skipWaiting");
-assert.ok(store.has("paperwala-static-v1"), "static cache created");
-assert.ok(store.get("paperwala-static-v1").has("/offline"), "/offline precached");
+assert.ok(store.has(EXPECTED_STATIC_CACHE), "static cache created");
+assert.ok(store.get(EXPECTED_STATIC_CACHE).has("/offline"), "/offline precached");
 
 // Test SKIP_WAITING message
 listeners.message({ data: { type: "SKIP_WAITING" } });
@@ -236,7 +240,7 @@ networkOnline = true;
 const adminOnline = await dispatchFetch("https://www.paperwala.world/admin/users", { mode: "navigate" });
 assert.equal(await adminOnline.text(), "live:https://www.paperwala.world/admin/users");
 assert.ok(
-  !store.get("paperwala-pages-v1")?.has("https://www.paperwala.world/admin/users"),
+  !store.get(EXPECTED_PAGES_CACHE)?.has("https://www.paperwala.world/admin/users"),
   "/admin must not be cached"
 );
 
@@ -262,7 +266,7 @@ nextFetchOptions = { redirected: true, body: "redirected-login-html" };
 const redirectedRes = await dispatchFetch("https://www.paperwala.world/home", { mode: "navigate" });
 assert.equal(await redirectedRes.text(), "redirected-login-html");
 assert.ok(
-  !store.get("paperwala-pages-v1")?.has("https://www.paperwala.world/home"),
+  !store.get(EXPECTED_PAGES_CACHE)?.has("https://www.paperwala.world/home"),
   "redirected HTML must not be cached"
 );
 
@@ -276,7 +280,7 @@ const privateRes = await dispatchFetch("https://www.paperwala.world/select-quest
 });
 assert.equal(await privateRes.text(), "private-html");
 assert.ok(
-  !store.get("paperwala-pages-v1")?.has("https://www.paperwala.world/select-questions"),
+  !store.get(EXPECTED_PAGES_CACHE)?.has("https://www.paperwala.world/select-questions"),
   "no-store/private HTML must not be cached"
 );
 

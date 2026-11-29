@@ -174,6 +174,42 @@ export default function PaperEditorPage() {
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Saved Papers Library (localStorage "paperFavorites")
+  interface SavedPaperFavorite {
+    id: string;
+    title: string;
+    savedAt: string;
+    subjectTitle: string;
+    classNameText: string;
+    totalMarks: number;
+    languageMode: "Bilingual" | "English" | "Urdu";
+    headerStyle: "style1" | "style2";
+    paperVersion: "A" | "B" | "C" | "D";
+    institutionName: string;
+    paperTypeBanner: string;
+    syllabusText: string;
+    timeDuration: string;
+    paperDate: string;
+    testNoText: string;
+    mcqCount: number;
+    shortCount: number;
+    longCount: number;
+  }
+  const [savedFavorites, setSavedFavorites] = useState<SavedPaperFavorite[]>([]);
+  const [showSavedLibraryModal, setShowSavedLibraryModal] = useState(false);
+
+  // Interactive Image Editor Toolbar state
+  const activeImgRef = useRef<HTMLImageElement | null>(null);
+  const [imgToolbarPos, setImgToolbarPos] = useState<{ top: number; left: number } | null>(null);
+
+  // Editable Section Headings
+  const [sec1Title, setSec1Title] = useState("SECTION-I");
+  const [sec1Urdu, setSec1Urdu] = useState("حصہ اول");
+  const [sec2Title, setSec2Title] = useState("SECTION-II");
+  const [sec2Urdu, setSec2Urdu] = useState("حصہ دوم");
+  const [sec3Title, setSec3Title] = useState("SECTION-III");
+  const [sec3Urdu, setSec3Urdu] = useState("حصہ سوم");
+
   // AI Language Translation / Bilingual Conversion State
   const [isAiTranslating, setIsAiTranslating] = useState(false);
   const [translatingQuestionId, setTranslatingQuestionId] = useState<string | null>(null);
@@ -661,13 +697,198 @@ export default function PaperEditorPage() {
     setActiveDropdown(null);
     setTimeout(() => {
       recalculatePrintZoom(activeLayout === "landscape_2up" ? "2_per_page" : "1_per_page");
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
+      const cleanup = () => {
+        window.removeEventListener("afterprint", cleanup);
+        window.removeEventListener("focus", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      if (isMobile) {
+        window.addEventListener("focus", cleanup);
+      }
       window.print();
     }, 180);
   };
 
-  // Save Favorite Action
+  // Load saved favorites from localStorage on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem("paperFavorites");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setSavedFavorites(parsed);
+        }
+      } catch {
+        // ignore
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Ctrl+S / Cmd+S keyboard shortcut to save edits
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        try {
+          localStorage.setItem("paperwala_header_style", headerStyle);
+          localStorage.setItem("paperwala_paper_border", String(includePaperBorder));
+          localStorage.setItem("paperwala_watermark", String(includeWatermark));
+        } catch {
+          // ignore
+        }
+        showToast("✅ Paper edits & layout saved!");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [headerStyle, includePaperBorder, includeWatermark]);
+
+  // Interactive Image Editor: click/drag images inside .paper-sheet-body
+  useEffect(() => {
+    const positionToolbar = (img: HTMLImageElement) => {
+      const rect = img.getBoundingClientRect();
+      setImgToolbarPos({
+        top: Math.max(8, rect.top - 42),
+        left: Math.max(8, rect.left + rect.width / 2 - 90),
+      });
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest("#global-img-toolbar")) return;
+
+      const img = target.closest(".paper-sheet-body img:not(.no-img-edit)") as HTMLImageElement | null;
+      if (!img) {
+        activeImgRef.current = null;
+        setImgToolbarPos(null);
+        return;
+      }
+
+      e.preventDefault();
+      activeImgRef.current = img;
+      positionToolbar(img);
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startLeft = parseFloat(img.style.left) || 0;
+      const startTop = parseFloat(img.style.top) || 0;
+      img.style.position = "relative";
+      img.style.cursor = "grabbing";
+
+      const onMouseMove = (moveEv: MouseEvent) => {
+        const dx = moveEv.clientX - startX;
+        const dy = moveEv.clientY - startY;
+        img.style.left = `${startLeft + dx}px`;
+        img.style.top = `${startTop + dy}px`;
+        positionToolbar(img);
+      };
+
+      const onMouseUp = () => {
+        img.style.cursor = "grab";
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+      };
+
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    };
+
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, []);
+
+  const handleImgGrow = () => {
+    const img = activeImgRef.current;
+    if (!img) return;
+    const currentW = img.getBoundingClientRect().width || 120;
+    img.style.width = `${Math.round(currentW * 1.1)}px`;
+    img.style.maxWidth = "100%";
+    img.style.height = "auto";
+    const rect = img.getBoundingClientRect();
+    setImgToolbarPos({ top: Math.max(8, rect.top - 42), left: Math.max(8, rect.left + rect.width / 2 - 90) });
+  };
+
+  const handleImgShrink = () => {
+    const img = activeImgRef.current;
+    if (!img) return;
+    const currentW = img.getBoundingClientRect().width || 120;
+    img.style.width = `${Math.max(24, Math.round(currentW * 0.9))}px`;
+    img.style.height = "auto";
+    const rect = img.getBoundingClientRect();
+    setImgToolbarPos({ top: Math.max(8, rect.top - 42), left: Math.max(8, rect.left + rect.width / 2 - 90) });
+  };
+
+  const handleImgDelete = () => {
+    const img = activeImgRef.current;
+    if (!img) return;
+    img.style.display = "none";
+    activeImgRef.current = null;
+    setImgToolbarPos(null);
+    showToast("🗑️ Diagram hidden from sheet.");
+  };
+
+  // Save Favorite Action (persisted in localStorage "paperFavorites")
   const handleSaveFavorite = () => {
-    showToast("⭐ Paper configuration saved to favorites!");
+    const newFav: SavedPaperFavorite = {
+      id: `fav_${Date.now()}`,
+      title: testNoText ? `${testNoText} - ${subjectTitle}` : `${paperTypeBanner} - ${subjectTitle}`,
+      savedAt: new Date().toLocaleString(),
+      subjectTitle,
+      classNameText,
+      totalMarks,
+      languageMode,
+      headerStyle,
+      paperVersion,
+      institutionName,
+      paperTypeBanner,
+      syllabusText,
+      timeDuration,
+      paperDate,
+      testNoText,
+      mcqCount: displayedMcqs.length,
+      shortCount: shorts.length,
+      longCount: longs.length,
+    };
+    const updated = [newFav, ...savedFavorites].slice(0, 30);
+    setSavedFavorites(updated);
+    try {
+      localStorage.setItem("paperFavorites", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    showToast("⭐ Paper saved to Library!");
+  };
+
+  const handleLoadFavorite = (fav: SavedPaperFavorite) => {
+    setSubjectTitle(fav.subjectTitle);
+    setClassNameText(fav.classNameText);
+    setTotalMarks(fav.totalMarks);
+    setLanguageMode(fav.languageMode);
+    setHeaderStyle(fav.headerStyle);
+    setPaperVersion(fav.paperVersion);
+    setInstitutionName(fav.institutionName);
+    setPaperTypeBanner(fav.paperTypeBanner);
+    setSyllabusText(fav.syllabusText);
+    setTimeDuration(fav.timeDuration);
+    setPaperDate(fav.paperDate);
+    setTestNoText(fav.testNoText);
+    setShowSavedLibraryModal(false);
+    showToast(`📂 Loaded "${fav.title}"`);
+  };
+
+  const handleDeleteFavorite = (id: string) => {
+    const updated = savedFavorites.filter((f) => f.id !== id);
+    setSavedFavorites(updated);
+    try {
+      localStorage.setItem("paperFavorites", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
   };
 
   const [isExportingDocx, setIsExportingDocx] = useState(false);
@@ -1446,15 +1667,27 @@ export default function PaperEditorPage() {
               <span className="hidden lg:inline">Settings</span>
             </button>
 
-            <button
-              onClick={handleSaveFavorite}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 hover:shadow-md transition-all cursor-pointer"
-              id="btnSaveFavorite"
-              title="Save Paper to Library"
-            >
-              <Star className="w-3.5 h-3.5 fill-current" />
-              <span className="hidden sm:inline">Save</span>
-            </button>
+            <div className="inline-flex items-center rounded-xl shadow-sm shadow-emerald-600/20">
+              <button
+                onClick={handleSaveFavorite}
+                className="px-2.5 sm:px-3 py-1.5 rounded-l-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                id="btnSaveFavorite"
+                title="Save Paper to Library"
+              >
+                <Star className="w-3.5 h-3.5 fill-current" />
+                <span className="hidden sm:inline">Save</span>
+              </button>
+              <button
+                onClick={() => setShowSavedLibraryModal(true)}
+                className="px-2 py-1.5 rounded-r-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs border-l border-emerald-500/50 flex items-center gap-1 transition-all cursor-pointer"
+                title="Open Saved Papers Library"
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                {savedFavorites.length > 0 && (
+                  <span className="text-[10px] font-black bg-white/20 px-1 rounded">{savedFavorites.length}</span>
+                )}
+              </button>
+            </div>
 
             <button
               onClick={handleExportWord}
@@ -2597,7 +2830,9 @@ export default function PaperEditorPage() {
         const renderExamPaperSheet = (copyIndex = 1) => (
           <div
             id={copyIndex === 1 ? "paper-outer-container" : `paper-outer-container-copy-${copyIndex}`}
-            className={`paper-sheet bg-white relative ${
+            className={`paper-sheet paper-sheet-body bg-white relative ${
+              boldHeadingsOnly ? "headings-bold" : ""
+            } ${entireContentBold ? "entire-bold" : ""} ${
               includePaperBorder ? "border-none" : "border-2 border-black"
             } ${
               is2Up
@@ -2635,13 +2870,85 @@ export default function PaperEditorPage() {
               <div>
                 {/* 1. Custom Banner Option */}
                 {useCustomHeaderImage && customHeaderImage ? (
-                  <div className="custom-header-container">
-                    <img
-                      src={customHeaderImage}
-                      alt="Custom Banner"
-                      className="custom-header-img-rendered border border-black"
-                      style={{ width: `${customHeaderWidth}%` }}
-                    />
+                  <div className="space-y-1">
+                    <div className="custom-header-container">
+                      <img
+                        src={customHeaderImage}
+                        alt="Custom Banner"
+                        className="custom-header-img-rendered no-img-edit border border-black"
+                        style={{ width: `${customHeaderWidth}%` }}
+                      />
+                    </div>
+                    {/* Custom Header Meta Bar matching reference getCustomHeaderMetaBarHtml() */}
+                    <div
+                      dir={languageMode === "English" ? "ltr" : "rtl"}
+                      style={{
+                        border: "2px solid #000",
+                        background: "#fff",
+                        minHeight: "26px",
+                        padding: "2px 10px",
+                        display: "grid",
+                        gridTemplateColumns: "1fr auto 1fr",
+                        alignItems: "center",
+                        gap: "10px",
+                        fontSize: is2Up ? "10px" : "12px",
+                        fontWeight: "bold",
+                        color: "#000",
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      <span style={{ justifySelf: "start", whiteSpace: "nowrap" }}>
+                        {languageMode === "English" ? "Subject:" : "مضمون:"}{" "}
+                        <span
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) => setSubjectTitle(e.currentTarget.textContent || subjectTitle)}
+                        >
+                          {subjectTitle}
+                        </span>
+                      </span>
+                      <span style={{ justifySelf: "center", whiteSpace: "nowrap" }}>
+                        {languageMode === "English" ? "Class:" : "کلاس:"}{" "}
+                        <span
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) => setClassNameText(e.currentTarget.textContent || classNameText)}
+                        >
+                          {classNameText}
+                        </span>
+                      </span>
+                      <span style={{ justifySelf: "end", whiteSpace: "nowrap" }}>
+                        {includePaperCode && (
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", direction: "ltr" }}>
+                            <span style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase" }}>
+                              {languageMode === "English" ? "Paper Code:" : "پیپر کوڈ:"}
+                            </span>
+                            <span style={{ display: "inline-flex", gap: "2px", alignItems: "center" }}>
+                              {(paperCodes[paperVersion] || "0000").split("").map((digit, dIdx) => (
+                                <span
+                                  key={dIdx}
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  style={{
+                                    width: "17px",
+                                    height: "17px",
+                                    border: "1.5px solid #000",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontWeight: "bold",
+                                    fontSize: "10.5px",
+                                    background: "#fff",
+                                  }}
+                                >
+                                  {digit}
+                                </span>
+                              ))}
+                            </span>
+                          </span>
+                        )}
+                      </span>
+                    </div>
                   </div>
                 ) : headerStyle === "style2" ? (
                   /* 2. Federal Board (FBISE) Header Layout */
@@ -3049,11 +3356,24 @@ export default function PaperEditorPage() {
             {includeMcqs && displayedMcqs.length > 0 && (
               <div className="objective-section pt-1" style={{ fontSize: `${is2Up ? Math.min(objFontSize, 10) : objFontSize}px` }}>
                 {/* Section Header */}
-                <div className={`border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
+                <div className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
                   <div className="flex items-center gap-2">
-                    <span>SECTION-I</span>
+                    <span
+                      contentEditable
+                      suppressContentEditableWarning
+                      onBlur={(e) => setSec1Title(e.currentTarget.textContent || sec1Title)}
+                    >
+                      {sec1Title}
+                    </span>
                     {languageMode === "Bilingual" && (
-                      <span className="font-urdu text-sm font-bold text-slate-800">حصہ اول</span>
+                      <span
+                        className="font-urdu text-sm font-bold text-slate-800"
+                        contentEditable
+                        suppressContentEditableWarning
+                        onBlur={(e) => setSec1Urdu(e.currentTarget.textContent || sec1Urdu)}
+                      >
+                        {sec1Urdu}
+                      </span>
                     )}
                   </div>
                   <span className="text-xs font-bold text-slate-700">
@@ -3061,16 +3381,29 @@ export default function PaperEditorPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-700 font-semibold px-1 mb-1.5">
-                  <span className="italic">
-                    <strong>Q. 1:</strong> Choose the correct answer from the following.
-                  </span>
-                  <span className="text-[11px] font-bold text-slate-600">
-                    (Marks: {effectiveMcqMarks})
-                  </span>
+                {/* Toner-Saving Reference Question Heading */}
+                <div
+                  className={`${
+                    languageMode === "Bilingual"
+                      ? "bilingual-sub-heading"
+                      : `question-heading ${languageMode === "Urdu" ? "urdu-text" : ""}`
+                  } mb-1.5 text-[11px] sm:text-xs`}
+                  contentEditable
+                  suppressContentEditableWarning
+                >
+                  {languageMode !== "Urdu" && (
+                    <span>
+                      <strong>Q. 1:</strong> Choose the correct answer from the following. ({effectiveMcqMarks} Marks)
+                    </span>
+                  )}
+                  {languageMode !== "English" && (
+                    <span className="font-urdu text-[0.95em]" dir="rtl">
+                      <strong>سوال نمبر 1:</strong> درست جواب کا انتخاب کریں۔
+                    </span>
+                  )}
                 </div>
 
-                {/* Compact OMR Bubble Sheet Grid */}
+                {/* Compact OMR Bubble Sheet Grid (Color-Coded A/B/C/D matching reference) */}
                 {includeBubbleSheet && (
                   <div className="bubble-sheet-container mb-2">
                     <table className="bubble-sheet-table">
@@ -3084,10 +3417,10 @@ export default function PaperEditorPage() {
                                 return (
                                   <td key={cIdx}>
                                     <span className="q-num-bubble">{qNum}.</span>
-                                    <span className="bubble-circle">A</span>
-                                    <span className="bubble-circle">B</span>
-                                    <span className="bubble-circle">C</span>
-                                    <span className="bubble-circle">D</span>
+                                    <span className="bubble-circle b-a">A</span>
+                                    <span className="bubble-circle b-b">B</span>
+                                    <span className="bubble-circle b-c">C</span>
+                                    <span className="bubble-circle b-d">D</span>
                                   </td>
                                 );
                               }
@@ -3325,11 +3658,24 @@ export default function PaperEditorPage() {
                 {/* SHORT QUESTIONS */}
                 {includeShort && shorts.length > 0 && (
                   <div className={`short-questions-container ${is2Up ? "mb-1.5" : "mb-4"}`}>
-                    <div className={`border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
+                    <div className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
                       <div className="flex items-center gap-2">
-                        <span>SECTION-II</span>
+                        <span
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) => setSec2Title(e.currentTarget.textContent || sec2Title)}
+                        >
+                          {sec2Title}
+                        </span>
                         {languageMode === "Bilingual" && (
-                          <span className="font-urdu text-sm font-bold text-slate-800">حصہ دوم</span>
+                          <span
+                            className="font-urdu text-sm font-bold text-slate-800"
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => setSec2Urdu(e.currentTarget.textContent || sec2Urdu)}
+                          >
+                            {sec2Urdu}
+                          </span>
                         )}
                       </div>
                       <span className="text-xs font-bold text-slate-700">
@@ -3337,13 +3683,25 @@ export default function PaperEditorPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-700 font-semibold px-1 mb-1.5">
-                      <span className="italic">
-                        <strong>Q. 2:</strong> Answer the following short questions.
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-600">
-                        (Attempt all &bull; {shorts.length} &times; 2 = {effectiveShortMarks} Marks)
-                      </span>
+                    <div
+                      className={`${
+                        languageMode === "Bilingual"
+                          ? "bilingual-sub-heading"
+                          : `question-heading ${languageMode === "Urdu" ? "urdu-text" : ""}`
+                      } mb-1.5 text-[11px] sm:text-xs`}
+                      contentEditable
+                      suppressContentEditableWarning
+                    >
+                      {languageMode !== "Urdu" && (
+                        <span>
+                          <strong>Q. 2:</strong> Write short answers to the following questions. (Attempt all &bull; {shorts.length} &times; 2 = {effectiveShortMarks} Marks)
+                        </span>
+                      )}
+                      {languageMode !== "English" && (
+                        <span className="font-urdu text-[0.95em]" dir="rtl">
+                          <strong>سوال نمبر 2:</strong> مختصر سوالات کے جوابات تحریر کریں۔
+                        </span>
+                      )}
                     </div>
 
                     {/* Rendering: Federal Board Table vs Punjab Board Bilingual Table */}
@@ -3437,23 +3795,32 @@ export default function PaperEditorPage() {
                         </tbody>
                       </table>
                     ) : (
-                      /* Single Language Numbered List */
-                      <ol
-                        className={`list-decimal space-y-1.5 font-bold ${
-                          languageMode === "Urdu" ? "pr-5 font-urdu text-right" : "pl-5 text-left"
-                        }`}
+                      /* Single Language 2-Column Dotted-Rule Layout matching reference */
+                      <div
+                        className={`${
+                          languageMode === "Urdu" ? "urdu-text font-urdu text-right" : "short-questions-container-eng text-left"
+                        } font-bold`}
+                        style={{
+                          columnCount: shorts.length > 3 && !is2Up ? 2 : 1,
+                        }}
                         dir={languageMode === "Urdu" ? "rtl" : "ltr"}
                       >
-                        {shorts.map((q) => {
+                        {shorts.map((q, idx) => {
                           const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
                           const ur = cleanQuestionText(
                             q.translations?.find((t) => t.language === "ur")?.text ||
                               getUrduTranslation(en).text_ur ||
                               ""
                           );
+                          const num = `(${toRomanLower(idx + 1)})`;
                           return (
-                            <li key={q.id} className="group relative">
-                              <span className="no-print opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 mr-2 font-sans" dir="ltr">
+                            <div
+                              key={q.id}
+                              className="short-question-item-eng group relative"
+                              contentEditable
+                              suppressContentEditableWarning
+                            >
+                              <span className="no-print opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 mr-1.5 font-sans" dir="ltr">
                                 <button
                                   onClick={() => handleTranslateSingleQuestion(q.id)}
                                   disabled={translatingQuestionId === q.id}
@@ -3462,11 +3829,12 @@ export default function PaperEditorPage() {
                                   {translatingQuestionId === q.id ? "⏳..." : "✨ AI EN↔UR"}
                                 </button>
                               </span>
+                              <b>{num} </b>
                               <MathRenderer content={languageMode === "Urdu" ? ur || en : en || ur} />
-                            </li>
+                            </div>
                           );
                         })}
-                      </ol>
+                      </div>
                     )}
                   </div>
                 )}
@@ -3474,11 +3842,24 @@ export default function PaperEditorPage() {
                 {/* LONG QUESTIONS */}
                 {includeLong && longs.length > 0 && (
                   <div className="long-questions-container">
-                    <div className="border-b-2 border-black pb-1 mb-2 flex items-center justify-between font-black uppercase tracking-wider text-xs sm:text-sm">
+                    <div className="section-title border-b-2 border-black pb-1 mb-2 flex items-center justify-between font-black uppercase tracking-wider text-xs sm:text-sm">
                       <div className="flex items-center gap-2">
-                        <span>SECTION-III</span>
+                        <span
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) => setSec3Title(e.currentTarget.textContent || sec3Title)}
+                        >
+                          {sec3Title}
+                        </span>
                         {languageMode === "Bilingual" && (
-                          <span className="font-urdu text-sm font-bold text-slate-800">حصہ سوم</span>
+                          <span
+                            className="font-urdu text-sm font-bold text-slate-800"
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => setSec3Urdu(e.currentTarget.textContent || sec3Urdu)}
+                          >
+                            {sec3Urdu}
+                          </span>
                         )}
                       </div>
                       <span className="text-xs font-bold text-slate-700">
@@ -3486,13 +3867,25 @@ export default function PaperEditorPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-700 font-semibold px-1 mb-1.5">
-                      <span className="italic">
-                        <strong>Q. 3:</strong> Answer the following questions in detail.
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-600">
-                        ({longs.length} &times; 5 = {effectiveLongMarks} Marks)
-                      </span>
+                    <div
+                      className={`${
+                        languageMode === "Bilingual"
+                          ? "bilingual-sub-heading"
+                          : `question-heading ${languageMode === "Urdu" ? "urdu-text" : ""}`
+                      } mb-1.5 text-[11px] sm:text-xs`}
+                      contentEditable
+                      suppressContentEditableWarning
+                    >
+                      {languageMode !== "Urdu" && (
+                        <span>
+                          <strong>Q. 3:</strong> Answer the following questions in detail. ({longs.length} &times; 5 = {effectiveLongMarks} Marks)
+                        </span>
+                      )}
+                      {languageMode !== "English" && (
+                        <span className="font-urdu text-[0.95em]" dir="rtl">
+                          <strong>سوال نمبر 3:</strong> تفصیلی سوالات کے جوابات تحریر کریں۔
+                        </span>
+                      )}
                     </div>
 
                     {/* Rendering: Federal Board Table vs Punjab Board Bilingual */}
@@ -3615,44 +4008,58 @@ export default function PaperEditorPage() {
                 </div>
 
                 <table className="answer-key-table border border-black text-xs font-sans text-center">
-                  <thead>
-                    <tr className="bg-slate-200/80 font-bold border-b border-black">
-                      <th className="py-1 px-2 border-r border-black w-14">Q. No.</th>
-                      <th className="py-1 px-2 border-r border-black text-left">Correct Answer</th>
-                      <th className="py-1 px-2 border-r border-black w-14">Q. No.</th>
-                      <th className="py-1 px-2 text-left">Correct Answer</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Array.from({ length: Math.ceil(displayedMcqs.length / 2) }).map((_, rIdx) => {
-                      const q1 = displayedMcqs[rIdx];
-                      const q2 = displayedMcqs[rIdx + Math.ceil(displayedMcqs.length / 2)];
-
-                      const getAnsText = (q?: Question) => {
-                        if (!q) return "";
-                        const en = q.translations?.find((t) => t.language === "en");
-                        const optIdx = (q.correct_option || 1) - 1;
-                        const letter = String.fromCharCode(65 + optIdx);
-                        const optText = en?.options?.[optIdx] || "";
-                        return `(${letter}) ${optText}`;
-                      };
-
-                      return (
-                        <tr key={rIdx} className="border-b border-black/60 text-[11px]">
-                          <td className="py-1 border-r border-black font-bold font-mono">
-                            {(rIdx + 1).toString().padStart(2, "0")}
-                          </td>
-                          <td className="py-1 px-2 border-r border-black text-left font-medium">
-                            {getAnsText(q1)}
-                          </td>
-                          <td className="py-1 border-r border-black font-bold font-mono">
-                            {q2 ? (rIdx + 1 + Math.ceil(displayedMcqs.length / 2)).toString().padStart(2, "0") : ""}
-                          </td>
-                          <td className="py-1 px-2 text-left font-medium">{getAnsText(q2)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
+                  {(() => {
+                    const numCols = displayedMcqs.length >= 6 ? 3 : 2;
+                    const rows = Math.ceil(displayedMcqs.length / numCols);
+                    const getAnsText = (q?: Question) => {
+                      if (!q) return "";
+                      const en = q.translations?.find((t) => t.language === "en");
+                      const optIdx = (q.correct_option || 1) - 1;
+                      const letter = String.fromCharCode(65 + optIdx);
+                      const optText = en?.options?.[optIdx] || "";
+                      return optText ? `(${letter}) ${optText}` : `(${letter})`;
+                    };
+                    return (
+                      <>
+                        <thead>
+                          <tr className="bg-slate-200/80 font-bold border-b border-black">
+                            {Array.from({ length: numCols }).map((_, cIdx) => (
+                              <React.Fragment key={cIdx}>
+                                <th className="py-1 px-1.5 border-r border-black w-12 text-center">Q#</th>
+                                <th className={`py-1 px-2 text-left ${cIdx < numCols - 1 ? "border-r border-black" : ""}`}>
+                                  Answer
+                                </th>
+                              </React.Fragment>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Array.from({ length: rows }).map((_, rIdx) => (
+                            <tr key={rIdx} className="border-b border-black/60 text-[11px]">
+                              {Array.from({ length: numCols }).map((_, cIdx) => {
+                                const qIdx = rIdx + cIdx * rows;
+                                const q = displayedMcqs[qIdx];
+                                return (
+                                  <React.Fragment key={cIdx}>
+                                    <td className="py-1 border-r border-black font-bold font-mono text-center">
+                                      {q ? (qIdx + 1).toString().padStart(2, "0") : ""}
+                                    </td>
+                                    <td
+                                      className={`py-1 px-2 text-left font-medium ${
+                                        cIdx < numCols - 1 ? "border-r border-black" : ""
+                                      }`}
+                                    >
+                                      {getAnsText(q)}
+                                    </td>
+                                  </React.Fragment>
+                                );
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </>
+                    );
+                  })()}
                 </table>
               </div>
             )}
@@ -3866,7 +4273,14 @@ export default function PaperEditorPage() {
                   <span>Swipe horizontally to inspect full A4 sheet</span>
                 </div>
                 <div className="single-test-container w-full min-w-[700px] sm:min-w-0 print:min-w-0">
-                  {renderExamPaperSheet(1)}
+                  {enableAutoDuplication ? (
+                    <div className="dynamic-duplication-container space-y-3 print:space-y-0">
+                      <div className="dynamic-copy-wrapper">{renderExamPaperSheet(1)}</div>
+                      <div className="dynamic-copy-wrapper">{renderExamPaperSheet(2)}</div>
+                    </div>
+                  ) : (
+                    renderExamPaperSheet(1)
+                  )}
                 </div>
               </div>
             )}
@@ -4020,6 +4434,83 @@ export default function PaperEditorPage() {
         subtitle={subModalSubtitle}
         highlightPlan={subModalHighlight}
       />
+
+      {/* Interactive Floating Image Editor Toolbar (matching reference #global-img-toolbar) */}
+      {imgToolbarPos && (
+        <div
+          id="global-img-toolbar"
+          className="img-edit-toolbar no-print"
+          style={{ top: `${imgToolbarPos.top}px`, left: `${imgToolbarPos.left}px` }}
+        >
+          <button type="button" className="img-edit-btn" onClick={handleImgGrow} title="Increase Size (+10%)">
+            ➕ Grow
+          </button>
+          <button type="button" className="img-edit-btn" onClick={handleImgShrink} title="Decrease Size (-10%)">
+            ➖ Shrink
+          </button>
+          <button type="button" className="img-edit-btn delete" onClick={handleImgDelete} title="Hide Image">
+            ❌ Delete
+          </button>
+        </div>
+      )}
+
+      {/* Saved Papers Library Modal (localStorage "paperFavorites") */}
+      {showSavedLibraryModal && (
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="flex items-center gap-2">
+                <Bookmark className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-black text-slate-900 text-sm">Saved Papers Library ({savedFavorites.length})</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSavedLibraryModal(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
+              {savedFavorites.length === 0 ? (
+                <div className="text-center py-8 text-slate-500 text-xs">
+                  No saved papers yet. Click <strong>⭐ Save</strong> in the top toolbar to save your current paper setup.
+                </div>
+              ) : (
+                savedFavorites.map((fav) => (
+                  <div
+                    key={fav.id}
+                    className="p-3 rounded-xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 text-xs truncate">{fav.title}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {fav.classNameText} &bull; {fav.languageMode} &bull; Marks: {fav.totalMarks} &bull; {fav.savedAt}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadFavorite(fav)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer"
+                      >
+                        Load
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFavorite(fav.id)}
+                        className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
