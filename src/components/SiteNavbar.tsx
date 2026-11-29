@@ -123,8 +123,12 @@ export function SiteNavbar({
           <div className="px-2.5 sm:px-4 lg:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3">
             {/* Zone 1: Brand Logo */}
             <div className="shrink-0 min-w-0">
-              <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" showUrdu={false} className="sm:hidden gap-2" />
-              <BrandLogo id="nav-brand-logo" size="sm" variant="full" className="hidden sm:inline-flex" />
+              <div className="sm:hidden">
+                <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" showUrdu={false} />
+              </div>
+              <div className="hidden sm:block">
+                <BrandLogo id="nav-brand-logo" size="sm" variant="full" />
+              </div>
             </div>
 
             {/* Zone 2: Desktop Navigation Track (xl+ with 2xl extra links so 1280px laptops never overflow) */}

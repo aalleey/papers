@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const STATIC_CACHE = `paperwala-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paperwala-pages-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";

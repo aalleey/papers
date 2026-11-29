@@ -658,13 +658,33 @@ export function HtmlQuestionImporter() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleReset}
-                className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 shrink-0 cursor-pointer"
-              >
-                Change HTML File
-              </button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 shrink-0 cursor-pointer"
+                >
+                  Change HTML File
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCommitImport}
+                  disabled={importing || selectedIds.size === 0}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black tracking-wide shadow-md shadow-emerald-600/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                >
+                  {importing ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Saving to Database...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Add {selectedIds.size} Questions</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Target Hierarchy Mapping Grid */}
