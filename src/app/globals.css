@@ -45,7 +45,7 @@ body {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 4mm 5mm;
+    margin: 8mm 8mm;
   }
 
   html,
@@ -185,18 +185,21 @@ body {
     break-inside: avoid !important;
   }
 
-  /* Fixed Watermark repeating on each printed page */
+  /* Keep watermark neatly centered inside the paper sheet border */
   .watermark-container.print-fixed {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    z-index: -1 !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    transform: none !important;
+    z-index: 0 !important;
     width: 100% !important;
     height: 100% !important;
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
+    overflow: hidden !important;
     pointer-events: none !important;
   }
 

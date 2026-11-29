@@ -561,25 +561,28 @@ export default function PaperEditorPage() {
       return 1;
     }
 
-    // Printable safe heights in px at 96dpi (accounting for 4mm page margins + minor wrap variance)
+    // Printable safe heights in px at 96dpi (A4 297mm - 16mm margins = 281mm ≈ 1062px)
     const targetHeightPx =
       activeDensity === "2_per_page"
         ? paperSize === "a4"
           ? 705
           : 725
         : paperSize === "legal"
-        ? 1220
+        ? 1240
         : paperSize === "letter"
-        ? 945
-        : 1005;
+        ? 970
+        : 1045;
 
-    const rawHeight = sheetEl.scrollHeight;
+    // Exclude Answer Key section since it intentionally prints on a separate page
+    const answerKeyEl = sheetEl.querySelector(".answer-key-section") as HTMLElement | null;
+    const answerKeyHeight = answerKeyEl ? answerKeyEl.offsetHeight : 0;
+    const rawHeight = Math.max(0, sheetEl.scrollHeight - answerKeyHeight - 24);
     if (!rawHeight || rawHeight <= targetHeightPx) {
       setAutoPrintZoom(1);
       return 1;
     }
 
-    const nextZoom = Math.max(0.35, Math.min(1, Number((targetHeightPx / rawHeight).toFixed(3))));
+    const nextZoom = Math.max(0.55, Math.min(1, Number((targetHeightPx / rawHeight).toFixed(3))));
     setAutoPrintZoom(nextZoom);
     return nextZoom;
   };
@@ -2852,7 +2855,7 @@ export default function PaperEditorPage() {
                   <img
                     src={watermarkImageBase64 || logoBase64 || ""}
                     alt="Watermark"
-                    className="watermark-img"
+                    className="watermark-img no-img-edit"
                     style={{ opacity: watermarkOpacity }}
                   />
                 ) : (
@@ -4298,30 +4301,69 @@ export default function PaperEditorPage() {
                           : `${paperSize === "letter" ? "letter" : paperSize === "legal" ? "legal" : "A4"} portrait`
                       } !important;
                       margin: ${
-                        fitToOnePage && !printShortLongSeparatePage
-                          ? "4mm 5mm"
-                          : testDensity === "2_per_page"
-                          ? "4mm 5mm"
-                          : "6mm 8mm"
+                        testDensity === "2_per_page" ? "5mm 6mm" : "8mm 8mm"
                       } !important;
+                    }
+                    html, body {
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      margin: 0 !important;
+                      padding: 0 !important;
+                      background: #ffffff !important;
+                      overflow-x: hidden !important;
+                    }
+                    .paper-sheet,
+                    #paper-outer-container {
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      min-width: 0 !important;
+                      box-sizing: border-box !important;
+                      margin: 0 !important;
+                      box-shadow: none !important;
+                    }
+                    .paper-sheet table,
+                    .paper-table,
+                    .bubble-sheet-table,
+                    .bilingual-table,
+                    .fb-table,
+                    .answer-key-table {
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      min-width: 0 !important;
+                      table-layout: fixed !important;
+                      box-sizing: border-box !important;
+                    }
+                    .paper-sheet td,
+                    .paper-sheet th {
+                      overflow-wrap: break-word !important;
+                      word-wrap: break-word !important;
+                    }
+                    .bubble-sheet-container {
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      overflow: visible !important;
+                    }
+                    .bubble-sheet-table td {
+                      padding: 2px 1px !important;
+                      font-size: 8.5px !important;
+                    }
+                    .bubble-circle {
+                      width: 12px !important;
+                      height: 12px !important;
+                      font-size: 7px !important;
+                      margin: 0 1px !important;
                     }
                     ${
                       testDensity === "2_per_page"
                         ? `
-                      html, body {
-                        width: 100% !important;
-                        height: 100% !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        background: #ffffff !important;
-                      }
                       .duplex-container {
                         display: grid !important;
                         grid-template-columns: 1fr 1fr !important;
-                        column-gap: 6mm !important;
+                        column-gap: 5mm !important;
                         row-gap: 0 !important;
                         width: 100% !important;
                         max-width: 100% !important;
+                        min-width: 0 !important;
                         margin: 0 !important;
                         padding: 0 !important;
                         page-break-inside: avoid !important;
@@ -4330,67 +4372,42 @@ export default function PaperEditorPage() {
                       .duplex-column {
                         width: 100% !important;
                         max-width: 100% !important;
+                        min-width: 0 !important;
                         box-sizing: border-box !important;
                         page-break-inside: avoid !important;
                         break-inside: avoid !important;
                       }
                       .duplex-column:first-child {
-                        padding-right: 3mm !important;
+                        padding-right: 2.5mm !important;
                         border-right: 1.5px dashed #000000 !important;
                       }
                       .duplex-column:last-child {
-                        padding-left: 3mm !important;
+                        padding-left: 2.5mm !important;
                       }
                       .paper-sheet {
-                        padding: 2.5mm 3.5mm !important;
-                        box-shadow: none !important;
-                        margin: 0 !important;
+                        padding: 3mm 3.5mm !important;
                         border: 1.5px solid #000 !important;
                         ${
                           fitToOnePage && !printShortLongSeparatePage && autoPrintZoom < 1
-                            ? `
-                          zoom: ${autoPrintZoom} !important;
-                          width: ${(100 / autoPrintZoom).toFixed(2)}% !important;
-                          max-width: none !important;
-                        `
+                            ? `zoom: ${autoPrintZoom} !important;`
                             : ""
                         }
                       }
                     `
                         : `
-                      html, body {
-                        width: 100% !important;
-                        height: auto !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        background: #ffffff !important;
-                      }
                       .single-test-container {
                         width: 100% !important;
                         max-width: 100% !important;
                         min-width: 0 !important;
                       }
                       .paper-sheet {
-                        box-shadow: none !important;
-                        margin: 0 !important;
+                        padding: 4.5mm 5.5mm !important;
                         ${
                           fitToOnePage && !printShortLongSeparatePage
                             ? `
-                          padding: 3.5mm 4.5mm !important;
                           page-break-inside: avoid !important;
                           break-inside: avoid !important;
-                          ${
-                            autoPrintZoom < 1
-                              ? `
-                            zoom: ${autoPrintZoom} !important;
-                            width: ${(100 / autoPrintZoom).toFixed(2)}% !important;
-                            max-width: none !important;
-                          `
-                              : `
-                            width: 100% !important;
-                            max-width: 100% !important;
-                          `
-                          }
+                          ${autoPrintZoom < 1 ? `zoom: ${autoPrintZoom} !important;` : ""}
                         `
                             : ""
                         }
