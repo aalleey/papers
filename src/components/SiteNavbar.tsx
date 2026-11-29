@@ -123,36 +123,36 @@ export function SiteNavbar({
           <div className="px-2.5 sm:px-4 lg:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3">
             {/* Zone 1: Brand Logo */}
             <div className="shrink-0 min-w-0">
-              <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" className="sm:hidden" />
+              <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" showUrdu={false} className="sm:hidden gap-2" />
               <BrandLogo id="nav-brand-logo" size="sm" variant="full" className="hidden sm:inline-flex" />
             </div>
 
-            {/* Zone 2: Desktop Navigation Track (xl+ so lg laptops never crowd) */}
+            {/* Zone 2: Desktop Navigation Track (xl+ with 2xl extra links so 1280px laptops never overflow) */}
             <nav
-              className="hidden xl:flex items-center gap-1 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 text-xs font-semibold text-slate-700 min-w-0"
+              className="hidden xl:flex items-center gap-0.5 2xl:gap-1 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 text-xs font-semibold text-slate-700 min-w-0"
               aria-label="Main Navigation"
             >
               <Link
                 href={howItWorksHref}
-                className={`hidden xl:inline-block px-3 py-1.5 ${navItemBase}`}
+                className={`hidden 2xl:inline-block px-3 py-1.5 ${navItemBase}`}
               >
                 How It Works
               </Link>
               <Link
                 href={questionBankHref}
-                className={`px-2.5 xl:px-3.5 py-1.5 ${navItemBase}`}
+                className={`px-2.5 2xl:px-3 py-1.5 ${navItemBase}`}
               >
                 Question Bank
               </Link>
               <Link
                 href="/notes"
-                className={`px-2.5 xl:px-3.5 py-1.5 ${isNotes ? activeNavItem : navItemBase}`}
+                className={`px-2.5 2xl:px-3 py-1.5 ${isNotes ? activeNavItem : navItemBase}`}
               >
                 Study Notes
               </Link>
               <Link
                 href="/smart-syllabus"
-                className={`px-2.5 xl:px-3.5 py-1.5 ${
+                className={`px-2.5 2xl:px-3 py-1.5 ${
                   isSmartSyllabus ? activeNavItem : navItemBase
                 }`}
               >
@@ -160,13 +160,13 @@ export function SiteNavbar({
               </Link>
               <Link
                 href={samplePaperHref}
-                className={`hidden xl:inline-block px-3 py-1.5 ${navItemBase}`}
+                className={`hidden 2xl:inline-block px-3 py-1.5 ${navItemBase}`}
               >
                 Sample Paper
               </Link>
               <Link
                 href="/pricing"
-                className={`px-2.5 xl:px-3.5 py-1.5 ${
+                className={`px-2.5 2xl:px-3 py-1.5 ${
                   isPricing
                     ? activeNavItem
                     : "rounded-xl text-emerald-800 bg-gradient-to-b from-white/85 to-white/55 hover:from-white hover:to-white/80 shadow-[0_3px_8px_-1px_rgba(16,185,129,0.16),0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 whitespace-nowrap shrink-0"
@@ -176,7 +176,7 @@ export function SiteNavbar({
               </Link>
               <Link
                 href={faqHref}
-                className={`px-2.5 xl:px-3.5 py-1.5 ${navItemBase}`}
+                className={`px-2.5 2xl:px-3 py-1.5 ${navItemBase}`}
               >
                 FAQs
               </Link>
@@ -214,7 +214,7 @@ export function SiteNavbar({
                   <Link
                     href="/quick-paper"
                     id="nav-quick-paper-btn"
-                    className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 hover:from-white/95 hover:to-white/80 backdrop-blur-2xl border border-white/90 text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff,inset_0_-2px_4px_0_rgba(16,185,129,0.1)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 hover:from-white/95 hover:to-white/80 backdrop-blur-2xl border border-white/90 text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff,inset_0_-2px_4px_0_rgba(16,185,129,0.1)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
                     title="Create or Paste Instant Paper"
                   >
                     <FileText className="w-3.5 h-3.5 text-emerald-600" />
@@ -225,11 +225,11 @@ export function SiteNavbar({
                     <Link
                       href="/admin/users"
                       id="nav-admin-panel-btn"
-                      className="hidden md:inline-flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl bg-gradient-to-b from-indigo-50/85 via-white/50 to-indigo-100/65 hover:from-indigo-50 hover:to-indigo-100/90 backdrop-blur-2xl border border-white/90 text-indigo-800 text-xs font-bold shadow-[0_4px_0_0_#c7d2fe,0_8px_20px_-4px_rgba(79,70,229,0.15),inset_0_2px_2px_0_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
+                      className="hidden md:inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-2 rounded-xl bg-gradient-to-b from-indigo-50/85 via-white/50 to-indigo-100/65 hover:from-indigo-50 hover:to-indigo-100/90 backdrop-blur-2xl border border-white/90 text-indigo-800 text-xs font-bold shadow-[0_4px_0_0_#c7d2fe,0_8px_20px_-4px_rgba(79,70,229,0.15),inset_0_2px_2px_0_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
                       title="Open Admin Panel"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-                      <span className="hidden xl:inline">Admin</span>
+                      <span className="hidden 2xl:inline">Admin</span>
                     </Link>
                   )}
 
@@ -329,7 +329,7 @@ export function SiteNavbar({
 
           {/* Mobile & Laptop 3D Liquid Glass Navigation Drawer */}
           {mobileMenuOpen && (
-            <div className="xl:hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px] px-4 py-4 space-y-3">
+            <div className="xl:hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px] px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
               {clientUser && isPaidSubscriber(clientUser) && (
                 <Link
                   href="/select-questions"
