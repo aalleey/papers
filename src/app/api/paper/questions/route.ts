@@ -91,7 +91,13 @@ export async function GET(req: NextRequest) {
       : rawAllChapters;
 
     // 2. Enforce Class-wise / Subject-wise access control for non-admin clients
-    const isAdmin = Boolean(adminUser && adminUser.role === "admin");
+    // Only grant admin bypass if there is no non-admin client session, or the client email matches the admin email
+    const isAdmin = Boolean(
+      adminUser &&
+        adminUser.role === "admin" &&
+        (!clientUser ||
+          clientUser.email.toLowerCase() === adminUser.email.toLowerCase())
+    );
     const scoped = filterCurriculumForClient({
       client: clientUser,
       isAdmin,

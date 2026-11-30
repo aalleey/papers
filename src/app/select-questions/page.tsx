@@ -600,8 +600,8 @@ export default function SelectQuestionsPage() {
 
   async function handleClassChange(classId: string) {
     setSelectedClassId(classId);
-    setSelectedIds(new Set());
-    sessionStorage.removeItem("papermaker_selected_ids");
+    setSelectedTopicFilters(new Set(["ALL"]));
+    setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("class_id", classId);
     newUrl.searchParams.delete("subject_id");
@@ -615,8 +615,8 @@ export default function SelectQuestionsPage() {
     const sub = subjects.find((s) => s.id === subjectId) || allSubjectsList.find((s) => s.id === subjectId);
     if (!sub) return;
     setCurrentSubject(sub);
-    setSelectedIds(new Set());
-    sessionStorage.removeItem("papermaker_selected_ids");
+    setSelectedTopicFilters(new Set(["ALL"]));
+    setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("subject_id", sub.id);
     newUrl.searchParams.delete("chapter_id");
@@ -629,6 +629,8 @@ export default function SelectQuestionsPage() {
     const ch = chapters.find((c) => c.id === chapterId);
     if (!ch) return;
     setCurrentChapter(ch);
+    setSelectedTopicFilters(new Set(["ALL"]));
+    setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("chapter_id", ch.id);
     window.history.replaceState({}, "", newUrl.toString());
@@ -666,30 +668,68 @@ export default function SelectQuestionsPage() {
     return counts;
   }, [allQuestions]);
 
-  // Active question pool (either AI Topic Search results or current Chapter questions)
+  // Active question pool (when viewing only selected, pull across ALL subjects/chapters/topics)
   const activeQuestionPool = useMemo(() => {
+    if (viewOnlySelected) {
+      const selectedList: Question[] = [];
+      for (const id of selectedIds) {
+        const q = knownQuestionsMap[id] || allQuestions.find((item) => item.id === id);
+        if (q) selectedList.push(q);
+      }
+      return selectedList;
+    }
     if (showAiResultsMode && aiSearchResult) {
       return aiSearchResult.questions;
     }
     return allQuestions;
-  }, [showAiResultsMode, aiSearchResult, allQuestions]);
+  }, [viewOnlySelected, selectedIds, knownQuestionsMap, showAiResultsMode, aiSearchResult, allQuestions]);
+
+  // Multi-subject / Multi-chapter breakdown of currently selected questions
+  const selectedBreakdown = useMemo(() => {
+    const chapterIds = new Set<string>();
+    const subjectIds = new Set<string>();
+    for (const id of selectedIds) {
+      const q = knownQuestionsMap[id] || allQuestions.find((item) => item.id === id);
+      if (q?.chapter_id) {
+        chapterIds.add(q.chapter_id);
+        const ch =
+          allChaptersList.find((c) => c.id === q.chapter_id) ||
+          chapters.find((c) => c.id === q.chapter_id);
+        if (ch?.subject_id) subjectIds.add(ch.subject_id);
+      }
+    }
+    const subjectNames = Array.from(subjectIds)
+      .map((sid) => allSubjectsList.find((s) => s.id === sid)?.name)
+      .filter((n): n is string => Boolean(n));
+    const chapterLabels = Array.from(chapterIds)
+      .map((cid) => {
+        const ch =
+          allChaptersList.find((c) => c.id === cid) ||
+          chapters.find((c) => c.id === cid);
+        return ch ? `Ch ${ch.number}` : null;
+      })
+      .filter((n): n is string => Boolean(n));
+    return {
+      subjectCount: subjectNames.length,
+      subjectNames,
+      chapterCount: chapterLabels.length,
+      chapterLabels,
+    };
+  }, [selectedIds, knownQuestionsMap, allQuestions, allChaptersList, chapters, allSubjectsList]);
 
   // Filtered Questions based on active filters
   const filteredQuestions = useMemo(() => {
+    if (viewOnlySelected) {
+      return activeQuestionPool;
+    }
     return activeQuestionPool.filter((q) => {
-      // If viewing only selected across all chapters/AI searches, use active pool + known selected
-      if (viewOnlySelected && !selectedIds.has(q.id)) {
-        return false;
-      }
-
-      // When in Chapter mode, apply chapter topic filter
+      // When in Chapter mode, apply multi-topic filter (supports selecting multiple topics at once)
       if (!showAiResultsMode) {
         if (!selectedTopicFilters.has("ALL")) {
-          if (selectedTopicFilters.has("exercise_source")) {
-            if (q.source !== "exercise") return false;
-          } else if (!q.topic_id || !selectedTopicFilters.has(q.topic_id)) {
-            return false;
-          }
+          const matchesExercise =
+            selectedTopicFilters.has("exercise_source") && q.source === "exercise";
+          const matchesTopic = Boolean(q.topic_id && selectedTopicFilters.has(q.topic_id));
+          if (!matchesExercise && !matchesTopic) return false;
         }
       }
 
@@ -705,7 +745,7 @@ export default function SelectQuestionsPage() {
 
       return true;
     });
-  }, [activeQuestionPool, showAiResultsMode, selectedTopicFilters, sourceFilter, skipALP, viewOnlySelected, selectedIds]);
+  }, [activeQuestionPool, showAiResultsMode, selectedTopicFilters, sourceFilter, skipALP, viewOnlySelected]);
 
   // Split into categories
   const mcqQuestions = useMemo(() => filteredQuestions.filter((q) => q.type === "mcq"), [filteredQuestions]);
@@ -857,8 +897,31 @@ export default function SelectQuestionsPage() {
       )
       .filter((ch): ch is Chapter => Boolean(ch));
 
+    // Derive unique subjects across all selected chapters (supports multi-subject combined papers)
+    const subjectIdsInSelection = Array.from(
+      new Set(matchedChapters.map((ch) => ch.subject_id).filter(Boolean))
+    );
+    const matchedSubjects = subjectIdsInSelection
+      .map(
+        (sid) =>
+          allSubjectsList.find((s) => s.id === sid) ||
+          subjects.find((s) => s.id === sid) ||
+          (currentSubject?.id === sid ? currentSubject : null)
+      )
+      .filter((s): s is Subject => Boolean(s));
+
     const syllabusLabel =
-      matchedChapters.length > 1
+      matchedSubjects.length > 1
+        ? matchedSubjects
+            .map((sub) => {
+              const subChs = matchedChapters
+                .filter((ch) => ch.subject_id === sub.id)
+                .map((ch) => `Unit-${ch.number}`)
+                .join(", ");
+              return subChs ? `${sub.name} (${subChs})` : sub.name;
+            })
+            .join(" | ")
+        : matchedChapters.length > 1
         ? matchedChapters.map((ch) => `Unit-${ch.number}: ${ch.title}`).join(", ")
         : matchedChapters.length === 1
         ? `Unit-${matchedChapters[0].number} ${matchedChapters[0].title}`
@@ -868,11 +931,18 @@ export default function SelectQuestionsPage() {
         ? aiSearchResult.topicTitleEn
         : "";
 
-    const subjectLabel = currentSubject
-      ? currentSubject.name_ur
-        ? `${currentSubject.name} ${currentSubject.name_ur}`
-        : currentSubject.name
-      : "";
+    const subjectLabel =
+      matchedSubjects.length > 1
+        ? matchedSubjects.map((s) => s.name).join(" + ")
+        : matchedSubjects.length === 1
+        ? matchedSubjects[0].name_ur
+          ? `${matchedSubjects[0].name} ${matchedSubjects[0].name_ur}`
+          : matchedSubjects[0].name
+        : currentSubject
+        ? currentSubject.name_ur
+          ? `${currentSubject.name} ${currentSubject.name_ur}`
+          : currentSubject.name
+        : "";
 
     sessionStorage.setItem("papermaker_selected_questions", JSON.stringify(selectedList));
     sessionStorage.setItem("papermaker_language_mode", languageMode);
@@ -2856,6 +2926,22 @@ export default function SelectQuestionsPage() {
               <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>Total Selected: <span className="text-sm">{selectedCounts.total}</span></span>
             </div>
+
+            {(selectedBreakdown.subjectCount > 1 || selectedBreakdown.chapterCount > 1) && (
+              <div
+                className="flex items-center gap-1.5 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200 text-indigo-800 text-[11px] font-bold"
+                title={`Subjects: ${selectedBreakdown.subjectNames.join(", ")} | Chapters: ${selectedBreakdown.chapterLabels.join(", ")}`}
+              >
+                <span>
+                  {selectedBreakdown.subjectCount > 1
+                    ? `${selectedBreakdown.subjectCount} Subjects`
+                    : selectedBreakdown.subjectNames[0]}
+                  {" • "}
+                  {selectedBreakdown.chapterCount}{" "}
+                  {selectedBreakdown.chapterCount === 1 ? "Chapter" : "Chapters"}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Action buttons row */}

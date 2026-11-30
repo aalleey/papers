@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClientSession } from "@/lib/auth";
+import { clearAdminSession, createClientSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
@@ -99,7 +99,10 @@ export async function POST(req: NextRequest) {
       await db.updateClient(existing.id, { password });
     }
 
-    // 4. Create active session for the verified client
+    // 4. Clear any stale admin session cookie so non-admin client permissions are strictly enforced
+    await clearAdminSession();
+
+    // 5. Create active session for the verified client
     const client = await createClientSession({
       id: existing.id,
       email: existing.email,

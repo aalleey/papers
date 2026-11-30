@@ -157,8 +157,24 @@ export async function PUT(
             )
           : [];
       }
+      if (
+        (targetSub.allowedSubjectIds && targetSub.allowedSubjectIds.length > 0) ||
+        (targetSub.allowedClassIds && targetSub.allowedClassIds.length > 0)
+      ) {
+        targetSub.canAccessAllClasses = false;
+      } else if (permissions.canAccessAllClasses === true) {
+        targetSub.canAccessAllClasses = true;
+        targetSub.allowedClassIds = [];
+        targetSub.allowedSubjectIds = [];
+      }
       if (permissions.maxQuestionsPerPaper !== undefined) {
         targetSub.maxQuestionsPerPaper = Number(permissions.maxQuestionsPerPaper);
+      }
+      if (
+        (targetSub.allowedClassIds && targetSub.allowedClassIds.length > 0) ||
+        (targetSub.allowedSubjectIds && targetSub.allowedSubjectIds.length > 0)
+      ) {
+        targetSub.canAccessAllClasses = false;
       }
     }
 

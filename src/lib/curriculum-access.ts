@@ -40,7 +40,7 @@ export function getSubscriptionAccessScope(
     };
   }
 
-  if (subscription?.canAccessAllClasses === false) {
+  if (subscription?.canAccessAllClasses === false || allowedClassIds.length > 0) {
     return {
       mode: "classes",
       isRestricted: true,

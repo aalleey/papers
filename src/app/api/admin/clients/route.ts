@@ -107,34 +107,43 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedClassIds = Array.isArray(permissions?.allowedClassIds)
+      ? Array.from(
+          new Set(
+            permissions.allowedClassIds
+              .map((v: unknown) => String(v || "").trim())
+              .filter(Boolean)
+          )
+        )
+      : undefined;
+
+    const normalizedSubjectIds = Array.isArray(permissions?.allowedSubjectIds)
+      ? Array.from(
+          new Set(
+            permissions.allowedSubjectIds
+              .map((v: unknown) => String(v || "").trim())
+              .filter(Boolean)
+          )
+        )
+      : undefined;
+
+    const hasRestrictedScope =
+      permissions?.canAccessAllClasses === false ||
+      (normalizedClassIds && normalizedClassIds.length > 0) ||
+      (normalizedSubjectIds && normalizedSubjectIds.length > 0);
+
     const mergedSubscriptionOverride =
       subscription || permissions
         ? {
             ...(subscription || {}),
-            ...(permissions?.canAccessAllClasses !== undefined
-              ? { canAccessAllClasses: Boolean(permissions.canAccessAllClasses) }
+            ...(permissions?.canAccessAllClasses !== undefined || hasRestrictedScope
+              ? { canAccessAllClasses: hasRestrictedScope ? false : Boolean(permissions?.canAccessAllClasses) }
               : {}),
-            ...(Array.isArray(permissions?.allowedClassIds)
-              ? {
-                  allowedClassIds: Array.from(
-                    new Set(
-                      permissions.allowedClassIds
-                        .map((v: unknown) => String(v || "").trim())
-                        .filter(Boolean)
-                    )
-                  ),
-                }
+            ...(normalizedClassIds !== undefined
+              ? { allowedClassIds: hasRestrictedScope ? normalizedClassIds : [] }
               : {}),
-            ...(Array.isArray(permissions?.allowedSubjectIds)
-              ? {
-                  allowedSubjectIds: Array.from(
-                    new Set(
-                      permissions.allowedSubjectIds
-                        .map((v: unknown) => String(v || "").trim())
-                        .filter(Boolean)
-                    )
-                  ),
-                }
+            ...(normalizedSubjectIds !== undefined
+              ? { allowedSubjectIds: hasRestrictedScope ? normalizedSubjectIds : [] }
               : {}),
           }
         : undefined;
@@ -147,6 +156,7 @@ export async function POST(req: NextRequest) {
       password: password || "eduPass" + Math.floor(1000 + Math.random() * 9000),
       planId: (planId as SubscriptionPlanId) || "free",
       subscription: mergedSubscriptionOverride,
+      isVerified: true,
       notes: notes || null,
     });
 
