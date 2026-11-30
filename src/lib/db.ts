@@ -1347,6 +1347,90 @@ export const db = {
     return client ? JSON.parse(JSON.stringify(client)) : null;
   },
 
+  async getClientByEmailOrPhone(identifier: string): Promise<ClientUser | null> {
+    const trimmed = (identifier || "").trim();
+    if (!trimmed) return null;
+
+    // 1. Try email match first
+    const byEmail = await this.getClientByEmail(trimmed);
+    if (byEmail) return byEmail;
+
+    // 2. Normalize mobile/phone digits (handles 0300-1234567, 03001234567, +923001234567, 923001234567, 3001234567)
+    const normalizePhone = (raw: string): string => {
+      const digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("0092") && digits.length >= 14) {
+        return `0${digits.slice(4)}`;
+      }
+      if (digits.startsWith("92") && digits.length === 12) {
+        return `0${digits.slice(2)}`;
+      }
+      if (digits.startsWith("3") && digits.length === 10) {
+        return `0${digits}`;
+      }
+      return digits;
+    };
+
+    const targetDigits = normalizePhone(trimmed);
+    if (targetDigits.length < 7) return null;
+
+    const mapSupabaseClient = (data: Record<string, any>): ClientUser => {
+      const sub = (data.subscription || {}) as any;
+      const password = sub.password || data.password || null;
+      const paymentSubmission = sub.paymentSubmission || data.payment_submission || null;
+      const isVerified =
+        sub.isVerified !== undefined
+          ? sub.isVerified
+          : (data.is_verified ?? (sub.status === "active"));
+
+      return {
+        id: data.id,
+        email: data.email,
+        fullName: data.full_name,
+        academyName: data.academy_name,
+        phone: data.phone,
+        password,
+        role: (data.role as "client") || "client",
+        subscription: {
+          ...sub,
+          status: sub.status || "active",
+        },
+        paymentSubmission,
+        isVerified,
+        notes: data.notes,
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
+      };
+    };
+
+    const adminClient = createAdminSupabaseClient();
+    if (adminClient) {
+      try {
+        const last4 = targetDigits.slice(-4);
+        const { data, error } = await adminClient
+          .from("clients")
+          .select("*")
+          .ilike("phone", `%${last4}%`);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const matched = data.find(
+            (row: Record<string, any>) =>
+              typeof row.phone === "string" && normalizePhone(row.phone) === targetDigits
+          );
+          if (matched) {
+            return mapSupabaseClient(matched);
+          }
+        }
+      } catch {
+        // Fallback to in-memory store
+      }
+    }
+
+    const store = initMockStore();
+    const client = store.clients.find(
+      (c) => typeof c.phone === "string" && normalizePhone(c.phone) === targetDigits
+    );
+    return client ? JSON.parse(JSON.stringify(client)) : null;
+  },
+
   async saveClient(clientData: {
     id?: string;
     email: string;

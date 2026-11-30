@@ -5,10 +5,11 @@ import { db } from "@/lib/db";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, password } = body;
+    const rawIdentifier = String(body.identifier || body.email || body.phone || "").trim();
+    const { password } = body;
 
-    if (!email) {
-      return NextResponse.json({ error: "Email or phone is required." }, { status: 400 });
+    if (!rawIdentifier) {
+      return NextResponse.json({ error: "Email or mobile number is required." }, { status: 400 });
     }
 
     if (!password) {
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Check if user is the default admin
-    const isDefaultAdmin = email.trim().toLowerCase() === "ali.khaliq50@gmail.com";
+    const isDefaultAdmin = rawIdentifier.toLowerCase() === "ali.khaliq50@gmail.com";
     if (isDefaultAdmin) {
       if (password !== "laptop321") {
         return NextResponse.json(
@@ -75,12 +76,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2. Check if user exists in database
-    const existing = await db.getClientByEmail(email);
+    // 2. Check if user exists in database by email or mobile number
+    const existing = await db.getClientByEmailOrPhone(rawIdentifier);
 
     if (!existing) {
       return NextResponse.json(
-        { error: "No account found with this email or phone. Please register first." },
+        { error: "No account found with this email or mobile number. Please register first." },
         { status: 404 }
       );
     }
