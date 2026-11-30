@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, getDataCacheVersion } from "./db";
 import {
   SEED_BOARDS,
   SEED_CLASSES,
@@ -180,6 +180,33 @@ function sortChapterQuestions(questions: Question[]): Question[] {
   });
 }
 
+let cachedSeedQuestionsTyped: Question[] | null = null;
+function getSeedQuestionsTyped(): Question[] {
+  if (!cachedSeedQuestionsTyped) {
+    cachedSeedQuestionsTyped = SEED_QUESTIONS.map((sq) => ({
+      id: sq.id,
+      chapter_id: sq.chapter_id,
+      topic_id: sq.topic_id || null,
+      type: sq.type,
+      source: sq.source,
+      source_ref: sq.source_ref || null,
+      concept_tag: sq.concept_tag || null,
+      correct_option: sq.correct_option ?? null,
+      marks: sq.marks,
+      difficulty: sq.difficulty,
+      is_active: sq.is_active,
+      source_note: sq.source_note || null,
+      translations: sq.translations.map((t) => ({
+        language: t.language,
+        text: t.text,
+        options: t.options ?? null,
+        answer: t.answer ?? null,
+      })),
+    }));
+  }
+  return cachedSeedQuestionsTyped;
+}
+
 async function loadMergedData() {
   const [liveBoards, liveClasses, liveCourses, liveSubjects, liveChapters, liveTopics, liveQuestions] =
     await Promise.all([
@@ -192,26 +219,7 @@ async function loadMergedData() {
       db.getQuestions({ isAuthenticatedAdmin: true }),
     ]);
 
-  const seedQuestionsTyped: Question[] = SEED_QUESTIONS.map((sq) => ({
-    id: sq.id,
-    chapter_id: sq.chapter_id,
-    topic_id: sq.topic_id || null,
-    type: sq.type,
-    source: sq.source,
-    source_ref: sq.source_ref || null,
-    concept_tag: sq.concept_tag || null,
-    correct_option: sq.correct_option ?? null,
-    marks: sq.marks,
-    difficulty: sq.difficulty,
-    is_active: sq.is_active,
-    source_note: sq.source_note || null,
-    translations: sq.translations.map((t) => ({
-      language: t.language,
-      text: t.text,
-      options: t.options ?? null,
-      answer: t.answer ?? null,
-    })),
-  }));
+  const seedQuestionsTyped = getSeedQuestionsTyped();
 
   const boards = mergeById<Board>(liveBoards, SEED_BOARDS as Board[]);
   const classes = mergeById<ClassItem>(liveClasses, SEED_CLASSES as ClassItem[]).sort(
@@ -230,11 +238,59 @@ async function loadMergedData() {
   return { boards, classes, courses, subjects, chapters, topics, allQuestions };
 }
 
-export async function getNotesCatalog(): Promise<{
+type NotesCatalogResult = {
   classes: NotesClassSummary[];
   allChapters: NotesChapterSummary[];
   questionMap: Map<string, Question[]>;
-}> {
+};
+
+const NOTES_CATALOG_TTL_MS = 60_000;
+const globalForNotes = globalThis as unknown as {
+  pwNotesCatalogCache?: {
+    data: NotesCatalogResult;
+    expiresAt: number;
+    version: number;
+  };
+  pwNotesCatalogInflight?: {
+    promise: Promise<NotesCatalogResult>;
+    version: number;
+  };
+};
+
+export async function getNotesCatalog(): Promise<NotesCatalogResult> {
+  const startVersion = getDataCacheVersion();
+  const cached = globalForNotes.pwNotesCatalogCache;
+  if (cached && cached.version === startVersion && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  const inflight = globalForNotes.pwNotesCatalogInflight;
+  if (inflight && inflight.version === startVersion) {
+    return inflight.promise;
+  }
+
+  const promise = buildNotesCatalog()
+    .then((result) => {
+      if (getDataCacheVersion() === startVersion) {
+        globalForNotes.pwNotesCatalogCache = {
+          data: result,
+          expiresAt: Date.now() + NOTES_CATALOG_TTL_MS,
+          version: startVersion,
+        };
+      }
+      return result;
+    })
+    .finally(() => {
+      if (globalForNotes.pwNotesCatalogInflight?.promise === promise) {
+        globalForNotes.pwNotesCatalogInflight = undefined;
+      }
+    });
+
+  globalForNotes.pwNotesCatalogInflight = { promise, version: startVersion };
+  return promise;
+}
+
+async function buildNotesCatalog(): Promise<NotesCatalogResult> {
   const { boards, classes, courses, subjects, chapters, topics, allQuestions } =
     await loadMergedData();
 

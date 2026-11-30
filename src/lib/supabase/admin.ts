@@ -1,7 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+let cachedAdminClient: SupabaseClient | null = null;
+let cachedKey = "";
 
 // Ensure this file is never executed or bundled on the client!
-export function createAdminSupabaseClient() {
+export function createAdminSupabaseClient(): SupabaseClient | null {
   if (typeof window !== "undefined") {
     throw new Error("Admin Supabase client (service role) cannot be accessed from the browser.");
   }
@@ -13,10 +16,18 @@ export function createAdminSupabaseClient() {
     return null;
   }
 
-  return createClient(supabaseUrl, serviceRoleKey, {
+  const key = `${supabaseUrl}::${serviceRoleKey}`;
+  if (cachedAdminClient && cachedKey === key) {
+    return cachedAdminClient;
+  }
+
+  cachedAdminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   });
+  cachedKey = key;
+
+  return cachedAdminClient;
 }

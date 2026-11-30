@@ -40,6 +40,7 @@ import { UrduText } from "@/components/UrduText";
 import { BrandLogo, BrandEmblem } from "@/components/BrandLogo";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { ClientUser, isPaidSubscriber, Question } from "@/lib/types";
+import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 
 const MathRenderer = dynamic(
   () => import("@/components/MathRenderer").then((mod) => mod.MathRenderer),
@@ -258,25 +259,33 @@ export default function Home() {
   };
 
   useEffect(() => {
+    let cancelled = false;
     async function loadClient() {
-      try {
-        const res = await fetch("/api/auth/client/me");
-        const data = await res.json();
-        if (data.client) {
-          setClientUser(data.client);
-        }
-      } catch (err) {
-        console.error("Failed to load client on home:", err);
+      const data = await fetchClientMe();
+      if (!cancelled) {
+        setClientUser(data.client);
       }
     }
     loadClient();
+    const onAuthChanged = () => {
+      loadClient();
+    };
+    window.addEventListener("pw-auth-changed", onAuthChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pw-auth-changed", onAuthChanged);
+    };
   }, []);
 
   async function handleLogout() {
     try {
       await fetch("/api/auth/client/logout", { method: "POST" });
+      invalidateClientMeCache();
       setClientUser(null);
       setMobileMenuOpen(false);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("pw-auth-changed"));
+      }
     } catch (e) {
       console.error(e);
     }

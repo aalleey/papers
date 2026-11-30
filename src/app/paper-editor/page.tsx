@@ -9,8 +9,8 @@ import { getUrduTranslation } from "@/lib/urdu-translations";
 import { SubscriptionModal } from "@/components/SubscriptionModal";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { BrandEmblem, generatePaperWalaCrestDataUrl } from "@/components/BrandLogo";
-import { exportPaperToDocx } from "@/lib/docx-export";
 import { ExamSection } from "@/lib/quick-paper-parser";
+import { fetchClientMe } from "@/lib/client-auth-cache";
 import {
   ArrowLeft,
   Printer,
@@ -483,8 +483,7 @@ export default function PaperEditorPage() {
     async function init() {
       try {
         setLoading(true);
-        const res = await fetch("/api/auth/client/me");
-        const data = await res.json();
+        const data = await fetchClientMe();
         if (data.client) {
           if (
             data.client.subscription?.status === "pending_verification" ||
@@ -1001,6 +1000,7 @@ export default function PaperEditorPage() {
             })
           : [];
 
+      const { exportPaperToDocx } = await import("@/lib/docx-export");
       const blob = await exportPaperToDocx({
         paperData: {
           title: paperTitle,
@@ -2833,7 +2833,10 @@ export default function PaperEditorPage() {
         const renderExamPaperSheet = (copyIndex = 1) => (
           <div
             id={copyIndex === 1 ? "paper-outer-container" : `paper-outer-container-copy-${copyIndex}`}
+            dir={languageMode === "Urdu" ? "rtl" : "ltr"}
             className={`paper-sheet paper-sheet-body bg-white relative ${
+              languageMode === "Urdu" ? "urdu-text text-right" : ""
+            } ${
               boldHeadingsOnly ? "headings-bold" : ""
             } ${entireContentBold ? "entire-bold" : ""} ${
               includePaperBorder ? "border-none" : "border-2 border-black"
@@ -3012,8 +3015,31 @@ export default function PaperEditorPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3 text-right">
-                        <span>Total Marks: {totalMarks}</span>
-                        <span>Time: {timeDuration}</span>
+                        <span>
+                          {languageMode === "Urdu" ? "کل نمبر: " : "Total Marks: "}
+                          <span
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => {
+                              const parsed = parseInt((e.currentTarget.textContent || "").replace(/\D/g, ""), 10);
+                              if (!Number.isNaN(parsed) && parsed > 0) setTotalMarks(parsed);
+                            }}
+                            className="inline-block min-w-[20px] border-b border-dashed border-slate-400 px-0.5"
+                          >
+                            {totalMarks}
+                          </span>
+                        </span>
+                        <span>
+                          {languageMode === "Urdu" ? "وقت: " : "Time: "}
+                          <span
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => setTimeDuration(e.currentTarget.textContent || timeDuration)}
+                            className="inline-block min-w-[30px] border-b border-dashed border-slate-400 px-0.5"
+                          >
+                            {timeDuration}
+                          </span>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -3190,8 +3216,8 @@ export default function PaperEditorPage() {
                 =================================================================== */}
             {includeStudentSection && (
               <table
-                className="paper-table"
-                dir="ltr"
+                className={`paper-table ${languageMode === "Urdu" ? "urdu-text font-urdu" : ""}`}
+                dir={languageMode === "Urdu" ? "rtl" : "ltr"}
                 style={{
                   width: "100%",
                   border: "2px solid #000",
@@ -3201,51 +3227,52 @@ export default function PaperEditorPage() {
                   marginTop: 0,
                   marginBottom: 0,
                   fontSize: is2Up ? "9.5px" : "13px",
-                  direction: "ltr",
+                  direction: languageMode === "Urdu" ? "rtl" : "ltr",
                 }}
               >
                 <tbody>
                   <tr style={{ borderBottom: "1px solid #000", height: is2Up ? "21px" : "26px" }}>
                     <td
                       style={{
-                        borderRight: "1px solid #000",
+                        borderInlineEnd: "1px solid #000",
                         padding: is2Up ? "1px 3px" : "2px 4px",
                         width: "15%",
                         background: "#f8f9fa",
-                        textAlign: "left",
+                        textAlign: languageMode === "Urdu" ? "right" : "left",
                         whiteSpace: "nowrap",
                       }}
                     >
-                      <span>Student Name:</span>
+                      <span>{languageMode === "Urdu" ? "نام طالب علم:" : "Student Name:"}</span>
                     </td>
                     <td
                       style={{
-                        borderRight: "2px solid #000",
+                        borderInlineEnd: "2px solid #000",
                         padding: is2Up ? "1px 3px" : "2px 4px",
                         width: "35%",
                         background: "#fff",
+                        textAlign: languageMode === "Urdu" ? "right" : "left",
                       }}
                       contentEditable
                       suppressContentEditableWarning
                     />
                     <td
                       style={{
-                        borderRight: "1px solid #000",
+                        borderInlineEnd: "1px solid #000",
                         padding: is2Up ? "1px 3px" : "2px 4px",
                         width: "15%",
                         background: "#fff3e0",
-                        textAlign: "left",
+                        textAlign: languageMode === "Urdu" ? "right" : "left",
                         color: "#e65100",
                       }}
                     >
-                      <span>Syllabus:</span>
+                      <span>{languageMode === "Urdu" ? "نصاب:" : "Syllabus:"}</span>
                     </td>
                     <td
                       style={{
                         padding: is2Up ? "1px 3px" : "2px 4px",
                         width: "35%",
                         background: "#fff",
-                        textAlign: "left",
+                        textAlign: languageMode === "Urdu" ? "right" : "left",
                         color: "#333",
                       }}
                       contentEditable
@@ -3269,7 +3296,7 @@ export default function PaperEditorPage() {
                         }}
                       >
                         <div style={{ display: "flex", gap: is2Up ? "2px" : "4px" }}>
-                          <span>Roll No:</span>
+                          <span>{languageMode === "Urdu" ? "رول نمبر:" : "Roll No:"}</span>
                           <span
                             contentEditable
                             suppressContentEditableWarning
@@ -3277,7 +3304,7 @@ export default function PaperEditorPage() {
                           />
                         </div>
                         <div>
-                          <span>Time: </span>
+                          <span>{languageMode === "Urdu" ? "وقت: " : "Time: "}</span>
                           <span
                             contentEditable
                             suppressContentEditableWarning
@@ -3287,17 +3314,22 @@ export default function PaperEditorPage() {
                           </span>
                         </div>
                         <div>
-                          <span>Marks: </span>
+                          <span>{languageMode === "Urdu" ? "کل نمبر: " : "Total Marks: "}</span>
                           <span
                             contentEditable
                             suppressContentEditableWarning
-                            onBlur={(e) => setTotalMarks(Number(e.currentTarget.textContent) || totalMarks)}
+                            onBlur={(e) => {
+                              const parsed = parseInt((e.currentTarget.textContent || "").replace(/\D/g, ""), 10);
+                              if (!Number.isNaN(parsed) && parsed > 0) setTotalMarks(parsed);
+                            }}
+                            style={{ minWidth: "24px", display: "inline-block", borderBottom: "1px dotted #0d47a1" }}
+                            title="Click to edit Total Marks"
                           >
                             {totalMarks}
                           </span>
                         </div>
                         <div>
-                          <span>Date: </span>
+                          <span>{languageMode === "Urdu" ? "تاریخ: " : "Date: "}</span>
                           <span
                             contentEditable
                             suppressContentEditableWarning
@@ -3307,7 +3339,7 @@ export default function PaperEditorPage() {
                           </span>
                         </div>
                         <div style={{ display: "flex", gap: is2Up ? "2px" : "4px" }}>
-                          <span>Test No.: </span>
+                          <span>{languageMode === "Urdu" ? "ٹیسٹ نمبر: " : "Test No.: "}</span>
                           <span
                             contentEditable
                             suppressContentEditableWarning
@@ -3330,19 +3362,29 @@ export default function PaperEditorPage() {
             {includeInstructions && (
               <div
                 className={`instructions-panel ${is2Up ? "py-0.5 text-[9.5px]" : "py-1 text-xs"}`}
-                contentEditable
-                suppressContentEditableWarning
-                onBlur={(e) => setInstructionText(e.currentTarget.textContent || instructionText)}
               >
                 <div className="flex flex-col gap-1.5">
-                  <div className="text-left flex items-start leading-snug">
-                    <span className="bg-[#d4efdf] text-[#196f3d] px-1.5 py-0.5 rounded text-[11px] font-bold mr-1.5 shrink-0">
-                      Note:
-                    </span>
-                    <span className="text-slate-800 font-medium">{instructionText}</span>
-                  </div>
-                  {languageMode === "Bilingual" && (
-                    <div className="text-right flex items-start justify-end leading-relaxed font-urdu" dir="rtl">
+                  {languageMode !== "Urdu" && (
+                    <div
+                      className="text-left flex items-start leading-snug"
+                      dir="ltr"
+                      contentEditable
+                      suppressContentEditableWarning
+                      onBlur={(e) => setInstructionText(e.currentTarget.textContent || instructionText)}
+                    >
+                      <span className="bg-[#d4efdf] text-[#196f3d] px-1.5 py-0.5 rounded text-[11px] font-bold mr-1.5 shrink-0">
+                        Note:
+                      </span>
+                      <span className="text-slate-800 font-medium">{instructionText}</span>
+                    </div>
+                  )}
+                  {languageMode !== "English" && (
+                    <div
+                      className="text-right flex items-start justify-start leading-relaxed font-urdu"
+                      dir="rtl"
+                      contentEditable
+                      suppressContentEditableWarning
+                    >
                       <span className="bg-[#d4efdf] text-[#196f3d] px-1.5 py-0.5 rounded text-[10px] font-bold ml-1.5 shrink-0 font-sans">
                         نوٹ:
                       </span>
@@ -3359,16 +3401,21 @@ export default function PaperEditorPage() {
             {includeMcqs && displayedMcqs.length > 0 && (
               <div className="objective-section pt-1" style={{ fontSize: `${is2Up ? Math.min(objFontSize, 10) : objFontSize}px` }}>
                 {/* Section Header */}
-                <div className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
+                <div
+                  dir={languageMode === "Urdu" ? "rtl" : "ltr"}
+                  className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}
+                >
                   <div className="flex items-center gap-2">
-                    <span
-                      contentEditable
-                      suppressContentEditableWarning
-                      onBlur={(e) => setSec1Title(e.currentTarget.textContent || sec1Title)}
-                    >
-                      {sec1Title}
-                    </span>
-                    {languageMode === "Bilingual" && (
+                    {languageMode !== "Urdu" && (
+                      <span
+                        contentEditable
+                        suppressContentEditableWarning
+                        onBlur={(e) => setSec1Title(e.currentTarget.textContent || sec1Title)}
+                      >
+                        {sec1Title}
+                      </span>
+                    )}
+                    {languageMode !== "English" && (
                       <span
                         className="font-urdu text-sm font-bold text-slate-800"
                         contentEditable
@@ -3379,8 +3426,12 @@ export default function PaperEditorPage() {
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-bold text-slate-700">
-                    [ Marks: {effectiveMcqMarks} ]
+                  <span
+                    className={`text-xs font-bold text-slate-700 ${languageMode === "Urdu" ? "font-urdu" : ""}`}
+                    contentEditable
+                    suppressContentEditableWarning
+                  >
+                    {languageMode === "Urdu" ? `[ کل نمبر: ${effectiveMcqMarks} ]` : `[ Marks: ${effectiveMcqMarks} ]`}
                   </span>
                 </div>
 
@@ -3604,8 +3655,14 @@ export default function PaperEditorPage() {
                           {(enOpts.length > 0 || urOpts.length > 0) && (
                             <div
                               className={`flex flex-wrap items-baseline justify-between gap-1 pt-0.5 ${
-                                is2Up ? "pl-2 text-[9.5px]" : "pl-4 text-xs"
-                              } ${languageMode === "Urdu" ? "font-urdu text-right" : ""}`}
+                                languageMode === "Urdu"
+                                  ? is2Up
+                                    ? "pr-2 text-[9.5px] font-urdu text-right"
+                                    : "pr-4 text-xs font-urdu text-right"
+                                  : is2Up
+                                  ? "pl-2 text-[9.5px]"
+                                  : "pl-4 text-xs"
+                              }`}
                               dir={languageMode === "Urdu" ? "rtl" : "ltr"}
                             >
                               {[0, 1, 2, 3].map((optIdx) => {
@@ -3661,16 +3718,21 @@ export default function PaperEditorPage() {
                 {/* SHORT QUESTIONS */}
                 {includeShort && shorts.length > 0 && (
                   <div className={`short-questions-container ${is2Up ? "mb-1.5" : "mb-4"}`}>
-                    <div className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}>
+                    <div
+                      dir={languageMode === "Urdu" ? "rtl" : "ltr"}
+                      className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}
+                    >
                       <div className="flex items-center gap-2">
-                        <span
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) => setSec2Title(e.currentTarget.textContent || sec2Title)}
-                        >
-                          {sec2Title}
-                        </span>
-                        {languageMode === "Bilingual" && (
+                        {languageMode !== "Urdu" && (
+                          <span
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => setSec2Title(e.currentTarget.textContent || sec2Title)}
+                          >
+                            {sec2Title}
+                          </span>
+                        )}
+                        {languageMode !== "English" && (
                           <span
                             className="font-urdu text-sm font-bold text-slate-800"
                             contentEditable
@@ -3681,8 +3743,12 @@ export default function PaperEditorPage() {
                           </span>
                         )}
                       </div>
-                      <span className="text-xs font-bold text-slate-700">
-                        [ Marks: {effectiveShortMarks} ]
+                      <span
+                        className={`text-xs font-bold text-slate-700 ${languageMode === "Urdu" ? "font-urdu" : ""}`}
+                        contentEditable
+                        suppressContentEditableWarning
+                      >
+                        {languageMode === "Urdu" ? `[ کل نمبر: ${effectiveShortMarks} ]` : `[ Marks: ${effectiveShortMarks} ]`}
                       </span>
                     </div>
 
@@ -3845,16 +3911,21 @@ export default function PaperEditorPage() {
                 {/* LONG QUESTIONS */}
                 {includeLong && longs.length > 0 && (
                   <div className="long-questions-container">
-                    <div className="section-title border-b-2 border-black pb-1 mb-2 flex items-center justify-between font-black uppercase tracking-wider text-xs sm:text-sm">
+                    <div
+                      dir={languageMode === "Urdu" ? "rtl" : "ltr"}
+                      className="section-title border-b-2 border-black pb-1 mb-2 flex items-center justify-between font-black uppercase tracking-wider text-xs sm:text-sm"
+                    >
                       <div className="flex items-center gap-2">
-                        <span
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) => setSec3Title(e.currentTarget.textContent || sec3Title)}
-                        >
-                          {sec3Title}
-                        </span>
-                        {languageMode === "Bilingual" && (
+                        {languageMode !== "Urdu" && (
+                          <span
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) => setSec3Title(e.currentTarget.textContent || sec3Title)}
+                          >
+                            {sec3Title}
+                          </span>
+                        )}
+                        {languageMode !== "English" && (
                           <span
                             className="font-urdu text-sm font-bold text-slate-800"
                             contentEditable
@@ -3865,8 +3936,12 @@ export default function PaperEditorPage() {
                           </span>
                         )}
                       </div>
-                      <span className="text-xs font-bold text-slate-700">
-                        [ Marks: {effectiveLongMarks} ]
+                      <span
+                        className={`text-xs font-bold text-slate-700 ${languageMode === "Urdu" ? "font-urdu" : ""}`}
+                        contentEditable
+                        suppressContentEditableWarning
+                      >
+                        {languageMode === "Urdu" ? `[ کل نمبر: ${effectiveLongMarks} ]` : `[ Marks: ${effectiveLongMarks} ]`}
                       </span>
                     </div>
 
@@ -4116,6 +4191,22 @@ export default function PaperEditorPage() {
                 <span className="tabular-nums">
                   Longs: <strong className="text-slate-900">{longs.length}</strong>
                 </span>
+                <span className="text-slate-400">&bull;</span>
+                <label className="inline-flex items-center gap-1.5 text-slate-700 font-bold">
+                  <span>Total Marks:</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={999}
+                    value={totalMarks}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      setTotalMarks(Number.isNaN(val) ? 0 : val);
+                    }}
+                    className="w-14 px-1.5 py-0.5 rounded-md border border-slate-300 bg-white text-slate-900 font-black text-xs text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    title="Edit Total Marks"
+                  />
+                </label>
               </div>
 
               {/* Quick AI Bilingual Conversion Strip */}

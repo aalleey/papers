@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -17,10 +18,15 @@ import {
   Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePwa } from "@/components/PwaProvider";
 import { ClientUser, isPaidSubscriber } from "@/lib/types";
+import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
+
+const ClientAuthModal = dynamic(
+  () => import("@/components/ClientAuthModal").then((mod) => mod.ClientAuthModal),
+  { ssr: false }
+);
 
 interface SiteNavbarProps {
   clientUser?: ClientUser | null;
@@ -51,21 +57,20 @@ export function SiteNavbar({
     let cancelled = false;
 
     async function loadMe() {
-      try {
-        const res = await fetch("/api/auth/client/me");
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled && data.client) {
-          setInternalUser(data.client);
-        }
-      } catch {
-        // ignore network errors
+      const data = await fetchClientMe();
+      if (!cancelled) {
+        setInternalUser(data.client);
       }
     }
 
     loadMe();
+    const onAuthChanged = () => {
+      loadMe();
+    };
+    window.addEventListener("pw-auth-changed", onAuthChanged);
     return () => {
       cancelled = true;
+      window.removeEventListener("pw-auth-changed", onAuthChanged);
     };
   }, [isControlled]);
 
@@ -86,6 +91,7 @@ export function SiteNavbar({
     }
     try {
       await fetch("/api/auth/client/logout", { method: "POST" });
+      invalidateClientMeCache();
       setInternalUser(null);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("pw-auth-changed"));
@@ -237,6 +243,16 @@ export function SiteNavbar({
                     </Link>
                   )}
 
+                  <Link
+                    href="/profile"
+                    id="nav-my-profile-mobile-link"
+                    title="My Profile & Paper History"
+                    aria-label="My Profile"
+                    className="md:hidden inline-flex items-center justify-center p-2 rounded-xl bg-white/90 hover:bg-emerald-50 text-emerald-700 border border-slate-200/90 hover:border-emerald-300 shadow-2xs transition-colors shrink-0"
+                  >
+                    <User className="w-4 h-4" />
+                  </Link>
+
                   <div className="hidden md:inline-flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 backdrop-blur-2xl border border-white/90 text-xs font-medium shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff] whitespace-nowrap shrink-0">
                     <Link
                       href="/profile"
@@ -265,7 +281,19 @@ export function SiteNavbar({
                   </div>
                 </>
               ) : (
-                <div className="hidden sm:flex items-center gap-1.5 lg:gap-2">
+                <>
+                  <button
+                    type="button"
+                    onClick={handleOpenAuth}
+                    id="nav-client-login-mobile-btn"
+                    title="Sign In"
+                    aria-label="Sign In"
+                    className="sm:hidden inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 text-[11px] font-bold shadow-2xs transition-colors shrink-0 cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Sign In</span>
+                  </button>
+                  <div className="hidden sm:flex items-center gap-1.5 lg:gap-2">
                   <button
                     onClick={handleOpenAuth}
                     id="nav-client-login-btn"
@@ -283,6 +311,7 @@ export function SiteNavbar({
                     <span>Register</span>
                   </Link>
                 </div>
+                </>
               )}
 
               {clientUser ? (
@@ -480,11 +509,12 @@ export function SiteNavbar({
         </div>
       </header>
 
-      {!onOpenAuth && (
+      {!onOpenAuth && internalAuthOpen && (
         <ClientAuthModal
           isOpen={internalAuthOpen}
           onClose={() => setInternalAuthOpen(false)}
           onSuccess={(user) => {
+            invalidateClientMeCache();
             setInternalUser(user);
             setInternalAuthOpen(false);
             if (onAuthSuccess) onAuthSuccess(user);

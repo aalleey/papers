@@ -12,7 +12,7 @@ interface QuestionRendererProps {
   className?: string;
 }
 
-export function QuestionRenderer({
+export const QuestionRenderer = React.memo(function QuestionRenderer({
   question,
   showAnswer = true,
   className = "",
@@ -138,4 +138,4 @@ export function QuestionRenderer({
       )}
     </div>
   );
-}
+});

@@ -14,32 +14,39 @@ const ADMIN_COOKIE = "pm_admin_session";
 const CLIENT_COOKIE = "pm_client_session";
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  // 1. Try Supabase session if Supabase is active
-  const supabase = await createServerSupabaseClient();
-  if (supabase) {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+  const cookieStore = await cookies();
 
-    if (session?.user) {
-      // Check profile role from profiles table
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, full_name")
-        .eq("id", session.user.id)
-        .single();
+  // 1. Only initialize Supabase SSR auth if a Supabase session cookie is actually present
+  const hasSupabaseAuthCookie = cookieStore
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
 
-      return {
-        id: session.user.id,
-        email: session.user.email || "",
-        role: (profile?.role as "admin" | "teacher") || "teacher",
-        fullName: profile?.full_name || "User",
-      };
+  if (hasSupabaseAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session?.user) {
+        // Check profile role from profiles table
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role, full_name")
+          .eq("id", session.user.id)
+          .single();
+
+        return {
+          id: session.user.id,
+          email: session.user.email || "",
+          role: (profile?.role as "admin" | "teacher") || "teacher",
+          fullName: profile?.full_name || "User",
+        };
+      }
     }
   }
 
   // 2. Check local/dev admin cookie
-  const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(ADMIN_COOKIE)?.value;
   if (sessionCookie) {
     try {

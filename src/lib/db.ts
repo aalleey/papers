@@ -421,345 +421,467 @@ function initMockStore(): MockStore {
   return store;
 }
 
+// Short-TTL in-memory cache for read-heavy curriculum hierarchy tables.
+// Invalidated immediately on any curriculum or question mutation.
+const CURRICULUM_CACHE_TTL_MS = 60_000;
+const globalForCache = globalThis as unknown as {
+  pwCurriculumCache?: Map<string, { data: unknown; expiresAt: number }>;
+  pwCurriculumInflight?: Map<string, Promise<unknown>>;
+  pwDataVersion?: number;
+};
+
+const curriculumCache = (globalForCache.pwCurriculumCache ??= new Map());
+const curriculumInflight = (globalForCache.pwCurriculumInflight ??= new Map());
+if (typeof globalForCache.pwDataVersion !== "number") {
+  globalForCache.pwDataVersion = 1;
+}
+
+export function getDataCacheVersion(): number {
+  return globalForCache.pwDataVersion ?? 1;
+}
+
+export function invalidateCurriculumCache(): void {
+  curriculumCache.clear();
+  curriculumInflight.clear();
+  globalForCache.pwDataVersion = (globalForCache.pwDataVersion ?? 1) + 1;
+}
+
+async function withCacheInvalidation<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } finally {
+    invalidateCurriculumCache();
+  }
+}
+
+async function cachedCurriculumRead<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = curriculumCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.data as T;
+  }
+
+  const inflight = curriculumInflight.get(key);
+  if (inflight) {
+    return inflight as Promise<T>;
+  }
+
+  const startVersion = getDataCacheVersion();
+  const promise = fetcher()
+    .then((result) => {
+      if (getDataCacheVersion() === startVersion) {
+        curriculumCache.set(key, {
+          data: result,
+          expiresAt: Date.now() + CURRICULUM_CACHE_TTL_MS,
+        });
+      }
+      return result;
+    })
+    .finally(() => {
+      if (curriculumInflight.get(key) === promise) {
+        curriculumInflight.delete(key);
+      }
+    });
+
+  curriculumInflight.set(key, promise);
+  return promise;
+}
+
+// Prefer stateless singleton admin client for server-side reads to avoid
+// calling cookies() + double-querying Supabase when RLS blocks anon reads.
+async function getReadSupabaseClient() {
+  const adminClient = createAdminSupabaseClient();
+  if (adminClient) return adminClient;
+  return createServerSupabaseClient();
+}
+
+interface RawQuestionTranslationRow {
+  language: "en" | "ur";
+  text: string;
+  options?: string | string[] | null;
+  answer?: string | null;
+  [key: string]: unknown;
+}
+
+interface RawQuestionRow extends Omit<Question, "translations"> {
+  translations?: RawQuestionTranslationRow[] | null;
+}
+
+function normalizeQuestionRows(rows: RawQuestionRow[], search?: string): Question[] {
+  let results = rows.map((row) => ({
+    ...row,
+    translations: (row.translations || []).map((t) => ({
+      ...t,
+      options:
+        typeof t.options === "string"
+          ? (() => {
+              try {
+                return JSON.parse(t.options) as string[];
+              } catch {
+                return [];
+              }
+            })()
+          : Array.isArray(t.options)
+          ? t.options
+          : null,
+    })),
+  })) as Question[];
+
+  if (search) {
+    const s = search.toLowerCase();
+    results = results.filter((item) => {
+      const matchRef = item.source_ref?.toLowerCase().includes(s);
+      const matchTag = item.concept_tag?.toLowerCase().includes(s);
+      const matchTrans = item.translations?.some((t) => t.text.toLowerCase().includes(s));
+      return matchRef || matchTag || matchTrans;
+    });
+  }
+  return results;
+}
+
 // Data Service
 export const db = {
   // Boards
   async getBoards(): Promise<Board[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      const { data, error } = await serverClient.from("boards").select("*").order("name");
-      if (!error && data && data.length > 0) return data as Board[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("boards").select("*").order("name");
-      if (!error && data && data.length > 0) return data as Board[];
-    }
-    const store = initMockStore();
-    return [...store.boards].sort((a, b) => a.name.localeCompare(b.name));
+    return cachedCurriculumRead("boards", async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        const { data, error } = await client.from("boards").select("*").order("name");
+        if (!error && data && data.length > 0) return data as Board[];
+      }
+      const store = initMockStore();
+      return [...store.boards].sort((a, b) => a.name.localeCompare(b.name));
+    });
   },
 
   async createBoard(name: string, name_ur?: string | null): Promise<Board> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient
-        .from("boards")
-        .insert({ name, name_ur: name_ur || null })
-        .select()
-        .single();
-      if (!error && data) return data as Board;
-    }
-    const store = initMockStore();
-    const newBoard: Board = {
-      id: `b${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      name,
-      name_ur: name_ur || null,
-      created_at: new Date().toISOString(),
-    };
-    store.boards.push(newBoard);
-    return newBoard;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient
+          .from("boards")
+          .insert({ name, name_ur: name_ur || null })
+          .select()
+          .single();
+        if (!error && data) return data as Board;
+      }
+      const store = initMockStore();
+      const newBoard: Board = {
+        id: `b${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        name,
+        name_ur: name_ur || null,
+        created_at: new Date().toISOString(),
+      };
+      store.boards.push(newBoard);
+      return newBoard;
+    });
   },
 
   async updateBoard(id: string, name: string, name_ur?: string | null): Promise<Board | null> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient
-        .from("boards")
-        .update({ name, name_ur: name_ur || null })
-        .eq("id", id)
-        .select()
-        .single();
-      if (!error && data) return data as Board;
-    }
-    const store = initMockStore();
-    const index = store.boards.findIndex((b) => b.id === id);
-    if (index === -1) return null;
-    store.boards[index] = { ...store.boards[index], name, name_ur: name_ur || null };
-    return store.boards[index];
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient
+          .from("boards")
+          .update({ name, name_ur: name_ur || null })
+          .eq("id", id)
+          .select()
+          .single();
+        if (!error && data) return data as Board;
+      }
+      const store = initMockStore();
+      const index = store.boards.findIndex((b) => b.id === id);
+      if (index === -1) return null;
+      store.boards[index] = { ...store.boards[index], name, name_ur: name_ur || null };
+      return store.boards[index];
+    });
   },
 
   async deleteBoard(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("boards").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    const initialLen = store.boards.length;
-    store.boards = store.boards.filter((b) => b.id !== id);
-    return store.boards.length < initialLen;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("boards").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      const initialLen = store.boards.length;
+      store.boards = store.boards.filter((b) => b.id !== id);
+      return store.boards.length < initialLen;
+    });
   },
 
   // Classes
   async getClasses(): Promise<ClassItem[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      const { data, error } = await serverClient.from("classes").select("*").order("numeric_order");
-      if (!error && data && data.length > 0) return data as ClassItem[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("classes").select("*").order("numeric_order");
-      if (!error && data && data.length > 0) return data as ClassItem[];
-    }
-    const store = initMockStore();
-    return [...store.classes].sort((a, b) => a.numeric_order - b.numeric_order);
+    return cachedCurriculumRead("classes", async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        const { data, error } = await client.from("classes").select("*").order("numeric_order");
+        if (!error && data && data.length > 0) return data as ClassItem[];
+      }
+      const store = initMockStore();
+      return [...store.classes].sort((a, b) => a.numeric_order - b.numeric_order);
+    });
   },
 
   // Courses
   async getCourses(boardId?: string): Promise<Course[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      let q = serverClient.from("courses").select("*");
-      if (boardId) q = q.eq("board_id", boardId);
-      const { data, error } = await q.order("name");
-      if (!error && data && data.length > 0) return data as Course[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      let q = adminClient.from("courses").select("*");
-      if (boardId) q = q.eq("board_id", boardId);
-      const { data, error } = await q.order("name");
-      if (!error && data && data.length > 0) return data as Course[];
-    }
-    const store = initMockStore();
-    let courses = [...store.courses];
-    if (boardId) {
-      courses = courses.filter((c) => c.board_id === boardId);
-    }
-    return courses.sort((a, b) => a.name.localeCompare(b.name));
+    return cachedCurriculumRead(`courses:${boardId || "all"}`, async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        let q = client.from("courses").select("*");
+        if (boardId) q = q.eq("board_id", boardId);
+        const { data, error } = await q.order("name");
+        if (!error && data && data.length > 0) return data as Course[];
+      }
+      const store = initMockStore();
+      let courses = [...store.courses];
+      if (boardId) {
+        courses = courses.filter((c) => c.board_id === boardId);
+      }
+      return courses.sort((a, b) => a.name.localeCompare(b.name));
+    });
   },
 
   async createCourse(course: Omit<Course, "id" | "created_at">): Promise<Course> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("courses").insert(course).select().single();
-      if (!error && data) return data as Course;
-    }
-    const store = initMockStore();
-    const newCourse: Course = {
-      ...course,
-      id: `cr${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      created_at: new Date().toISOString(),
-    };
-    store.courses.push(newCourse);
-    return newCourse;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("courses").insert(course).select().single();
+        if (!error && data) return data as Course;
+      }
+      const store = initMockStore();
+      const newCourse: Course = {
+        ...course,
+        id: `cr${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        created_at: new Date().toISOString(),
+      };
+      store.courses.push(newCourse);
+      return newCourse;
+    });
   },
 
   async updateCourse(id: string, course: Partial<Course>): Promise<Course | null> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("courses").update(course).eq("id", id).select().single();
-      if (!error && data) return data as Course;
-    }
-    const store = initMockStore();
-    const index = store.courses.findIndex((c) => c.id === id);
-    if (index === -1) return null;
-    store.courses[index] = { ...store.courses[index], ...course };
-    return store.courses[index];
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("courses").update(course).eq("id", id).select().single();
+        if (!error && data) return data as Course;
+      }
+      const store = initMockStore();
+      const index = store.courses.findIndex((c) => c.id === id);
+      if (index === -1) return null;
+      store.courses[index] = { ...store.courses[index], ...course };
+      return store.courses[index];
+    });
   },
 
   async deleteCourse(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("courses").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    store.courses = store.courses.filter((c) => c.id !== id);
-    return true;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("courses").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      store.courses = store.courses.filter((c) => c.id !== id);
+      return true;
+    });
   },
 
   // Subjects
   async getSubjects(courseId?: string): Promise<Subject[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      let q = serverClient.from("subjects").select("*");
-      if (courseId) q = q.eq("course_id", courseId);
-      const { data, error } = await q.order("name");
-      if (!error && data && data.length > 0) return data as Subject[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      let q = adminClient.from("subjects").select("*");
-      if (courseId) q = q.eq("course_id", courseId);
-      const { data, error } = await q.order("name");
-      if (!error && data && data.length > 0) return data as Subject[];
-    }
-    const store = initMockStore();
-    let subjects = [...store.subjects];
-    if (courseId) {
-      subjects = subjects.filter((s) => s.course_id === courseId);
-    }
-    return subjects.sort((a, b) => a.name.localeCompare(b.name));
+    return cachedCurriculumRead(`subjects:${courseId || "all"}`, async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        let q = client.from("subjects").select("*");
+        if (courseId) q = q.eq("course_id", courseId);
+        const { data, error } = await q.order("name");
+        if (!error && data && data.length > 0) return data as Subject[];
+      }
+      const store = initMockStore();
+      let subjects = [...store.subjects];
+      if (courseId) {
+        subjects = subjects.filter((s) => s.course_id === courseId);
+      }
+      return subjects.sort((a, b) => a.name.localeCompare(b.name));
+    });
   },
 
   async createSubject(subject: Omit<Subject, "id" | "created_at">): Promise<Subject> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("subjects").insert(subject).select().single();
-      if (!error && data) return data as Subject;
-    }
-    const store = initMockStore();
-    const newSubject: Subject = {
-      ...subject,
-      id: `s${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      created_at: new Date().toISOString(),
-    };
-    store.subjects.push(newSubject);
-    return newSubject;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("subjects").insert(subject).select().single();
+        if (!error && data) return data as Subject;
+      }
+      const store = initMockStore();
+      const newSubject: Subject = {
+        ...subject,
+        id: `s${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        created_at: new Date().toISOString(),
+      };
+      store.subjects.push(newSubject);
+      return newSubject;
+    });
   },
 
   async updateSubject(id: string, subject: Partial<Subject>): Promise<Subject | null> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("subjects").update(subject).eq("id", id).select().single();
-      if (!error && data) return data as Subject;
-    }
-    const store = initMockStore();
-    const index = store.subjects.findIndex((s) => s.id === id);
-    if (index === -1) return null;
-    store.subjects[index] = { ...store.subjects[index], ...subject };
-    return store.subjects[index];
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("subjects").update(subject).eq("id", id).select().single();
+        if (!error && data) return data as Subject;
+      }
+      const store = initMockStore();
+      const index = store.subjects.findIndex((s) => s.id === id);
+      if (index === -1) return null;
+      store.subjects[index] = { ...store.subjects[index], ...subject };
+      return store.subjects[index];
+    });
   },
 
   async deleteSubject(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("subjects").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    store.subjects = store.subjects.filter((s) => s.id !== id);
-    return true;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("subjects").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      store.subjects = store.subjects.filter((s) => s.id !== id);
+      return true;
+    });
   },
 
   // Chapters
   async getChapters(subjectId?: string): Promise<Chapter[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      let q = serverClient.from("chapters").select("*");
-      if (subjectId) q = q.eq("subject_id", subjectId);
-      const { data, error } = await q.order("number");
-      if (!error && data && data.length > 0) return data as Chapter[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      let q = adminClient.from("chapters").select("*");
-      if (subjectId) q = q.eq("subject_id", subjectId);
-      const { data, error } = await q.order("number");
-      if (!error && data && data.length > 0) return data as Chapter[];
-    }
-    const store = initMockStore();
-    let chapters = [...store.chapters];
-    if (subjectId) {
-      chapters = chapters.filter((c) => c.subject_id === subjectId);
-    }
-    return chapters.sort((a, b) => a.number - b.number);
+    return cachedCurriculumRead(`chapters:${subjectId || "all"}`, async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        let q = client.from("chapters").select("*");
+        if (subjectId) q = q.eq("subject_id", subjectId);
+        const { data, error } = await q.order("number");
+        if (!error && data && data.length > 0) return data as Chapter[];
+      }
+      const store = initMockStore();
+      let chapters = [...store.chapters];
+      if (subjectId) {
+        chapters = chapters.filter((c) => c.subject_id === subjectId);
+      }
+      return chapters.sort((a, b) => a.number - b.number);
+    });
   },
 
   async createChapter(chapter: Omit<Chapter, "id" | "created_at">): Promise<Chapter> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("chapters").insert(chapter).select().single();
-      if (!error && data) return data as Chapter;
-    }
-    const store = initMockStore();
-    const newChapter: Chapter = {
-      ...chapter,
-      id: `ch${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      created_at: new Date().toISOString(),
-    };
-    store.chapters.push(newChapter);
-    return newChapter;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("chapters").insert(chapter).select().single();
+        if (!error && data) return data as Chapter;
+      }
+      const store = initMockStore();
+      const newChapter: Chapter = {
+        ...chapter,
+        id: `ch${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        created_at: new Date().toISOString(),
+      };
+      store.chapters.push(newChapter);
+      return newChapter;
+    });
   },
 
   async updateChapter(id: string, chapter: Partial<Chapter>): Promise<Chapter | null> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("chapters").update(chapter).eq("id", id).select().single();
-      if (!error && data) return data as Chapter;
-    }
-    const store = initMockStore();
-    const index = store.chapters.findIndex((c) => c.id === id);
-    if (index === -1) return null;
-    store.chapters[index] = { ...store.chapters[index], ...chapter };
-    return store.chapters[index];
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("chapters").update(chapter).eq("id", id).select().single();
+        if (!error && data) return data as Chapter;
+      }
+      const store = initMockStore();
+      const index = store.chapters.findIndex((c) => c.id === id);
+      if (index === -1) return null;
+      store.chapters[index] = { ...store.chapters[index], ...chapter };
+      return store.chapters[index];
+    });
   },
 
   async deleteChapter(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("chapters").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    store.chapters = store.chapters.filter((c) => c.id !== id);
-    return true;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("chapters").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      store.chapters = store.chapters.filter((c) => c.id !== id);
+      return true;
+    });
   },
 
   // Topics
   async getTopics(chapterId?: string): Promise<Topic[]> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      let q = serverClient.from("topics").select("*");
-      if (chapterId) q = q.eq("chapter_id", chapterId);
-      const { data, error } = await q.order("number");
-      if (!error && data && data.length > 0) return data as Topic[];
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      let q = adminClient.from("topics").select("*");
-      if (chapterId) q = q.eq("chapter_id", chapterId);
-      const { data, error } = await q.order("number");
-      if (!error && data && data.length > 0) return data as Topic[];
-    }
-    const store = initMockStore();
-    let topics = [...store.topics];
-    if (chapterId) {
-      topics = topics.filter((t) => t.chapter_id === chapterId);
-    }
-    return topics.sort((a, b) => a.number - b.number);
+    return cachedCurriculumRead(`topics:${chapterId || "all"}`, async () => {
+      const client = await getReadSupabaseClient();
+      if (client) {
+        let q = client.from("topics").select("*");
+        if (chapterId) q = q.eq("chapter_id", chapterId);
+        const { data, error } = await q.order("number");
+        if (!error && data && data.length > 0) return data as Topic[];
+      }
+      const store = initMockStore();
+      let topics = [...store.topics];
+      if (chapterId) {
+        topics = topics.filter((t) => t.chapter_id === chapterId);
+      }
+      return topics.sort((a, b) => a.number - b.number);
+    });
   },
 
   async createTopic(topic: Omit<Topic, "id" | "created_at">): Promise<Topic> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("topics").insert(topic).select().single();
-      if (!error && data) return data as Topic;
-    }
-    const store = initMockStore();
-    const newTopic: Topic = {
-      ...topic,
-      id: `t${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      created_at: new Date().toISOString(),
-    };
-    store.topics.push(newTopic);
-    return newTopic;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("topics").insert(topic).select().single();
+        if (!error && data) return data as Topic;
+      }
+      const store = initMockStore();
+      const newTopic: Topic = {
+        ...topic,
+        id: `t${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        created_at: new Date().toISOString(),
+      };
+      store.topics.push(newTopic);
+      return newTopic;
+    });
   },
 
   async updateTopic(id: string, topic: Partial<Topic>): Promise<Topic | null> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient.from("topics").update(topic).eq("id", id).select().single();
-      if (!error && data) return data as Topic;
-    }
-    const store = initMockStore();
-    const index = store.topics.findIndex((t) => t.id === id);
-    if (index === -1) return null;
-    store.topics[index] = { ...store.topics[index], ...topic };
-    return store.topics[index];
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { data, error } = await adminClient.from("topics").update(topic).eq("id", id).select().single();
+        if (!error && data) return data as Topic;
+      }
+      const store = initMockStore();
+      const index = store.topics.findIndex((t) => t.id === id);
+      if (index === -1) return null;
+      store.topics[index] = { ...store.topics[index], ...topic };
+      return store.topics[index];
+    });
   },
 
   async deleteTopic(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("topics").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    store.topics = store.topics.filter((t) => t.id !== id);
-    return true;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("topics").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      store.topics = store.topics.filter((t) => t.id !== id);
+      return true;
+    });
   },
 
   // Questions
@@ -779,9 +901,9 @@ export const db = {
       return [];
     }
 
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      let q = serverClient.from("questions").select("*, translations:question_translations(*)");
+    const client = await getReadSupabaseClient();
+    if (client) {
+      let q = client.from("questions").select("*, translations:question_translations(*)");
       if (filters?.chapterId) q = q.eq("chapter_id", filters.chapterId);
       if (filters?.topicId) q = q.eq("topic_id", filters.topicId);
       if (filters?.type && filters.type !== "all") q = q.eq("type", filters.type);
@@ -791,79 +913,7 @@ export const db = {
 
       const { data, error } = await q.order("created_at", { ascending: false });
       if (!error && data && data.length > 0) {
-        let results = (data as any[]).map((row) => ({
-          ...row,
-          translations: (row.translations || []).map((t: any) => ({
-            ...t,
-            options:
-              typeof t.options === "string"
-                ? (() => {
-                    try {
-                      return JSON.parse(t.options);
-                    } catch {
-                      return [];
-                    }
-                  })()
-                : Array.isArray(t.options)
-                ? t.options
-                : null,
-          })),
-        })) as Question[];
-
-        if (filters?.search) {
-          const s = filters.search.toLowerCase();
-          results = results.filter((item) => {
-            const matchRef = item.source_ref?.toLowerCase().includes(s);
-            const matchTag = item.concept_tag?.toLowerCase().includes(s);
-            const matchTrans = item.translations?.some((t) => t.text.toLowerCase().includes(s));
-            return matchRef || matchTag || matchTrans;
-          });
-        }
-        return results;
-      }
-    }
-
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      let q = adminClient.from("questions").select("*, translations:question_translations(*)");
-      if (filters?.chapterId) q = q.eq("chapter_id", filters.chapterId);
-      if (filters?.topicId) q = q.eq("topic_id", filters.topicId);
-      if (filters?.type && filters.type !== "all") q = q.eq("type", filters.type);
-      if (filters?.difficulty && filters.difficulty !== "all") q = q.eq("difficulty", filters.difficulty);
-      if (filters?.source && filters.source !== "all") q = q.eq("source", filters.source);
-      if (filters?.isActiveOnly) q = q.eq("is_active", true);
-
-      const { data, error } = await q.order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
-        let results = (data as any[]).map((row) => ({
-          ...row,
-          translations: (row.translations || []).map((t: any) => ({
-            ...t,
-            options:
-              typeof t.options === "string"
-                ? (() => {
-                    try {
-                      return JSON.parse(t.options);
-                    } catch {
-                      return [];
-                    }
-                  })()
-                : Array.isArray(t.options)
-                ? t.options
-                : null,
-          })),
-        })) as Question[];
-
-        if (filters?.search) {
-          const s = filters.search.toLowerCase();
-          results = results.filter((item) => {
-            const matchRef = item.source_ref?.toLowerCase().includes(s);
-            const matchTag = item.concept_tag?.toLowerCase().includes(s);
-            const matchTrans = item.translations?.some((t) => t.text.toLowerCase().includes(s));
-            return matchRef || matchTag || matchTrans;
-          });
-        }
-        return results;
+        return normalizeQuestionRows(data as RawQuestionRow[], filters?.search);
       }
     }
 
@@ -902,18 +952,9 @@ export const db = {
   },
 
   async getQuestionById(id: string): Promise<Question | null> {
-    const serverClient = await createServerSupabaseClient();
-    if (serverClient) {
-      const { data, error } = await serverClient
-        .from("questions")
-        .select("*, translations:question_translations(*)")
-        .eq("id", id)
-        .single();
-      if (!error && data) return data as Question;
-    }
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { data, error } = await adminClient
+    const client = await getReadSupabaseClient();
+    if (client) {
+      const { data, error } = await client
         .from("questions")
         .select("*, translations:question_translations(*)")
         .eq("id", id)
@@ -967,20 +1008,24 @@ export const db = {
         .upsert(questionPayload);
 
       if (!upsertErr) {
-        // Replace translations
+        // Replace translations in a single batch insert instead of sequential inserts
         await adminClient.from("question_translations").delete().eq("question_id", qId);
-        for (const t of question.translations) {
-          if (!t.text.trim()) continue;
-          await adminClient.from("question_translations").insert({
+        const translationPayloads = question.translations
+          .filter((t) => t.text.trim().length > 0)
+          .map((t) => ({
             question_id: qId,
             language: t.language,
             text: t.text,
             options: t.options ? JSON.stringify(t.options) : null,
             answer: t.answer || null,
-          });
+          }));
+        if (translationPayloads.length > 0) {
+          await adminClient.from("question_translations").insert(translationPayloads);
         }
       }
     }
+
+    invalidateCurriculumCache();
 
     const store = initMockStore();
     const id = qId;
@@ -1019,35 +1064,39 @@ export const db = {
   },
 
   async toggleQuestionActive(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const q = await this.getQuestionById(id);
-      if (q) {
-        const { error } = await adminClient
-          .from("questions")
-          .update({ is_active: !q.is_active })
-          .eq("id", id);
-        return !error;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const q = await this.getQuestionById(id);
+        if (q) {
+          const { error } = await adminClient
+            .from("questions")
+            .update({ is_active: !q.is_active })
+            .eq("id", id);
+          return !error;
+        }
       }
-    }
-    const store = initMockStore();
-    const q = store.questions.find((item) => item.id === id);
-    if (q) {
-      q.is_active = !q.is_active;
-      return true;
-    }
-    return false;
+      const store = initMockStore();
+      const q = store.questions.find((item) => item.id === id);
+      if (q) {
+        q.is_active = !q.is_active;
+        return true;
+      }
+      return false;
+    });
   },
 
   async deleteQuestion(id: string): Promise<boolean> {
-    const adminClient = createAdminSupabaseClient();
-    if (adminClient) {
-      const { error } = await adminClient.from("questions").delete().eq("id", id);
-      return !error;
-    }
-    const store = initMockStore();
-    store.questions = store.questions.filter((q) => q.id !== id);
-    return true;
+    return withCacheInvalidation(async () => {
+      const adminClient = createAdminSupabaseClient();
+      if (adminClient) {
+        const { error } = await adminClient.from("questions").delete().eq("id", id);
+        return !error;
+      }
+      const store = initMockStore();
+      store.questions = store.questions.filter((q) => q.id !== id);
+      return true;
+    });
   },
 
   // Import CSV Rows into Questions

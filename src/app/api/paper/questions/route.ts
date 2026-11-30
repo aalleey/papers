@@ -56,15 +56,20 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
+  const requestedClassId =
+    searchParams.get("classId") || searchParams.get("class_id") || undefined;
   const requestedChapterId =
     searchParams.get("chapterId") || searchParams.get("chapter_id") || undefined;
   const courseId =
     searchParams.get("courseId") || searchParams.get("course_id") || undefined;
   const requestedSubjectId =
     searchParams.get("subjectId") || searchParams.get("subject_id") || undefined;
+  const metadataOnly =
+    searchParams.get("metadataOnly") === "1" ||
+    searchParams.get("metadataOnly") === "true";
 
   try {
-    // 1. Fetch full curriculum hierarchy
+    // 1. Fetch full curriculum hierarchy (cached in-memory for 60s)
     const [boards, rawClasses, rawCourses, rawSubjects, rawAllChapters] =
       await Promise.all([
         db.getBoards(),
@@ -113,7 +118,7 @@ export async function GET(req: NextRequest) {
     const allowedSubjectIds = new Set(subjects.map((s) => s.id));
     const allowedChapterIds = new Set(allChapters.map((c) => c.id));
 
-    const effectiveSubjectId =
+    let effectiveSubjectId =
       requestedSubjectId && allowedSubjectIds.has(requestedSubjectId)
         ? requestedSubjectId
         : undefined;
@@ -122,6 +127,29 @@ export async function GET(req: NextRequest) {
       requestedChapterId && allowedChapterIds.has(requestedChapterId)
         ? requestedChapterId
         : undefined;
+
+    // If neither subject nor chapter was requested, resolve default subject from requestedClassId (or Class 10 / first class)
+    if (!effectiveSubjectId && !effectiveChapterId && subjects.length > 0) {
+      const targetClassId =
+        (requestedClassId && classes.some((c) => c.id === requestedClassId)
+          ? requestedClassId
+          : undefined) ||
+        classes.find((c) => c.numeric_order === 10 || c.name.includes("10"))?.id ||
+        classes[0]?.id;
+
+      if (targetClassId && courses.length > 0) {
+        const classCourseIds = new Set(
+          courses.filter((c) => c.class_id === targetClassId).map((c) => c.id)
+        );
+        const firstSubForClass = subjects.find((s) => classCourseIds.has(s.course_id));
+        if (firstSubForClass) {
+          effectiveSubjectId = firstSubForClass.id;
+        }
+      }
+      if (!effectiveSubjectId) {
+        effectiveSubjectId = subjects[0]?.id;
+      }
+    }
 
     // Scope chapters to effective subjectId or effective chapterId's subject
     let chapters = effectiveSubjectId
@@ -136,15 +164,15 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // If user has restricted access and no specific chapter was requested (or requested was disallowed),
-    // scope questions to their first allowed chapter instead of leaking unrestricted questions.
-    if (!effectiveChapterId && accessControl.isRestricted) {
+    // Never accidentally dump the entire database when no chapterId was provided:
+    // default to the first chapter of the active subject.
+    if (!effectiveChapterId && !metadataOnly) {
       effectiveChapterId = chapters[0]?.id;
     }
 
-    // 4. Fetch topics & questions strictly within allowed scope
+    // 4. Fetch topics & questions strictly within allowed scope (skip entirely for metadataOnly wizard loads)
     const [topics, rawQuestions] =
-      accessControl.isRestricted && !effectiveChapterId
+      metadataOnly || !effectiveChapterId
         ? [[], []]
         : await Promise.all([
             db.getTopics(effectiveChapterId),
@@ -166,6 +194,7 @@ export async function GET(req: NextRequest) {
       subjects,
       chapters,
       allChapters,
+      activeChapterId: effectiveChapterId ?? null,
       topics,
       questions,
       accessControl,

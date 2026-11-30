@@ -25,6 +25,7 @@ import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { AccessControlInfo } from "@/lib/curriculum-access";
+import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 import {
   ChevronUp,
   ChevronDown,
@@ -238,14 +239,19 @@ export default function SelectQuestionsPage() {
     }
   };
 
+  // Client-side cache for loaded chapters so switching back to a visited chapter is instant
+  const chapterCacheRef = React.useRef<Map<string, { topics: Topic[]; questions: Question[] }>>(
+    new Map()
+  );
+
   // Load questions for a specific class, subject, and chapter (Only accessible if logged in)
   async function loadQuestionsData(
     classOverride?: string,
     subjectOverride?: string,
-    chapterOverride?: string
+    chapterOverride?: string,
+    metadataOnly = false
   ) {
     try {
-      setLoading(true);
       const searchParams = new URLSearchParams(window.location.search);
       const urlClassId = searchParams.get("class_id") || searchParams.get("classId");
       const urlSubId = searchParams.get("subject_id") || searchParams.get("subjectId");
@@ -261,9 +267,35 @@ export default function SelectQuestionsPage() {
       if (urlChap === "3" && !targetChapId) targetChapId = "bd6c341e-e709-5551-959a-84c2a20e57f5";
       if (urlChap === "8" && !targetChapId) targetChapId = "ac5b38de-123c-51fc-a96b-1ecaff9762ce";
 
+      // Fast path: if hierarchy is already loaded for the active subject and this chapter is cached, switch instantly
+      if (
+        !metadataOnly &&
+        targetChapId &&
+        classesList.length > 0 &&
+        allChaptersList.length > 0 &&
+        chapterCacheRef.current.has(targetChapId)
+      ) {
+        const cached = chapterCacheRef.current.get(targetChapId)!;
+        const activeCh = allChaptersList.find((c) => c.id === targetChapId) || null;
+        if (
+          activeCh &&
+          currentSubject?.id === activeCh.subject_id &&
+          (!targetSubId || targetSubId === activeCh.subject_id)
+        ) {
+          setCurrentChapter(activeCh);
+          setTopics(cached.topics);
+          setAllQuestions(cached.questions);
+          return;
+        }
+      }
+
+      setLoading(true);
+
       const queryParams = new URLSearchParams();
+      if (targetClassId) queryParams.set("class_id", targetClassId);
       if (targetSubId) queryParams.set("subject_id", targetSubId);
       if (targetChapId) queryParams.set("chapter_id", targetChapId);
+      if (metadataOnly) queryParams.set("metadataOnly", "1");
 
       const res = await fetch(`/api/paper/questions?${queryParams.toString()}`);
       if (res.status === 401) {
@@ -283,9 +315,26 @@ export default function SelectQuestionsPage() {
         setAccessControl(data.accessControl);
       }
 
-      // 2. Process All Subjects
+      // 2. Process All Subjects & Chapters
       const rawSubjects: Subject[] = Array.isArray(data.subjects) ? data.subjects : [];
       setAllSubjectsList(rawSubjects);
+      const masterChapters: Chapter[] = data.allChapters || data.chapters || [];
+      setAllChaptersList(masterChapters);
+
+      const serverActiveChapterId: string | null =
+        typeof data.activeChapterId === "string" && data.activeChapterId
+          ? data.activeChapterId
+          : null;
+
+      // If opened with a direct chapter_id (without subject_id), derive targetSubId from that chapter
+      if (!targetSubId && (serverActiveChapterId || targetChapId)) {
+        const directCh = masterChapters.find(
+          (c) => c.id === (serverActiveChapterId || targetChapId)
+        );
+        if (directCh?.subject_id) {
+          targetSubId = directCh.subject_id;
+        }
+      }
 
       // Determine active class (must be within user's allowed classes)
       let activeClass = rawClasses.some((c) => c.id === targetClassId) ? targetClassId : "";
@@ -332,9 +381,6 @@ export default function SelectQuestionsPage() {
       targetSubId = activeSub?.id || "";
 
       // 3. Process Chapters (filter by active subject)
-      const masterChapters: Chapter[] = data.allChapters || data.chapters || [];
-      setAllChaptersList(masterChapters);
-
       let availableChapters: Chapter[] = data.chapters || [];
       if (targetSubId && masterChapters.length > 0) {
         const subChapters = masterChapters.filter((c: Chapter) => c.subject_id === targetSubId);
@@ -344,7 +390,8 @@ export default function SelectQuestionsPage() {
       }
       setChapters(availableChapters);
 
-      let activeCh = availableChapters.find((c: Chapter) => c.id === targetChapId);
+      const resolvedChapId = serverActiveChapterId || targetChapId;
+      let activeCh = availableChapters.find((c: Chapter) => c.id === resolvedChapId);
       if (!activeCh && availableChapters.length > 0) {
         activeCh = availableChapters[0];
       }
@@ -356,9 +403,19 @@ export default function SelectQuestionsPage() {
         setTopics([]);
       }
 
+      // Only cache under the exact chapter ID returned by the server (never mismatch chapters)
+      const cacheKeyChapterId =
+        !metadataOnly && serverActiveChapterId ? serverActiveChapterId : null;
+
       // 3. Process Questions
       if (data.questions?.length) {
         setAllQuestions(data.questions);
+        if (cacheKeyChapterId) {
+          chapterCacheRef.current.set(cacheKeyChapterId, {
+            topics: Array.isArray(data.topics) ? data.topics : [],
+            questions: data.questions,
+          });
+        }
         setKnownQuestionsMap((prev) => {
           const next = { ...prev };
           for (const q of data.questions as Question[]) {
@@ -368,6 +425,12 @@ export default function SelectQuestionsPage() {
         });
       } else {
         setAllQuestions([]);
+        if (cacheKeyChapterId) {
+          chapterCacheRef.current.set(cacheKeyChapterId, {
+            topics: Array.isArray(data.topics) ? data.topics : [],
+            questions: [],
+          });
+        }
       }
 
       // Restore cached selected question objects from sessionStorage if present
@@ -440,8 +503,7 @@ export default function SelectQuestionsPage() {
           setWizardStep("class");
         }
 
-        const authRes = await fetch("/api/auth/client/me");
-        const authData = await authRes.json();
+        const authData = await fetchClientMe();
         if (authData.client) {
           // If account is on hold pending admin verification, redirect to verification pending screen
           if (
@@ -452,7 +514,7 @@ export default function SelectQuestionsPage() {
             return;
           }
           setClientUser(authData.client);
-          await loadQuestionsData();
+          await loadQuestionsData(undefined, undefined, undefined, !hasDirectChapter);
 
           // If navigated with ?ai_topic=... in URL, automatically run AI Topic Search
           const urlTopic = new URLSearchParams(window.location.search).get("ai_topic");
@@ -589,10 +651,15 @@ export default function SelectQuestionsPage() {
   async function handleLogout() {
     try {
       await fetch("/api/auth/client/logout", { method: "POST" });
+      chapterCacheRef.current.clear();
+      invalidateClientMeCache();
       setClientUser(null);
       setAllQuestions([]);
       setSelectedIds(new Set());
       sessionStorage.removeItem("papermaker_selected_ids");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("pw-auth-changed"));
+      }
     } catch (e) {
       console.error("Failed to log out client", e);
     }
@@ -608,7 +675,31 @@ export default function SelectQuestionsPage() {
     newUrl.searchParams.delete("chapter_id");
     newUrl.searchParams.delete("chapter");
     window.history.replaceState({}, "", newUrl.toString());
-    await loadQuestionsData(classId, "", "");
+
+    // In wizard mode, hierarchy is already loaded in memory — filter locally with zero network round-trip
+    if (wizardMode && allSubjectsList.length > 0 && allChaptersList.length > 0) {
+      let classFilteredSubjects = allSubjectsList;
+      if (coursesList.length > 0) {
+        const classCourseIds = new Set(
+          coursesList.filter((c) => c.class_id === classId).map((c) => c.id)
+        );
+        const filtered = allSubjectsList.filter((s) => classCourseIds.has(s.course_id));
+        if (filtered.length > 0) {
+          classFilteredSubjects = filtered;
+        }
+      }
+      setSubjects(classFilteredSubjects);
+      const nextSub = classFilteredSubjects[0] || null;
+      setCurrentSubject(nextSub);
+      const nextChapters = nextSub
+        ? allChaptersList.filter((c) => c.subject_id === nextSub.id)
+        : [];
+      setChapters(nextChapters);
+      setCurrentChapter(nextChapters[0] || null);
+      return;
+    }
+
+    await loadQuestionsData(classId, "", "", wizardMode);
   }
 
   async function handleSubjectChange(subjectId: string) {
@@ -622,7 +713,16 @@ export default function SelectQuestionsPage() {
     newUrl.searchParams.delete("chapter_id");
     newUrl.searchParams.delete("chapter");
     window.history.replaceState({}, "", newUrl.toString());
-    await loadQuestionsData(selectedClassId, sub.id, "");
+
+    // In wizard mode, chapters are already loaded in memory — filter locally with zero network round-trip
+    if (wizardMode && allChaptersList.length > 0) {
+      const nextChapters = allChaptersList.filter((c) => c.subject_id === sub.id);
+      setChapters(nextChapters);
+      setCurrentChapter(nextChapters[0] || null);
+      return;
+    }
+
+    await loadQuestionsData(selectedClassId, sub.id, "", wizardMode);
   }
 
   async function handleChapterChange(chapterId: string) {

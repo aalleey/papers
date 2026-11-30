@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -27,11 +28,16 @@ import {
   OFFICIAL_WHATSAPP,
   OFFICIAL_WHATSAPP_INTL,
 } from "@/components/PaymentQr";
-import { ClientAuthModal } from "@/components/ClientAuthModal";
+import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 import type {
   SupportConversation,
   SupportMessage,
 } from "@/lib/support-chat";
+
+const ClientAuthModal = dynamic(
+  () => import("@/components/ClientAuthModal").then((mod) => mod.ClientAuthModal),
+  { ssr: false }
+);
 
 const QUICK_TOPICS = [
   "Subscription & Payment",
@@ -226,7 +232,12 @@ export function SupportChatWidget() {
     [hideWidget, clearInMemoryChatState, saveAccountCache]
   );
 
-  // Initial load & listen for login/logout events across the app
+  const isOpenRef = useRef(isOpen);
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  // Initial load (deferred to idle so it never blocks first paint/LCP) & listen for login/logout events
   useEffect(() => {
     if (hideWidget) return;
     let cancelled = false;
@@ -234,44 +245,66 @@ export function SupportChatWidget() {
     async function init() {
       setLoading(true);
       try {
-        const meRes = await fetch("/api/auth/client/me", {
-          cache: "no-store",
-        }).catch(() => null);
+        const meData = await fetchClientMe();
+        if (cancelled) return;
 
-        if (!cancelled && meRes && meRes.ok) {
-          const meData = await meRes.json();
-          if (meData?.client?.id && typeof window !== "undefined") {
-            try {
-              const cachedRaw = window.localStorage.getItem(
-                getAccountCacheKey(meData.client.id)
-              );
-              if (cachedRaw) {
-                const parsed = JSON.parse(cachedRaw);
-                if (parsed?.conversation && Array.isArray(parsed?.messages)) {
-                  setConversation(parsed.conversation);
-                  setMessages(parsed.messages);
-                  if (Array.isArray(parsed.conversations)) {
-                    setConversations(parsed.conversations);
-                  }
+        if (!meData?.client?.id) {
+          // Not logged in — skip calling /api/support-chat completely
+          clearInMemoryChatState();
+          return;
+        }
+
+        if (typeof window !== "undefined") {
+          try {
+            const cachedRaw = window.localStorage.getItem(
+              getAccountCacheKey(meData.client.id)
+            );
+            if (cachedRaw) {
+              const parsed = JSON.parse(cachedRaw);
+              if (parsed?.conversation && Array.isArray(parsed?.messages)) {
+                setConversation(parsed.conversation);
+                setMessages(parsed.messages);
+                if (Array.isArray(parsed.conversations)) {
+                  setConversations(parsed.conversations);
                 }
               }
-            } catch {
-              // ignore invalid cache
             }
+          } catch {
+            // ignore invalid cache
           }
         }
 
-        await fetchChat(false);
+        await fetchChat(isOpenRef.current);
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
 
-    init();
+    let idleHandle: number | null = null;
+    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleHandle = (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+        () => {
+          if (!cancelled) init();
+        },
+        { timeout: 1500 }
+      );
+    } else {
+      timeoutHandle = setTimeout(() => {
+        if (!cancelled) init();
+      }, 400);
+    }
 
     const handleAuthChanged = () => {
       conversationRef.current = null;
-      fetchChat(isOpen, null);
+      fetchClientMe().then((meData) => {
+        if (cancelled) return;
+        if (!meData?.client?.id) {
+          clearInMemoryChatState();
+          return;
+        }
+        fetchChat(isOpenRef.current, null);
+      });
     };
 
     if (typeof window !== "undefined") {
@@ -280,20 +313,42 @@ export function SupportChatWidget() {
 
     return () => {
       cancelled = true;
+      if (idleHandle !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== null) {
+        clearTimeout(timeoutHandle);
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("pw-auth-changed", handleAuthChanged);
       }
     };
-  }, [hideWidget, pathname, fetchChat, isOpen]);
+  }, [hideWidget, fetchChat, clearInMemoryChatState]);
 
-  // Poll for admin replies while user is logged in
+  // Poll for admin replies while user is logged in (paused when browser tab is hidden)
   useEffect(() => {
     if (hideWidget || !loggedUser) return;
-    const intervalMs = isOpen ? 5000 : 25000;
+    const intervalMs = isOpen ? 5000 : 30000;
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       fetchChat(isOpen);
     }, intervalMs);
-    return () => clearInterval(timer);
+
+    const handleVisibility = () => {
+      if (typeof document !== "undefined" && !document.hidden && isOpen) {
+        fetchChat(true);
+      }
+    };
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibility);
+    }
+
+    return () => {
+      clearInterval(timer);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibility);
+      }
+    };
   }, [hideWidget, isOpen, loggedUser, fetchChat]);
 
   useEffect(() => {
@@ -810,15 +865,18 @@ export function SupportChatWidget() {
       </div>
 
       {/* Inline Sign-In Modal triggered directly from Support Chat */}
-      <ClientAuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onSuccess={() => {
-          setAuthModalOpen(false);
-          fetchChat(true, null);
-          router.refresh();
-        }}
-      />
+      {authModalOpen && (
+        <ClientAuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={() => {
+            setAuthModalOpen(false);
+            invalidateClientMeCache();
+            fetchChat(true, null);
+            router.refresh();
+          }}
+        />
+      )}
     </>
   );
 }

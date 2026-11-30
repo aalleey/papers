@@ -597,6 +597,12 @@ body {
   color: #000000 !important;
 }
 
+.question-heading.urdu-text {
+  direction: rtl !important;
+  text-align: right !important;
+  justify-content: flex-start !important;
+}
+
 /* --- 2-COLUMN DOTTED-RULE SHORT QUESTIONS (SINGLE LANGUAGE) --- */
 .short-questions-container-eng {
   display: block !important;

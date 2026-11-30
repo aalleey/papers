@@ -10,9 +10,41 @@ interface MathRendererProps {
   inline?: boolean;
 }
 
-export function MathRenderer({ content, className = "", inline = true }: MathRendererProps) {
+const MAX_KATEX_CACHE = 500;
+const katexHtmlCache = new Map<string, string>();
+
+function renderKatexCached(latex: string, displayMode: boolean): string {
+  const key = `${displayMode ? "D" : "I"}:${latex}`;
+  const cached = katexHtmlCache.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const html = katex.renderToString(latex, {
+    displayMode,
+    throwOnError: false,
+    output: "htmlAndMathml",
+  });
+
+  if (katexHtmlCache.size >= MAX_KATEX_CACHE) {
+    const firstKey = katexHtmlCache.keys().next().value;
+    if (firstKey !== undefined) {
+      katexHtmlCache.delete(firstKey);
+    }
+  }
+  katexHtmlCache.set(key, html);
+  return html;
+}
+
+export const MathRenderer = React.memo(function MathRenderer({
+  content,
+  className = "",
+}: MathRendererProps) {
+  const hasMath = Boolean(content && content.includes("$"));
+
   const renderedElements = useMemo(() => {
-    if (!content) return [];
+    if (!content) return null;
+    if (!hasMath) return content;
 
     // Regex to detect $$display math$$ and $inline math$
     // Using positive lookahead or tokenization to accurately preserve order
@@ -58,11 +90,7 @@ export function MathRenderer({ content, className = "", inline = true }: MathRen
 
       const isDisplay = token.type === "display_math";
       try {
-        const html = katex.renderToString(token.value, {
-          displayMode: isDisplay,
-          throwOnError: false,
-          output: "htmlAndMathml",
-        });
+        const html = renderKatexCached(token.value, isDisplay);
 
         return (
           <span
@@ -79,7 +107,7 @@ export function MathRenderer({ content, className = "", inline = true }: MathRen
         );
       }
     });
-  }, [content]);
+  }, [content, hasMath]);
 
   return <span className={`math-content ${className}`}>{renderedElements}</span>;
-}
+});

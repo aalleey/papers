@@ -41,7 +41,6 @@ import {
   ExamQuestion,
 } from "@/lib/quick-paper-parser";
 import { MathRenderer } from "@/components/MathRenderer";
-import { exportPaperToDocx } from "@/lib/docx-export";
 import { BrandEmblem, generatePaperWalaCrestDataUrl } from "@/components/BrandLogo";
 
 export interface PaperTemplate {
@@ -1013,6 +1012,7 @@ export default function QuickPaperPage() {
   const handleDownloadWord = async () => {
     try {
       setIsExportingDocx(true);
+      const { exportPaperToDocx } = await import("@/lib/docx-export");
       const blob = await exportPaperToDocx({
         paperData: {
           ...paperData,

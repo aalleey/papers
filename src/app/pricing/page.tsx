@@ -28,6 +28,7 @@ import {
   Subject,
 } from "@/lib/types";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
+import { fetchClientMe } from "@/lib/client-auth-cache";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { PaymentQr, OFFICIAL_WHATSAPP, OFFICIAL_WHATSAPP_INTL } from "@/components/PaymentQr";
 
@@ -77,14 +78,13 @@ export default function PricingPage() {
 
     async function loadInitial() {
       try {
-        const [meRes, clsRes, crsRes, subRes] = await Promise.all([
-          fetch("/api/auth/client/me"),
+        const [meData, clsRes, crsRes, subRes] = await Promise.all([
+          fetchClientMe(),
           fetch("/api/classes"),
           fetch("/api/courses"),
           fetch("/api/subjects"),
         ]);
 
-        const meData = await meRes.json().catch(() => ({}));
         if (meData.client) {
           setClientUser(meData.client);
           setSenderName(meData.client.fullName || "");
