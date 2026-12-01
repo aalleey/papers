@@ -48,6 +48,77 @@ const ENGLISH_FONT = "Calibri";
 const ENGLISH_HEADING_FONT = "Arial";
 const URDU_FONT = "Jameel Noori Nastaleeq";
 
+const URDU_FONT_CONFIG = {
+  name: URDU_FONT,
+  cs: URDU_FONT,
+  ascii: ENGLISH_FONT,
+  hAnsi: ENGLISH_FONT,
+};
+
+/**
+ * Splits mixed Urdu + embedded English/Latin segments into properly directional
+ * OOXML TextRuns so Microsoft Word never scrambles sentence order, reverses
+ * parentheses, or underlines Urdu words with English spellcheck squiggles.
+ */
+function createUrduRuns(
+  text: string,
+  opts: { bold?: boolean; size: number; color?: string }
+): TextRun[] {
+  if (!text) return [];
+  const segments = text.split(
+    /(\([A-Za-z0-9][A-Za-z0-9\s.,/+-]*\)|[A-Za-z][A-Za-z0-9\s.,/+-]*[A-Za-z0-9]|[A-Za-z]+)/g
+  );
+  const runs: TextRun[] = [];
+  for (const seg of segments) {
+    if (!seg) continue;
+    const isLatin =
+      /^(\([A-Za-z0-9][A-Za-z0-9\s.,/+-]*\)|[A-Za-z][A-Za-z0-9\s.,/+-]*)$/.test(
+        seg
+      );
+    if (isLatin) {
+      runs.push(
+        new TextRun({
+          text: `\u200E${seg}\u200E`,
+          bold: opts.bold,
+          size: Math.max(16, opts.size - 3),
+          font: ENGLISH_FONT,
+          color: opts.color,
+          rightToLeft: false,
+          noProof: true,
+        })
+      );
+    } else {
+      runs.push(
+        new TextRun({
+          text: seg,
+          bold: opts.bold,
+          size: opts.size,
+          font: URDU_FONT_CONFIG,
+          color: opts.color,
+          rightToLeft: true,
+          noProof: true,
+        })
+      );
+    }
+  }
+  return runs;
+}
+
+function createUrduPrefixRun(
+  label: string,
+  opts: { bold?: boolean; size: number; color?: string }
+): TextRun {
+  return new TextRun({
+    text: `\u200F${label}\u200F `,
+    bold: opts.bold ?? true,
+    size: opts.size,
+    font: URDU_FONT_CONFIG,
+    color: opts.color || "0F172A",
+    rightToLeft: true,
+    noProof: true,
+  });
+}
+
 // Convert numbers 1, 2, 3 to Roman numerals (i), (ii), (iii), (iv), (v)
 function toRoman(num: number): string {
   const lookup: [number, string][] = [
@@ -901,15 +972,12 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                       keepNext: true,
                       alignment: AlignmentType.RIGHT,
                       bidirectional: true,
-                      children: [
-                        new TextRun({
-                          text: secTitleUr,
-                          bold: true,
-                          size: 21,
-                          font: URDU_FONT,
-                          color: "0F172A",
-                        }),
-                      ],
+                      spacing: { before: 20, after: 20, line: 340 },
+                      children: createUrduRuns(secTitleUr, {
+                        bold: true,
+                        size: 22,
+                        color: "0F172A",
+                      }),
                     }),
                   ],
                 }),
@@ -939,13 +1007,17 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                     new Paragraph({
                       keepNext: true,
                       alignment: AlignmentType.LEFT,
+                      bidirectional: true,
+                      spacing: { before: 20, after: 20, line: 340 },
                       children: [
                         new TextRun({
-                          text: marksBadgeUr,
+                          text: `\u200F${marksBadgeUr}\u200F`,
                           bold: true,
                           size: 19,
-                          font: URDU_FONT,
+                          font: URDU_FONT_CONFIG,
                           color: "0F172A",
+                          rightToLeft: true,
+                          noProof: true,
                         }),
                       ],
                     }),
@@ -962,15 +1034,12 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                       keepNext: true,
                       alignment: AlignmentType.RIGHT,
                       bidirectional: true,
-                      children: [
-                        new TextRun({
-                          text: secTitleUr,
-                          bold: true,
-                          size: 21,
-                          font: URDU_FONT,
-                          color: "0F172A",
-                        }),
-                      ],
+                      spacing: { before: 20, after: 20, line: 340 },
+                      children: createUrduRuns(secTitleUr, {
+                        bold: true,
+                        size: 22,
+                        color: "0F172A",
+                      }),
                     }),
                   ],
                 }),
@@ -1292,20 +1361,17 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                     margins: { top: 28, bottom: 12, left: 60, right: 40 },
                     verticalAlign: VerticalAlign.TOP,
                     children: [
-                      new Paragraph({
-                        keepNext: true,
-                        alignment: AlignmentType.RIGHT,
-                        bidirectional: true,
-                        children: [
-                          new TextRun({
-                            text: qUr,
-                            bold: true,
-                            size: UR_Q_SIZE,
-                            font: URDU_FONT,
-                            color: "0F172A",
-                          }),
-                        ],
+                    new Paragraph({
+                      keepNext: true,
+                      alignment: AlignmentType.RIGHT,
+                      bidirectional: true,
+                      spacing: { before: 30, after: 20, line: 380 },
+                      children: createUrduRuns(qUr, {
+                        bold: true,
+                        size: UR_Q_SIZE,
+                        color: "0F172A",
                       }),
+                    }),
                     ],
                   }),
                 ],
@@ -1321,28 +1387,44 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                     width: { size: CONTENT_WIDTH_DXA, type: WidthType.DXA },
                     columnSpan: 4,
                     borders: borderNone,
-                    margins: { top: 28, bottom: 12, left: 40, right: 40 },
+                    margins: { top: 60, bottom: 24, left: 50, right: 50 },
                     children: [
                       new Paragraph({
                         keepNext: true,
                         alignment: qIsPureUrdu ? AlignmentType.RIGHT : AlignmentType.LEFT,
                         bidirectional: qIsPureUrdu,
-                        children: [
-                          new TextRun({
-                            text: qIsPureUrdu ? `(${qNum}) ` : `${qNum}. `,
-                            bold: true,
-                            size: EN_Q_SIZE,
-                            font: ENGLISH_HEADING_FONT,
-                            color: "0F172A",
-                          }),
-                          new TextRun({
-                            text: stemText,
-                            bold: true,
-                            size: qIsPureUrdu ? UR_Q_SIZE : EN_Q_SIZE,
-                            font: qIsPureUrdu ? URDU_FONT : ENGLISH_FONT,
-                            color: "0F172A",
-                          }),
-                        ],
+                        spacing: qIsPureUrdu
+                          ? { before: 20, after: 20, line: 380 }
+                          : { before: 20, after: 15 },
+                        children: qIsPureUrdu
+                          ? [
+                              createUrduPrefixRun(`(${qNum})`, {
+                                bold: true,
+                                size: UR_Q_SIZE,
+                                color: "0F172A",
+                              }),
+                              ...createUrduRuns(stemText, {
+                                bold: true,
+                                size: UR_Q_SIZE,
+                                color: "0F172A",
+                              }),
+                            ]
+                          : [
+                              new TextRun({
+                                text: `${qNum}. `,
+                                bold: true,
+                                size: EN_Q_SIZE,
+                                font: ENGLISH_HEADING_FONT,
+                                color: "0F172A",
+                              }),
+                              new TextRun({
+                                text: stemText,
+                                bold: true,
+                                size: EN_Q_SIZE,
+                                font: ENGLISH_FONT,
+                                color: "0F172A",
+                              }),
+                            ],
                       }),
                     ],
                   }),
@@ -1372,54 +1454,52 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
               const oUr = formatMathForWord(opt.textUr || opt.textEn || "");
               const optIsPureUrdu = qIsPureUrdu || (isPureUrduText(oUr) && oEn === oUr);
               const optHasDistinctUr = Boolean(oUr && oUr !== oEn);
-              const optKeyLabel = optIsPureUrdu
-                ? `(${getUrduOptionKey(opt.key)}) `
-                : `(${opt.key}) `;
-
-              const optionRuns: TextRun[] = [
-                new TextRun({
-                  text: optKeyLabel,
-                  bold: true,
-                  size: optIsPureUrdu ? UR_OPT_SIZE : EN_OPT_SIZE,
-                  font: optIsPureUrdu ? URDU_FONT : ENGLISH_HEADING_FONT,
-                  color: "0F172A",
-                }),
-              ];
-
-              if (optIsPureUrdu) {
-                optionRuns.push(
-                  new TextRun({
-                    text: oUr,
-                    size: UR_OPT_SIZE,
-                    font: URDU_FONT,
-                    color: "1E293B",
-                  })
-                );
-              } else if (isEnglishOnly || !optHasDistinctUr) {
-                optionRuns.push(
-                  new TextRun({
-                    text: oEn,
-                    size: EN_OPT_SIZE,
-                    font: ENGLISH_FONT,
-                    color: "1E293B",
-                  })
-                );
-              } else {
-                optionRuns.push(
-                  new TextRun({
-                    text: `${oEn} `,
-                    size: EN_OPT_SIZE,
-                    font: ENGLISH_FONT,
-                    color: "1E293B",
-                  }),
-                  new TextRun({
-                    text: `(${oUr})`,
-                    size: UR_OPT_SIZE,
-                    font: URDU_FONT,
-                    color: "334155",
-                  })
-                );
-              }
+              const optionRuns: TextRun[] = optIsPureUrdu
+                ? [
+                    createUrduPrefixRun(`(${getUrduOptionKey(opt.key)})`, {
+                      bold: true,
+                      size: UR_OPT_SIZE,
+                      color: "0F172A",
+                    }),
+                    ...createUrduRuns(oUr, {
+                      size: UR_OPT_SIZE,
+                      color: "1E293B",
+                    }),
+                  ]
+                : [
+                    new TextRun({
+                      text: `(${opt.key}) `,
+                      bold: true,
+                      size: EN_OPT_SIZE,
+                      font: ENGLISH_HEADING_FONT,
+                      color: "0F172A",
+                    }),
+                    ...(isEnglishOnly || !optHasDistinctUr
+                      ? [
+                          new TextRun({
+                            text: oEn,
+                            size: EN_OPT_SIZE,
+                            font: ENGLISH_FONT,
+                            color: "1E293B",
+                          }),
+                        ]
+                      : [
+                          new TextRun({
+                            text: `${oEn} `,
+                            size: EN_OPT_SIZE,
+                            font: ENGLISH_FONT,
+                            color: "1E293B",
+                          }),
+                          new TextRun({
+                            text: `(${oUr})`,
+                            size: UR_OPT_SIZE,
+                            font: URDU_FONT_CONFIG,
+                            color: "334155",
+                            rightToLeft: true,
+                            noProof: true,
+                          }),
+                        ]),
+                  ];
 
               return new TableCell({
                 width: { size: colWidth, type: WidthType.DXA },
@@ -1432,12 +1512,13 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                   left: { style: BorderStyle.NONE, size: 0, color: "auto" },
                   right: { style: BorderStyle.NONE, size: 0, color: "auto" },
                 },
-                margins: { top: 8, bottom: hasBottomBorder ? 26 : 10, left: 60, right: 60 },
+                margins: { top: 24, bottom: hasBottomBorder ? 55 : 24, left: 70, right: 70 },
                 verticalAlign: VerticalAlign.CENTER,
                 children: [
                   new Paragraph({
                     alignment: optIsPureUrdu ? AlignmentType.RIGHT : AlignmentType.LEFT,
                     bidirectional: optIsPureUrdu,
+                    spacing: optIsPureUrdu ? { before: 15, after: 15, line: 340 } : undefined,
                     children: optionRuns,
                   }),
                 ],
@@ -1616,29 +1697,28 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                     new Paragraph({
                       alignment: AlignmentType.RIGHT,
                       bidirectional: true,
+                      spacing: { before: 20, after: 20, line: 380 },
                       children: [
-                        new TextRun({
-                          text: `${romanLabel} `,
-                          bold: true,
-                          size: EN_Q_SIZE,
-                          font: ENGLISH_HEADING_FONT,
-                          color: "0F172A",
-                        }),
-                        new TextRun({
-                          text: qUr,
+                        createUrduPrefixRun(romanLabel, {
                           bold: true,
                           size: UR_Q_SIZE,
-                          font: URDU_FONT,
+                          color: "0F172A",
+                        }),
+                        ...createUrduRuns(qUr, {
+                          bold: true,
+                          size: UR_Q_SIZE,
                           color: "0F172A",
                         }),
                         ...(marksSuffixUr
                           ? [
                               new TextRun({
-                                text: marksSuffixUr,
+                                text: `\u200F${marksSuffixUr}\u200F`,
                                 bold: true,
                                 size: 18,
-                                font: ENGLISH_HEADING_FONT,
+                                font: URDU_FONT_CONFIG,
                                 color: "334155",
+                                rightToLeft: true,
+                                noProof: true,
                               }),
                             ]
                           : []),
@@ -1659,39 +1739,68 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
                   width: { size: CONTENT_WIDTH_DXA, type: WidthType.DXA },
                   columnSpan: 2,
                   borders: rowBottomBorder,
-                  margins: { top: 28, bottom: 28, left: 50, right: 50 },
+                  margins: { top: 55, bottom: 55, left: 60, right: 60 },
                   verticalAlign: VerticalAlign.TOP,
                   children: [
                     new Paragraph({
                       alignment: qIsPureUrdu ? AlignmentType.RIGHT : AlignmentType.LEFT,
                       bidirectional: qIsPureUrdu,
-                      children: [
-                        new TextRun({
-                          text: `${romanLabel} `,
-                          bold: true,
-                          size: EN_Q_SIZE,
-                          font: ENGLISH_HEADING_FONT,
-                          color: "0F172A",
-                        }),
-                        new TextRun({
-                          text: singleText,
-                          bold: qIsPureUrdu || isLongSection,
-                          size: qIsPureUrdu ? UR_Q_SIZE : EN_Q_SIZE,
-                          font: qIsPureUrdu ? URDU_FONT : ENGLISH_FONT,
-                          color: "0F172A",
-                        }),
-                        ...(isLongSection && q.marks
-                          ? [
-                              new TextRun({
-                                text: qIsPureUrdu ? marksSuffixUr : marksSuffixEn,
-                                bold: true,
-                                size: 17,
-                                font: ENGLISH_HEADING_FONT,
-                                color: "334155",
-                              }),
-                            ]
-                          : []),
-                      ],
+                      spacing: qIsPureUrdu
+                        ? { before: 20, after: 20, line: 380 }
+                        : { before: 15, after: 15 },
+                      children: qIsPureUrdu
+                        ? [
+                            createUrduPrefixRun(romanLabel, {
+                              bold: true,
+                              size: UR_Q_SIZE,
+                              color: "0F172A",
+                            }),
+                            ...createUrduRuns(singleText, {
+                              bold: true,
+                              size: UR_Q_SIZE,
+                              color: "0F172A",
+                            }),
+                            ...(isLongSection && q.marks
+                              ? [
+                                  new TextRun({
+                                    text: `\u200F${marksSuffixUr}\u200F`,
+                                    bold: true,
+                                    size: 18,
+                                    font: URDU_FONT_CONFIG,
+                                    color: "334155",
+                                    rightToLeft: true,
+                                    noProof: true,
+                                  }),
+                                ]
+                              : []),
+                          ]
+                        : [
+                            new TextRun({
+                              text: `${romanLabel} `,
+                              bold: true,
+                              size: EN_Q_SIZE,
+                              font: ENGLISH_HEADING_FONT,
+                              color: "0F172A",
+                            }),
+                            new TextRun({
+                              text: singleText,
+                              bold: isLongSection,
+                              size: EN_Q_SIZE,
+                              font: ENGLISH_FONT,
+                              color: "0F172A",
+                            }),
+                            ...(isLongSection && q.marks
+                              ? [
+                                  new TextRun({
+                                    text: marksSuffixEn,
+                                    bold: true,
+                                    size: 17,
+                                    font: ENGLISH_HEADING_FONT,
+                                    color: "334155",
+                                  }),
+                                ]
+                              : []),
+                          ],
                     }),
                   ],
                 }),

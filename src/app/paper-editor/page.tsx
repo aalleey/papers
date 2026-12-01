@@ -96,7 +96,8 @@ export default function PaperEditorPage() {
   const [subjectTitle, setSubjectTitle] = useState("Computer کمپوٹر");
   const [classNameText, setClassNameText] = useState("10th");
   const [syllabusText, setSyllabusText] = useState("Unit-2 System Recovery and Advanced Maintenance");
-  const [totalMarks, setTotalMarks] = useState<number>(75);
+  const [totalMarks, setTotalMarks] = useState<number>(0);
+  const [hasManualTotalMarks, setHasManualTotalMarks] = useState<boolean>(false);
   const [timeDuration, setTimeDuration] = useState("2:30 hrs");
   const [paperDate, setPaperDate] = useState("12-10-2026");
   const [testNoText, setTestNoText] = useState("");
@@ -541,10 +542,37 @@ export default function PaperEditorPage() {
 
   const currentPaperCode = paperCodes[paperVersion] || "3041";
 
-  // Marks Calculation
-  const effectiveMcqMarks = displayedMcqs.length * 1;
-  const effectiveShortMarks = shorts.length * 2;
-  const effectiveLongMarks = longs.length * 5;
+  // Marks Calculation (sum actual question marks, falling back to 1 / 2 / 5)
+  const effectiveMcqMarks = useMemo(
+    () =>
+      includeMcqs
+        ? displayedMcqs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 1), 0)
+        : 0,
+    [displayedMcqs, includeMcqs]
+  );
+  const effectiveShortMarks = useMemo(
+    () =>
+      includeShort
+        ? shorts.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 2), 0)
+        : 0,
+    [shorts, includeShort]
+  );
+  const effectiveLongMarks = useMemo(
+    () =>
+      includeLong
+        ? longs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 5), 0)
+        : 0,
+    [longs, includeLong]
+  );
+
+  const calculatedTotalMarks = effectiveMcqMarks + effectiveShortMarks + effectiveLongMarks;
+
+  // Auto-sync totalMarks with the actual paper questions whenever sections or questions change
+  useEffect(() => {
+    if (!hasManualTotalMarks) {
+      setTotalMarks(calculatedTotalMarks);
+    }
+  }, [calculatedTotalMarks, hasManualTotalMarks]);
 
   // Auto-Fit All Content to 1 Printable Page (A4 / Letter / Legal)
   const recalculatePrintZoom = (densityOverride?: "1_per_page" | "2_per_page") => {
@@ -1916,7 +1944,16 @@ export default function PaperEditorPage() {
                 type="number"
                 id="totalMarks"
                 value={totalMarks}
-                onChange={(e) => setTotalMarks(Number(e.target.value))}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === "") {
+                    setHasManualTotalMarks(false);
+                    setTotalMarks(calculatedTotalMarks);
+                  } else {
+                    setHasManualTotalMarks(true);
+                    setTotalMarks(Number(raw));
+                  }
+                }}
                 placeholder="75"
                 title="Total Marks"
                 className="w-12 font-black text-center bg-transparent outline-none tabular-nums text-slate-800"
@@ -2010,7 +2047,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "fonts" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-72 bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b">Layout &amp; Font Sizing</div>
                   <div className="grid grid-cols-2 gap-2">
@@ -2121,7 +2158,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "content" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-72 bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-2 z-50 max-h-[380px] overflow-y-auto animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-2 z-50 max-h-[380px] overflow-y-auto animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b">Display Sections &amp; Layout</div>
                   <label className="flex items-center justify-between cursor-pointer py-1">
@@ -2256,7 +2293,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "profile" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b flex items-center justify-between">
                     <span>Institution Header &amp; Watermark</span>
@@ -2439,7 +2476,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "inst" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto 2xl:left-auto 2xl:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b flex items-center justify-between">
                     <span>Note &amp; Instructions</span>
@@ -3682,11 +3719,14 @@ export default function PaperEditorPage() {
                                         <span>
                                           <MathRenderer content={optEn || optUr} />
                                         </span>
-                                        {languageMode === "Bilingual" && optUr && (
-                                          <span className="font-urdu text-[11px] text-slate-700 pr-1" dir="rtl">
-                                            <MathRenderer content={optUr} />
-                                          </span>
-                                        )}
+                                        {languageMode === "Bilingual" &&
+                                          optUr &&
+                                          /[\u0600-\u06FF]/.test(optUr) &&
+                                          optUr.trim() !== optEn.trim() && (
+                                            <span className="font-urdu text-[11px] text-slate-700 pr-1" dir="rtl">
+                                              <MathRenderer content={optUr} />
+                                            </span>
+                                          )}
                                       </>
                                     )}
                                   </div>

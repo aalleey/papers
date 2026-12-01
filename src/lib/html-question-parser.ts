@@ -73,7 +73,7 @@ export function restoreKatex(fragment: string): string {
   if (!fragment) return "";
   let out = fragment;
   for (let limit = 0; limit < 500; limit++) {
-    const start = out.search(/<span class="katex(-display)?">/);
+    const start = out.search(/<span\b[^>]*\bclass=["'][^"']*\bkatex(?:-display)?\b[^"']*["'][^>]*>/i);
     if (start === -1) break;
 
     const re = /<\/?span\b[^>]*>/g;

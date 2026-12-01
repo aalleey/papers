@@ -3593,6 +3593,12 @@ function QuestionCard({
             const letter = String.fromCharCode(65 + optIdx);
             const isCorrect = question.correct_option === optIdx + 1;
             const optUr = optionsUr[optIdx];
+            const optUrHasUrduScript = Boolean(optUr && /[\u0600-\u06FF]/.test(optUr));
+            const showUrduOption =
+              languageMode === "Bilingual" &&
+              Boolean(optUr) &&
+              optUrHasUrduScript &&
+              optUr.trim() !== optEn.trim();
 
             return (
               <div
@@ -3613,11 +3619,13 @@ function QuestionCard({
                   >
                     {letter}
                   </span>
-                  <span className="break-words pt-0.5">{optEn}</span>
+                  <span className="break-words pt-0.5 overflow-x-auto">
+                    <MathRenderer content={languageMode === "Urdu" && optUr ? optUr : optEn} />
+                  </span>
                 </div>
-                {languageMode === "Bilingual" && optUr && (
-                  <span className="font-urdu text-xs text-slate-800 shrink-0 max-w-[52%] text-right break-words leading-relaxed pr-0.5" dir="rtl">
-                    {optUr}
+                {showUrduOption && optUr && (
+                  <span className="font-urdu text-xs text-slate-800 shrink-0 max-w-[48%] text-right break-words leading-relaxed pr-0.5" dir="rtl">
+                    <MathRenderer content={optUr} />
                   </span>
                 )}
               </div>
