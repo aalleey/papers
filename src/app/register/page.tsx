@@ -25,6 +25,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { ClassItem, Course, Subject } from "@/lib/types";
 import { captureAttributionFromWindow, getStoredAttribution } from "@/lib/attribution";
+import { invalidateClientMeCache } from "@/lib/client-auth-cache";
 import {
   PaymentQr,
   OFFICIAL_WHATSAPP,
@@ -186,14 +187,14 @@ export default function RegisterPage() {
         return;
       }
 
+      invalidateClientMeCache();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("pw-auth-changed"));
       }
 
-      // Free Demo Trial: jump straight into Question Bank so educator experiences PaperWala immediately!
+      // Free Demo Trial: hard-navigate with fresh session cookie straight into Question Bank
       if (isTrial || data.isTrial) {
-        router.push("/select-questions?welcome=trial");
-        router.refresh();
+        window.location.href = "/select-questions?welcome=trial";
         return;
       }
 

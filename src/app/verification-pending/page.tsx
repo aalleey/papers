@@ -39,8 +39,11 @@ export default function VerificationPendingPage() {
       const data = await res.json();
       if (data.client) {
         setClient(data.client);
-        // If admin has approved account and status is active, forward to generator!
-        if (data.client.subscription?.status === "active" && data.client.isVerified !== false) {
+        // If admin has approved account OR user is on an active Free Demo Trial, forward to generator!
+        if (
+          data.client.subscription?.status === "trial" ||
+          (data.client.subscription?.status === "active" && data.client.isVerified !== false)
+        ) {
           router.push("/select-questions");
           router.refresh();
           return;

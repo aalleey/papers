@@ -76,11 +76,12 @@ export default function LoginPage() {
         return;
       }
 
-      // If educator profile is pending verification, route to verification hold page
+      // If educator profile is pending verification (and not on Free Demo Trial), route to verification hold page
       if (
-        data.client?.subscription?.status === "pending_verification" ||
-        data.client?.isVerified === false ||
-        data.isPendingVerification
+        data.client?.subscription?.status !== "trial" &&
+        (data.client?.subscription?.status === "pending_verification" ||
+          data.client?.isVerified === false ||
+          data.isPendingVerification)
       ) {
         router.push("/verification-pending");
         router.refresh();

@@ -507,12 +507,13 @@ export default function SelectQuestionsPage() {
           setWizardStep("class");
         }
 
-        const authData = await fetchClientMe();
+        const authData = await fetchClientMe({ force: true });
         if (authData.client) {
-          // If account is on hold pending admin verification, redirect to verification pending screen
+          // If account is on hold pending admin verification (and NOT a Free Demo Trial), redirect
           if (
-            authData.client.subscription?.status === "pending_verification" ||
-            authData.client.isVerified === false
+            authData.client.subscription?.status !== "trial" &&
+            (authData.client.subscription?.status === "pending_verification" ||
+              authData.client.isVerified === false)
           ) {
             router.push("/verification-pending");
             return;

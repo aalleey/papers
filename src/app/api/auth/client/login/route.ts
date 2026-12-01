@@ -119,7 +119,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       client,
-      isPendingVerification: existing.subscription.status === "pending_verification" || existing.isVerified === false,
+      isPendingVerification:
+        existing.subscription.status !== "trial" &&
+        (existing.subscription.status === "pending_verification" || existing.isVerified === false),
     });
   } catch (error) {
     return NextResponse.json({ error: "Failed to login. Please try again." }, { status: 500 });

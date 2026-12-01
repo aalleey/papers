@@ -71,9 +71,10 @@ export function ClientAuthModal({
         }
 
         if (
-          data.client?.subscription?.status === "pending_verification" ||
-          data.client?.isVerified === false ||
-          data.isPendingVerification
+          data.client?.subscription?.status !== "trial" &&
+          (data.client?.subscription?.status === "pending_verification" ||
+            data.client?.isVerified === false ||
+            data.isPendingVerification)
         ) {
           window.location.href = "/verification-pending";
           return;

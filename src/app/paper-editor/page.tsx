@@ -497,8 +497,9 @@ export default function PaperEditorPage() {
         const data = await fetchClientMe();
         if (data.client) {
           if (
-            data.client.subscription?.status === "pending_verification" ||
-            data.client.isVerified === false
+            data.client.subscription?.status !== "trial" &&
+            (data.client.subscription?.status === "pending_verification" ||
+              data.client.isVerified === false)
           ) {
             router.push("/verification-pending");
             return;
