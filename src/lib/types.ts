@@ -204,6 +204,44 @@ export interface UserPaperTemplate {
   includePaperCode: boolean;
 }
 
+export type AcquisitionSource =
+  | "google_organic"
+  | "google_ads"
+  | "facebook"
+  | "youtube"
+  | "whatsapp"
+  | "referral"
+  | "direct";
+
+export interface AcquisitionInfo {
+  source: AcquisitionSource;
+  referrer?: string | null;
+  landingPath?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmTerm?: string | null;
+  gclid?: string | null;
+  inferredClass?: string | null;
+  inferredSubject?: string | null;
+  firstSeenAt?: string | null;
+}
+
+export type LeadStage =
+  | "new"
+  | "contacted"
+  | "interested"
+  | "converted"
+  | "not_interested";
+
+export interface LeadFollowUpInfo {
+  stage: LeadStage;
+  lastContactedAt?: string | null;
+  contactCount?: number;
+  lastChannel?: "whatsapp" | "email" | "call";
+  note?: string | null;
+}
+
 export interface ClientUser {
   id: string;
   email: string;
@@ -214,6 +252,8 @@ export interface ClientUser {
   password?: string | null;
   subscription: SubscriptionInfo;
   paymentSubmission?: PaymentSubmission | null;
+  acquisition?: AcquisitionInfo | null;
+  leadFollowUp?: LeadFollowUpInfo | null;
   isVerified?: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -427,6 +467,58 @@ export function isPaidSubscriber(client?: ClientUser | null, adminUser?: unknown
     return (client.subscription.paperCredits ?? 0) > 0 || true; // covered under active paid
   }
   return true;
+}
+
+export const FREE_TRIAL_PAPER_CREDITS = 2;
+export const FREE_TRIAL_DURATION_HOURS = 24;
+
+export function isTrialSubscriber(client?: ClientUser | null): boolean {
+  if (!client || !client.subscription) return false;
+  if (client.subscription.status !== "trial") return false;
+  if (client.subscription.expiresAt) {
+    const exp = Date.parse(client.subscription.expiresAt);
+    if (!Number.isNaN(exp) && exp <= Date.now()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function isTrialExpired(client?: ClientUser | null): boolean {
+  if (!client || !client.subscription) return false;
+  if (client.subscription.status !== "trial") return false;
+  const creditsLeft = client.subscription.paperCredits ?? 0;
+  if (creditsLeft <= 0) return true;
+  if (client.subscription.expiresAt) {
+    const exp = Date.parse(client.subscription.expiresAt);
+    if (!Number.isNaN(exp) && exp <= Date.now()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function canPrintDemoPaper(client?: ClientUser | null): boolean {
+  return isTrialSubscriber(client) && (client?.subscription?.paperCredits ?? 0) > 0;
+}
+
+export function getTrialPermissions(): SubscriptionInfo {
+  return {
+    planId: "free",
+    planName: `Free Demo Trial (${FREE_TRIAL_PAPER_CREDITS} Papers)`,
+    status: "trial",
+    expiresAt: new Date(Date.now() + FREE_TRIAL_DURATION_HOURS * 60 * 60 * 1000).toISOString(),
+    paperCredits: FREE_TRIAL_PAPER_CREDITS,
+    canAutoBoardPattern: true,
+    canCustomBranding: true,
+    canExportAnswerKey: false,
+    canFullBoardPaper: true,
+    canUnlimitedExport: false,
+    canAccessAllClasses: true,
+    allowedClassIds: [],
+    allowedSubjectIds: [],
+    maxQuestionsPerPaper: 35,
+  };
 }
 
 export function getPlanPermissions(planId: SubscriptionPlanId): SubscriptionInfo {

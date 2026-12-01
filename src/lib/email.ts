@@ -16,6 +16,11 @@ export function generateWelcomeEmailHtml(client: ClientUser): string {
   const baseUrl = getBaseUrl();
   const sub = client.subscription;
   const academy = client.academyName || "Educator Academy";
+  const isTrial = sub.status === "trial";
+  const demoCredits = sub.paperCredits ?? 2;
+  const whatsappUrl = `https://wa.me/923473576122?text=${encodeURIComponent(
+    `Assalam-o-Alaikum, I registered on PaperWala (${client.fullName}, ${academy}). I would like to activate my subscription (Rs. 500/subject or Rs. 1,000/month).`
+  )}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -78,7 +83,11 @@ export function generateWelcomeEmailHtml(client: ClientUser): string {
 
               <h1>Welcome to PaperWala, ${client.fullName}! 🎓</h1>
               <p>
-                Congratulations! Your educator account for <strong>${academy}</strong> has been registered successfully. You now have access to Punjab Boards &amp; FBISE standard test questions, authentic Urdu Nastaliq typography, and instant examination paper maker.
+                ${
+                  isTrial
+                    ? `Your <strong>Free Demo Trial</strong> for <strong>${academy}</strong> is active right now! You have <strong>${demoCredits} free sample papers</strong> (valid for 24 hours) so you can put your own school/academy header on a real BISE/FBISE board-pattern paper before upgrading.`
+                    : `Congratulations! Your educator account for <strong>${academy}</strong> has been registered successfully. You now have access to Punjab Boards &amp; FBISE standard test questions, authentic Urdu Nastaliq typography, and instant examination paper maker.`
+                }
               </p>
 
               <!-- Account Summary -->
@@ -141,15 +150,15 @@ export function generateWelcomeEmailHtml(client: ClientUser): string {
 
               <!-- Call to Action Buttons -->
               <div class="btn-container">
-                <a href="${baseUrl}/select-questions?chapter=2" class="btn-primary" target="_blank">
-                  Start Creating Exam Papers &rarr;
+                <a href="${baseUrl}/select-questions" class="btn-primary" target="_blank">
+                  ${isTrial ? `Create Your Free Demo Paper (${demoCredits} Left) &rarr;` : "Start Creating Exam Papers &rarr;"}
                 </a>
                 <div style="margin-top: 14px;">
-                  <a href="${baseUrl}/profile" class="btn-secondary" target="_blank">
-                    My Profile &amp; Paper History
-                  </a>
                   <a href="${baseUrl}/pricing" class="btn-secondary" target="_blank">
-                    Upgrade Subscription
+                    Remove Watermark (Rs. 500 / Rs. 1,000)
+                  </a>
+                  <a href="${whatsappUrl}" class="btn-secondary" target="_blank">
+                    Instant Activation on WhatsApp (0347-3576122)
                   </a>
                 </div>
               </div>

@@ -61,6 +61,7 @@ import {
   ClassSubjectAccessPicker,
   type ClassSubjectAccessValue,
 } from "@/components/admin/ClassSubjectAccessPicker";
+import { GoogleLeadsPanel } from "@/components/admin/GoogleLeadsPanel";
 import { formatAccessScopeBadge } from "@/lib/curriculum-access";
 
 interface StatsData {
@@ -707,6 +708,19 @@ export default function AdminUsersPage() {
           </button>
         </div>
       </div>
+
+      {/* =====================================================================
+          GOOGLE LEADS & FREE DEMO TRIAL CONVERSION CRM QUEUE
+          ===================================================================== */}
+      <GoogleLeadsPanel
+        clients={clients}
+        onClientUpdated={(updated) => {
+          setClients((prev) =>
+            prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c))
+          );
+        }}
+        onInspectClient={(clientId) => handleOpenDossier(clientId)}
+      />
 
       {/* =====================================================================
           2. 6 INTERACTIVE MODERN KPI TELEMETRY CARDS

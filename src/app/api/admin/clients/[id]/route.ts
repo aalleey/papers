@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getPlanPermissions, SubscriptionPlanId } from "@/lib/types";
+import {
+  getPlanPermissions,
+  LeadFollowUpInfo,
+  LeadStage,
+  SubscriptionPlanId,
+} from "@/lib/types";
 import { sendWelcomeEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
@@ -191,6 +196,14 @@ export async function PUT(
       subscription: targetSub,
       isVerified: isVerified !== undefined ? isVerified : status === "active" ? true : client.isVerified,
       paymentSubmission: paymentSubmission !== undefined ? paymentSubmission : client.paymentSubmission,
+      ...(wasPending && isNowActive && targetSub.planId !== "free"
+        ? {
+            leadFollowUp: {
+              ...(client.leadFollowUp || { stage: "converted", contactCount: 0 }),
+              stage: "converted" as LeadStage,
+            },
+          }
+        : {}),
     });
 
     let emailResult = null;
@@ -205,6 +218,76 @@ export async function PUT(
     return NextResponse.json({ success: true, client: updated, emailResult });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to update client";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+// PATCH /api/admin/clients/[id] - Update CRM lead follow-up stage & outreach log
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const admin = await getCurrentUser();
+  if (!admin || admin.role !== "admin") {
+    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  }
+
+  const { id } = await params;
+  const client = await db.getClientById(id);
+  if (!client) {
+    return NextResponse.json({ error: "Client not found." }, { status: 404 });
+  }
+
+  try {
+    const body = await req.json();
+    const validStages = new Set<LeadStage>([
+      "new",
+      "contacted",
+      "interested",
+      "converted",
+      "not_interested",
+    ]);
+
+    const current = client.leadFollowUp || {
+      stage: "new" as LeadStage,
+      contactCount: 0,
+      lastContactedAt: null,
+    };
+
+    const nextStage: LeadStage =
+      typeof body.stage === "string" && validStages.has(body.stage as LeadStage)
+        ? (body.stage as LeadStage)
+        : current.stage;
+
+    const incremented = body.recordOutreach === true;
+
+    const nextLeadFollowUp: LeadFollowUpInfo = {
+      ...current,
+      stage: nextStage,
+      contactCount: incremented
+        ? (current.contactCount || 0) + 1
+        : typeof body.contactCount === "number"
+        ? body.contactCount
+        : current.contactCount || 0,
+      lastContactedAt: incremented
+        ? new Date().toISOString()
+        : body.lastContactedAt !== undefined
+        ? body.lastContactedAt
+        : current.lastContactedAt || null,
+      lastChannel:
+        body.channel === "whatsapp" || body.channel === "email" || body.channel === "call"
+          ? body.channel
+          : current.lastChannel,
+      note: body.note !== undefined ? String(body.note).slice(0, 300) : current.note,
+    };
+
+    const updated = await db.updateClient(id, {
+      leadFollowUp: nextLeadFollowUp,
+    });
+
+    return NextResponse.json({ success: true, client: updated });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to update lead follow-up";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

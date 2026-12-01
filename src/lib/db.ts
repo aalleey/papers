@@ -1216,6 +1216,8 @@ export const db = {
             const sub = (row.subscription || {}) as any;
             const password = sub.password || row.password || null;
             const paymentSubmission = sub.paymentSubmission || row.payment_submission || null;
+            const acquisition = sub.acquisition || null;
+            const leadFollowUp = sub.leadFollowUp || null;
             const isVerified = sub.isVerified !== undefined ? sub.isVerified : (row.is_verified ?? (sub.status === "active"));
 
             return {
@@ -1231,6 +1233,8 @@ export const db = {
                 status: sub.status || "active",
               },
               paymentSubmission,
+              acquisition,
+              leadFollowUp,
               isVerified,
               notes: row.notes,
               createdAt: row.created_at,
@@ -1316,6 +1320,8 @@ export const db = {
           const sub = (data.subscription || {}) as any;
           const password = sub.password || data.password || null;
           const paymentSubmission = sub.paymentSubmission || data.payment_submission || null;
+          const acquisition = sub.acquisition || null;
+          const leadFollowUp = sub.leadFollowUp || null;
           const isVerified = sub.isVerified !== undefined ? sub.isVerified : (data.is_verified ?? (sub.status === "active"));
 
           return {
@@ -1331,6 +1337,8 @@ export const db = {
               status: sub.status || "active",
             },
             paymentSubmission,
+            acquisition,
+            leadFollowUp,
             isVerified,
             notes: data.notes,
             createdAt: data.created_at,
@@ -1361,6 +1369,8 @@ export const db = {
           const sub = (data.subscription || {}) as any;
           const password = sub.password || data.password || null;
           const paymentSubmission = sub.paymentSubmission || data.payment_submission || null;
+          const acquisition = sub.acquisition || null;
+          const leadFollowUp = sub.leadFollowUp || null;
           const isVerified = sub.isVerified !== undefined ? sub.isVerified : (data.is_verified ?? (sub.status === "active"));
 
           return {
@@ -1376,6 +1386,8 @@ export const db = {
               status: sub.status || "active",
             },
             paymentSubmission,
+            acquisition,
+            leadFollowUp,
             isVerified,
             notes: data.notes,
             createdAt: data.created_at,
@@ -1426,6 +1438,8 @@ export const db = {
       const sub = (data.subscription || {}) as any;
       const password = sub.password || data.password || null;
       const paymentSubmission = sub.paymentSubmission || data.payment_submission || null;
+      const acquisition = sub.acquisition || null;
+      const leadFollowUp = sub.leadFollowUp || null;
       const isVerified =
         sub.isVerified !== undefined
           ? sub.isVerified
@@ -1444,6 +1458,8 @@ export const db = {
           status: sub.status || "active",
         },
         paymentSubmission,
+        acquisition,
+        leadFollowUp,
         isVerified,
         notes: data.notes,
         createdAt: data.created_at,
@@ -1490,6 +1506,8 @@ export const db = {
     planId?: SubscriptionPlanId;
     subscription?: Partial<ClientUser["subscription"]>;
     paymentSubmission?: ClientUser["paymentSubmission"];
+    acquisition?: ClientUser["acquisition"];
+    leadFollowUp?: ClientUser["leadFollowUp"];
     isVerified?: boolean;
     notes?: string | null;
   }): Promise<ClientUser> {
@@ -1501,8 +1519,10 @@ export const db = {
     const password = clientData.password || (clientData.subscription as any)?.password || null;
     const isVerified = clientData.isVerified !== undefined
       ? clientData.isVerified
-      : (clientData.subscription?.status === "active");
+      : (clientData.subscription?.status === "active" || clientData.subscription?.status === "trial");
     const paymentSubmission = clientData.paymentSubmission || (clientData.subscription as any)?.paymentSubmission || null;
+    const acquisition = clientData.acquisition || (clientData.subscription as any)?.acquisition || null;
+    const leadFollowUp = clientData.leadFollowUp || (clientData.subscription as any)?.leadFollowUp || null;
 
     const mergedSub: Record<string, unknown> = {
       ...defaultSub,
@@ -1510,6 +1530,8 @@ export const db = {
       password,
       isVerified,
       paymentSubmission,
+      acquisition,
+      leadFollowUp,
     };
 
     const clientId = clientData.id || `client-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
@@ -1547,6 +1569,8 @@ export const db = {
             role: (data.role as "client") || "client",
             subscription: sub,
             paymentSubmission: sub.paymentSubmission || paymentSubmission || null,
+            acquisition: sub.acquisition || acquisition || null,
+            leadFollowUp: sub.leadFollowUp || leadFollowUp || null,
             isVerified: sub.isVerified ?? isVerified ?? false,
             notes: data.notes,
             createdAt: data.created_at,
@@ -1576,6 +1600,8 @@ export const db = {
         notes: clientData.notes !== undefined ? clientData.notes : existing.notes,
         subscription: (explicitPlan ? mergedSub : existing.subscription) as any,
         paymentSubmission: paymentSubmission !== undefined ? paymentSubmission : existing.paymentSubmission,
+        acquisition: acquisition || existing.acquisition || null,
+        leadFollowUp: leadFollowUp || existing.leadFollowUp || null,
         isVerified: isVerified !== undefined ? isVerified : existing.isVerified,
         updatedAt: new Date().toISOString(),
       };
@@ -1593,6 +1619,8 @@ export const db = {
       role: "client",
       subscription: mergedSub as any,
       paymentSubmission,
+      acquisition,
+      leadFollowUp,
       isVerified,
       createdAt: new Date().toISOString(),
       notes: clientData.notes || null,
@@ -1624,6 +1652,12 @@ export const db = {
         const finalPaymentSub = updates.paymentSubmission !== undefined
           ? updates.paymentSubmission
           : (currentSub.paymentSubmission || null);
+        const finalAcquisition = updates.acquisition !== undefined
+          ? updates.acquisition
+          : (currentSub.acquisition || null);
+        const finalLeadFollowUp = updates.leadFollowUp !== undefined
+          ? updates.leadFollowUp
+          : (currentSub.leadFollowUp || null);
 
         const mergedSub: Record<string, unknown> = {
           ...currentSub,
@@ -1631,9 +1665,14 @@ export const db = {
           password: finalPassword,
           isVerified: finalIsVerified,
           paymentSubmission: finalPaymentSub,
+          acquisition: finalAcquisition,
+          leadFollowUp: finalLeadFollowUp,
         };
 
-        if (updates.isVerified === true || updates.subscription?.status === "active") {
+        if (
+          (updates.isVerified === true && updates.subscription?.status !== "trial") ||
+          updates.subscription?.status === "active"
+        ) {
           mergedSub.isVerified = true;
           mergedSub.status = "active";
         }
@@ -1666,6 +1705,8 @@ export const db = {
             role: (data.role as "client") || "client",
             subscription: sub,
             paymentSubmission: sub.paymentSubmission || finalPaymentSub || null,
+            acquisition: sub.acquisition || finalAcquisition || null,
+            leadFollowUp: sub.leadFollowUp || finalLeadFollowUp || null,
             isVerified: sub.isVerified ?? finalIsVerified ?? false,
             notes: data.notes,
             createdAt: data.created_at,
@@ -1692,6 +1733,12 @@ export const db = {
     const finalPaymentSub = updates.paymentSubmission !== undefined
       ? updates.paymentSubmission
       : current.paymentSubmission;
+    const finalAcquisition = updates.acquisition !== undefined
+      ? updates.acquisition
+      : (current.acquisition || currentSub.acquisition || null);
+    const finalLeadFollowUp = updates.leadFollowUp !== undefined
+      ? updates.leadFollowUp
+      : (current.leadFollowUp || currentSub.leadFollowUp || null);
 
     const mergedSub = {
       ...currentSub,
@@ -1699,9 +1746,14 @@ export const db = {
       password: finalPassword,
       isVerified: finalIsVerified,
       paymentSubmission: finalPaymentSub,
+      acquisition: finalAcquisition,
+      leadFollowUp: finalLeadFollowUp,
     };
 
-    if (updates.isVerified === true || updates.subscription?.status === "active") {
+    if (
+      (updates.isVerified === true && updates.subscription?.status !== "trial") ||
+      updates.subscription?.status === "active"
+    ) {
       mergedSub.isVerified = true;
       mergedSub.status = "active";
     }
@@ -1714,6 +1766,8 @@ export const db = {
       password: finalPassword,
       subscription: mergedSub as any,
       paymentSubmission: finalPaymentSub,
+      acquisition: finalAcquisition,
+      leadFollowUp: finalLeadFollowUp,
       isVerified: finalIsVerified,
       updatedAt: new Date().toISOString(),
     };

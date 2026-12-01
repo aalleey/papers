@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
 import { SessionGuard } from "@/components/SessionGuard";
+import { AttributionTracker } from "@/components/AttributionTracker";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 
@@ -414,6 +415,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <PwaProvider>
+            <AttributionTracker />
             <SessionGuard />
             {children}
             <SupportChatWidget />

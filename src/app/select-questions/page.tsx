@@ -15,8 +15,12 @@ import {
   SUBSCRIPTION_PLANS,
   getPlanPermissions,
   isPaidSubscriber,
+  isTrialSubscriber,
+  canPrintDemoPaper,
+  isTrialExpired,
   QuestionReportCategory,
 } from "@/lib/types";
+import { TrialBanner } from "@/components/TrialBanner";
 import { MathRenderer } from "@/components/MathRenderer";
 import { UrduText } from "@/components/UrduText";
 import { getUrduTranslation } from "@/lib/urdu-translations";
@@ -966,12 +970,19 @@ export default function SelectQuestionsPage() {
       return;
     }
 
-    // 2. Paid Subscription Check: Free accounts or 0 credits cannot generate papers
-    if (!isPaidSubscriber(clientUser)) {
-      setSubModalTitle("Paid Subscription Required");
-      setSubModalSubtitle(
-        "Only registered educators with an active paid subscription can generate papers. Choose Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
-      );
+    // 2. Paid Subscription or Active Free Demo Trial Check
+    if (!isPaidSubscriber(clientUser) && !canPrintDemoPaper(clientUser)) {
+      if (isTrialExpired(clientUser)) {
+        setSubModalTitle("Your 2 Free Demo Papers Are Complete!");
+        setSubModalSubtitle(
+          "Ready to remove the watermark and print unlimited papers? Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+        );
+      } else {
+        setSubModalTitle("Paid Subscription Required");
+        setSubModalSubtitle(
+          "Only registered educators with an active paid subscription can generate papers. Choose Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+        );
+      }
       setSubModalHighlight("monthly");
       setShowSubModal(true);
       return;
@@ -1213,7 +1224,7 @@ export default function SelectQuestionsPage() {
           onSuccess={async (user) => {
             setClientUser(user);
             setShowAuthModal(false);
-            if (isPaidSubscriber(user)) {
+            if (isPaidSubscriber(user) || isTrialSubscriber(user)) {
               await loadQuestionsData();
             }
           }}
@@ -1223,10 +1234,10 @@ export default function SelectQuestionsPage() {
   }
 
   // =========================================================================
-  // LOCKED PAYWALL SCREEN: Shown when user is logged in on a FREE account
-  // (Only registered users with a paid subscription are eligible to generate papers)
+  // LOCKED PAYWALL SCREEN: Shown when user is logged in on a non-trial FREE account
+  // (Only registered users with a paid subscription or active trial are eligible)
   // =========================================================================
-  if (authChecked && clientUser && !isPaidSubscriber(clientUser)) {
+  if (authChecked && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
@@ -1341,6 +1352,20 @@ export default function SelectQuestionsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-28 selection:bg-emerald-600 selection:text-white">
+      {/* Free Demo Trial Engagement Banner */}
+      <TrialBanner
+        client={clientUser}
+        contextSubject={currentSubject?.name}
+        onUpgradeClick={() => {
+          setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
+          setSubModalSubtitle(
+            "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
+          );
+          setSubModalHighlight("monthly");
+          setShowSubModal(true);
+        }}
+      />
+
       {/* =========================================================================
           TOP STUDIO COMMAND BAR
           ========================================================================= */}
@@ -2094,7 +2119,7 @@ export default function SelectQuestionsPage() {
                   </Link>
                 </div>
               </div>
-            ) : !isPaidSubscriber(clientUser) ? (
+            ) : !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser) ? (
               <div className="py-12 px-4 text-center max-w-xl mx-auto space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center mx-auto">
                   <Crown className="w-7 h-7" />

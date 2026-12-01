@@ -3,7 +3,17 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Question, ClientUser, SubscriptionPlanId, UserPaperTemplate, isPaidSubscriber } from "@/lib/types";
+import {
+  Question,
+  ClientUser,
+  SubscriptionPlanId,
+  UserPaperTemplate,
+  isPaidSubscriber,
+  isTrialSubscriber,
+  isTrialExpired,
+  canPrintDemoPaper,
+} from "@/lib/types";
+import { TrialBanner } from "@/components/TrialBanner";
 import { MathRenderer } from "@/components/MathRenderer";
 import { getUrduTranslation } from "@/lib/urdu-translations";
 import { SubscriptionModal } from "@/components/SubscriptionModal";
@@ -671,12 +681,23 @@ export default function PaperEditorPage() {
       return;
     }
 
-    if (!isPaidSubscriber(clientUser)) {
-      setSubModalTitle("Paid Subscription Required to Print");
-      setSubModalSubtitle(
-        "Only registered educators with an active paid subscription are eligible to generate, export, and print examination papers. Upgrade your plan to proceed."
-      );
-      setSubModalHighlight("pay_as_you_go");
+    const isPaid = isPaidSubscriber(clientUser);
+    const isDemoAllowed = canPrintDemoPaper(clientUser);
+
+    if (!isPaid && !isDemoAllowed) {
+      if (isTrialExpired(clientUser)) {
+        setSubModalTitle("Your 2 Free Demo Papers Are Complete!");
+        setSubModalSubtitle(
+          "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and print unlimited papers."
+        );
+        setSubModalHighlight("monthly");
+      } else {
+        setSubModalTitle("Paid Subscription Required to Print");
+        setSubModalSubtitle(
+          "Only registered educators with an active paid subscription are eligible to generate, export, and print examination papers. Upgrade your plan to proceed."
+        );
+        setSubModalHighlight("monthly");
+      }
       setShowSubModal(true);
       return;
     }
@@ -733,6 +754,14 @@ export default function PaperEditorPage() {
       const cleanup = () => {
         window.removeEventListener("afterprint", cleanup);
         window.removeEventListener("focus", cleanup);
+        if (!isPaid && isDemoAllowed) {
+          setSubModalTitle("Loved Your Sample Paper?");
+          setSubModalSubtitle(
+            "Remove the PaperWala demo watermark and unlock Editable Word (.docx), Answer Keys, OMR Bubble Sheets & Unlimited Papers — Rs. 500/subject or Rs. 1,000/month."
+          );
+          setSubModalHighlight("monthly");
+          setShowSubModal(true);
+        }
       };
       window.addEventListener("afterprint", cleanup);
       if (isMobile) {
@@ -925,6 +954,19 @@ export default function PaperEditorPage() {
 
   // Export to Microsoft Word (.docx)
   const handleExportWord = async () => {
+    if (!clientUser) {
+      setShowAuthModal(true);
+      return;
+    }
+    if (!isPaidSubscriber(clientUser)) {
+      setSubModalTitle("Unlock Editable Word (.docx) Export");
+      setSubModalSubtitle(
+        "Free Demo Trial supports watermarked print/PDF preview. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to download editable Microsoft Word (.docx) papers."
+      );
+      setSubModalHighlight("monthly");
+      setShowSubModal(true);
+      return;
+    }
     try {
       setIsExportingDocx(true);
       const exportSections: ExamSection[] = [];
@@ -1453,7 +1495,7 @@ export default function PaperEditorPage() {
             if (user.academyName && user.subscription.canCustomBranding) {
               setInstitutionName(user.academyName);
             }
-            if (isPaidSubscriber(user)) {
+            if (isPaidSubscriber(user) || isTrialSubscriber(user)) {
               await loadEditorData();
             }
           }}
@@ -1462,8 +1504,8 @@ export default function PaperEditorPage() {
     );
   }
 
-  // LOCKED PAYWALL SCREEN: Shown when user is logged in on a FREE account
-  if (clientUser && !isPaidSubscriber(clientUser)) {
+  // LOCKED PAYWALL SCREEN: Shown when user is logged in on a non-trial FREE account
+  if (clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
@@ -1592,6 +1634,20 @@ export default function PaperEditorPage() {
           <span>{toastMessage}</span>
         </div>
       )}
+
+      {/* Free Demo Trial Engagement Banner */}
+      <TrialBanner
+        client={clientUser}
+        contextSubject={subjectTitle}
+        onUpgradeClick={() => {
+          setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
+          setSubModalSubtitle(
+            "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
+          );
+          setSubModalHighlight("monthly");
+          setShowSubModal(true);
+        }}
+      />
 
       {/* =========================================================================
           TOP MODERN PAPER STUDIO COMMAND BAR & RIBBON
@@ -2888,22 +2944,33 @@ export default function PaperEditorPage() {
               <div className="page-frame" />
             )}
 
-            {/* Background Watermark */}
-            {includeWatermark && (
+            {/* Mandatory Demo Watermark for Free Trial Accounts (Non-Removable) */}
+            {clientUser && !isPaidSubscriber(clientUser) ? (
               <div className="watermark-container print-fixed">
-                {watermarkType === "image" && (watermarkImageBase64 || logoBase64) ? (
-                  <img
-                    src={watermarkImageBase64 || logoBase64 || ""}
-                    alt="Watermark"
-                    className="watermark-img no-img-edit"
-                    style={{ opacity: watermarkOpacity }}
-                  />
-                ) : (
-                  <div className="watermark-text" style={{ opacity: watermarkOpacity }}>
-                    {institutionName || "EXAMINATION"}
-                  </div>
-                )}
+                <div
+                  className="watermark-text"
+                  style={{ opacity: 0.18, letterSpacing: "0.06em" }}
+                >
+                  PAPERWALA.WORLD DEMO • 0347-3576122
+                </div>
               </div>
+            ) : (
+              includeWatermark && (
+                <div className="watermark-container print-fixed">
+                  {watermarkType === "image" && (watermarkImageBase64 || logoBase64) ? (
+                    <img
+                      src={watermarkImageBase64 || logoBase64 || ""}
+                      alt="Watermark"
+                      className="watermark-img no-img-edit"
+                      style={{ opacity: watermarkOpacity }}
+                    />
+                  ) : (
+                    <div className="watermark-text" style={{ opacity: watermarkOpacity }}>
+                      {institutionName || "EXAMINATION"}
+                    </div>
+                  )}
+                </div>
+              )
             )}
 
             {/* ===================================================================

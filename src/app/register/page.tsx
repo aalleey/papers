@@ -18,13 +18,13 @@ import {
   Zap,
   CreditCard,
   MessageCircle,
-  QrCode,
   Check,
   BookOpen,
   Crown,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ClassItem, Course, Subject } from "@/lib/types";
+import { captureAttributionFromWindow, getStoredAttribution } from "@/lib/attribution";
 import {
   PaymentQr,
   OFFICIAL_WHATSAPP,
@@ -41,43 +41,51 @@ export default function RegisterPage() {
   const [academyName, setAcademyName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "per_subject">("monthly");
+  const [selectedPlan, setSelectedPlan] = useState<"trial" | "monthly" | "per_subject">(() => {
+    if (typeof window === "undefined") return "trial";
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qPlan = sp.get("plan");
+      if (qPlan === "per_subject" || qPlan === "subject") return "per_subject";
+      if (qPlan === "monthly") return "monthly";
+    } catch {
+      // ignore
+    }
+    return "trial";
+  });
 
   // Curriculum Subject Picker (when Per Subject plan selected)
   const [classesList, setClassesList] = useState<ClassItem[]>([]);
   const [coursesList, setCoursesList] = useState<Course[]>([]);
   const [subjectsList, setSubjectsList] = useState<Subject[]>([]);
-  const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>([]);
+  const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qSubjects = sp.get("subjects");
+      if (qSubjects) {
+        return qSubjects
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
 
   // Step 2: Payment Proof Submission State
   const [senderPhone, setSenderPhone] = useState("");
   const [senderName, setSenderName] = useState("");
   const [transactionRef, setTransactionRef] = useState("");
-  const [amount, setAmount] = useState("1000");
+  const [customAmount, setCustomAmount] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const sp = new URLSearchParams(window.location.search);
-      const qPlan = sp.get("plan");
-      if (qPlan === "per_subject" || qPlan === "subject") {
-        setSelectedPlan("per_subject");
-      } else if (qPlan === "monthly") {
-        setSelectedPlan("monthly");
-      }
-      const qSubjects = sp.get("subjects");
-      if (qSubjects) {
-        const ids = qSubjects
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (ids.length > 0) setSelectedSubjectIds(ids);
-      }
-    } catch {
-      // ignore
-    }
+    captureAttributionFromWindow();
 
     async function loadCurriculum() {
       try {
@@ -128,11 +136,13 @@ export default function RegisterPage() {
   }, [selectedSubjectIds, subjectOptions]);
 
   const computedAmountNum =
-    selectedPlan === "monthly" ? 1000 : Math.max(1, selectedSubjectIds.length) * 500;
+    selectedPlan === "trial"
+      ? 0
+      : selectedPlan === "monthly"
+      ? 1000
+      : Math.max(1, selectedSubjectIds.length) * 500;
 
-  useEffect(() => {
-    setAmount(String(computedAmountNum));
-  }, [computedAmountNum]);
+  const amount = customAmount ?? String(computedAmountNum);
 
   const toggleSubjectId = (id: string) => {
     setError(null);
@@ -154,6 +164,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      const isTrial = selectedPlan === "trial";
       const res = await fetch("/api/auth/client/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -162,8 +173,10 @@ export default function RegisterPage() {
           email: emailOrPhone.trim(),
           academyName: academyName.trim() || "My School / Academy",
           password,
-          planId: selectedPlan,
+          mode: isTrial ? "trial" : "paid",
+          planId: isTrial ? "free" : selectedPlan,
           requestedSubjectIds: selectedPlan === "per_subject" ? selectedSubjectIds : [],
+          acquisition: getStoredAttribution() || captureAttributionFromWindow(),
         }),
       });
 
@@ -177,12 +190,19 @@ export default function RegisterPage() {
         window.dispatchEvent(new Event("pw-auth-changed"));
       }
 
+      // Free Demo Trial: jump straight into Question Bank so educator experiences PaperWala immediately!
+      if (isTrial || data.isTrial) {
+        router.push("/select-questions?welcome=trial");
+        router.refresh();
+        return;
+      }
+
       // Pre-fill sender details for step 2
       setSenderName(fullName.trim());
       if (/^03\d{9}$/.test(emailOrPhone.trim().replace(/[- ]/g, ""))) {
         setSenderPhone(emailOrPhone.trim());
       }
-      setAmount(String(computedAmountNum));
+      setCustomAmount(String(computedAmountNum));
 
       // Advance to step 2: HBL QR & WhatsApp Payment
       setStep("payment");
@@ -282,50 +302,74 @@ export default function RegisterPage() {
 
         {/* Multi-step Progress Indicator in Liquid Glass Capsule */}
         <div className="pt-3 flex items-center justify-center">
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)]">
-            <div className="flex items-center gap-1.5">
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-all ${
-                  step === "register"
-                    ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]"
-                    : "bg-emerald-100 text-emerald-700"
-                }`}
-              >
-                1
+          {selectedPlan === "trial" ? (
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)]">
+              <div className="flex items-center gap-1.5">
+                <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]">
+                  1
+                </div>
+                <span className="text-xs font-bold text-slate-900">
+                  Create Free Account
+                </span>
               </div>
-              <span className={`text-xs font-bold ${step === "register" ? "text-slate-900" : "text-slate-500"}`}>
-                Register Profile
-              </span>
-            </div>
 
-            <div className="w-6 h-0.5 bg-slate-300/80 rounded-full" />
+              <div className="w-6 h-0.5 bg-emerald-300/80 rounded-full" />
 
-            <div className="flex items-center gap-1.5">
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-all ${
-                  step === "payment"
-                    ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)] ring-2 ring-emerald-500/30"
-                    : "bg-white/80 text-slate-500 border border-slate-200"
-                }`}
-              >
-                2
+              <div className="flex items-center gap-1.5">
+                <div className="w-6 h-6 rounded-full bg-white/80 border border-emerald-200 text-emerald-700 flex items-center justify-center text-xs font-black">
+                  2
+                </div>
+                <span className="text-xs font-bold text-emerald-800">
+                  Print 2 Free Sample Papers
+                </span>
               </div>
-              <span className={`text-xs font-bold ${step === "payment" ? "text-slate-900" : "text-slate-400"}`}>
-                QR Payment
-              </span>
             </div>
-
-            <div className="w-6 h-0.5 bg-slate-200/80 rounded-full" />
-
-            <div className="flex items-center gap-1.5">
-              <div className="w-6 h-6 rounded-full bg-white/80 border border-slate-200 text-slate-400 flex items-center justify-center text-xs font-black">
-                3
+          ) : (
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)]">
+              <div className="flex items-center gap-1.5">
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-all ${
+                    step === "register"
+                      ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]"
+                      : "bg-emerald-100 text-emerald-700"
+                  }`}
+                >
+                  1
+                </div>
+                <span className={`text-xs font-bold ${step === "register" ? "text-slate-900" : "text-slate-500"}`}>
+                  Register Profile
+                </span>
               </div>
-              <span className="text-xs font-medium text-slate-400">
-                Approval
-              </span>
+
+              <div className="w-6 h-0.5 bg-slate-300/80 rounded-full" />
+
+              <div className="flex items-center gap-1.5">
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-all ${
+                    step === "payment"
+                      ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)] ring-2 ring-emerald-500/30"
+                      : "bg-white/80 text-slate-500 border border-slate-200"
+                  }`}
+                >
+                  2
+                </div>
+                <span className={`text-xs font-bold ${step === "payment" ? "text-slate-900" : "text-slate-400"}`}>
+                  QR Payment
+                </span>
+              </div>
+
+              <div className="w-6 h-0.5 bg-slate-200/80 rounded-full" />
+
+              <div className="flex items-center gap-1.5">
+                <div className="w-6 h-6 rounded-full bg-white/80 border border-slate-200 text-slate-400 flex items-center justify-center text-xs font-black">
+                  3
+                </div>
+                <span className="text-xs font-medium text-slate-400">
+                  Approval
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -357,18 +401,54 @@ export default function RegisterPage() {
             <>
               <div className="relative">
                 <h2 className="text-xl font-black text-slate-900 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
-                  Educator Registration
+                  {selectedPlan === "trial" ? "Start Your Free Demo Trial" : "Educator Registration"}
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5 font-medium">
-                  Register your account, then get payment details &amp; instant activation via WhatsApp ({OFFICIAL_WHATSAPP}).
+                  {selectedPlan === "trial"
+                    ? "Try 2 free sample papers with your own school/academy header — no payment required now."
+                    : `Register your account, then get payment details & instant activation via WhatsApp (${OFFICIAL_WHATSAPP}).`}
                 </p>
               </div>
 
               {/* Liquid Glass Plan Picker */}
               <div className="relative p-3.5 rounded-2xl bg-slate-900/[0.04] backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_5px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] space-y-2.5">
                 <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
-                  Select Subscription Plan:
+                  Choose How to Start:
                 </label>
+
+                {/* Featured Free Demo Trial Option */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPlan("trial");
+                    setError(null);
+                  }}
+                  className={`relative w-full overflow-hidden p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
+                    selectedPlan === "trial"
+                      ? "border-emerald-500 bg-gradient-to-r from-emerald-50/95 via-white to-teal-50/90 ring-2 ring-emerald-500/25 shadow-[0_4px_0_0_#34d399,0_8px_16px_-4px_rgba(16,185,129,0.22),inset_0_1px_0_#ffffff] -translate-y-0.5"
+                      : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/85 shadow-[0_2px_0_0_#cbd5e1]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-black text-xs text-slate-900">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>Free Demo Trial (2 Sample Papers)</span>
+                    </span>
+                    <span className="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
+                      Rs. 0 • Instant
+                    </span>
+                  </div>
+                  <span className="block text-[11px] font-semibold text-slate-600 mt-1">
+                    Test with your own school header right now (24h trial). Upgrade anytime.
+                  </span>
+                </button>
+
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider pt-0.5">
+                  <span className="h-px flex-1 bg-slate-200/80" />
+                  <span>Or Buy Unlimited Now</span>
+                  <span className="h-px flex-1 bg-slate-200/80" />
+                </div>
+
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
@@ -541,7 +621,11 @@ export default function RegisterPage() {
                       aria-hidden="true"
                     />
                     <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(6,95,70,0.6)]">
-                      {loading ? "Processing..." : "Continue to QR Payment"}
+                      {loading
+                        ? "Processing..."
+                        : selectedPlan === "trial"
+                        ? "Start Free Demo & Create Paper"
+                        : "Continue to QR Payment"}
                     </span>
                     {!loading && <ArrowRight className="w-4 h-4 relative z-10" />}
                   </button>

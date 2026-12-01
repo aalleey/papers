@@ -230,6 +230,8 @@ export async function createClientSession(clientData: {
   planId?: SubscriptionPlanId;
   subscription?: Partial<ClientUser["subscription"]>;
   paymentSubmission?: ClientUser["paymentSubmission"];
+  acquisition?: ClientUser["acquisition"];
+  leadFollowUp?: ClientUser["leadFollowUp"];
   isVerified?: boolean;
 }): Promise<ClientUser> {
   // Generate a brand-new single-device session token, immediately invalidating any prior device
@@ -255,6 +257,8 @@ export async function createClientSession(clientData: {
       sessionLastActiveAt: nowIso,
     },
     paymentSubmission: clientData.paymentSubmission,
+    acquisition: clientData.acquisition,
+    leadFollowUp: clientData.leadFollowUp,
     isVerified: clientData.isVerified,
   });
 

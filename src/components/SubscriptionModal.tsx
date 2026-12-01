@@ -9,8 +9,12 @@ import {
   Sparkles,
   Lock,
   BookOpen,
+  MessageCircle,
+  ShieldCheck,
+  Star,
 } from "lucide-react";
 import { SUBSCRIPTION_PLANS, SubscriptionPlanId, ClientUser } from "@/lib/types";
+import { OFFICIAL_WHATSAPP, OFFICIAL_WHATSAPP_INTL } from "@/components/PaymentQr";
 
 interface SubscriptionModalProps {
   isOpen: boolean;
@@ -19,6 +23,7 @@ interface SubscriptionModalProps {
   title?: string;
   subtitle?: string;
   highlightPlan?: SubscriptionPlanId;
+  client?: ClientUser | null;
 }
 
 export function SubscriptionModal({
@@ -27,6 +32,7 @@ export function SubscriptionModal({
   title = "Paid Subscription Required",
   subtitle = "Choose All Papers Monthly (Rs. 1,000/mo) for every subject & class, or Per Subject Unlimited (Rs. 500/mo) for unlimited papers in a single subject.",
   highlightPlan = "monthly",
+  client,
 }: SubscriptionModalProps) {
   const router = useRouter();
 
@@ -172,10 +178,37 @@ export function SubscriptionModal({
           </div>
         </div>
 
+        {/* Social Proof + Instant WhatsApp Quick-Buy */}
+        <div className="rounded-2xl bg-slate-900 text-white p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="space-y-1 text-center sm:text-left">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-black text-emerald-300">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <span>4.9/5 Rated by 1,480+ Pakistani Schools &amp; Academies</span>
+            </div>
+            <p className="text-[11px] text-slate-300 flex items-center justify-center sm:justify-start gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>Instant 2-minute activation via official WhatsApp ({OFFICIAL_WHATSAPP}).</span>
+            </p>
+          </div>
+          <a
+            href={`https://wa.me/${OFFICIAL_WHATSAPP_INTL}?text=${encodeURIComponent(
+              `Assalam-o-Alaikum, I want to buy a PaperWala subscription${
+                client?.fullName ? ` (${client.fullName}${client.academyName ? `, ${client.academyName}` : ""})` : ""
+              }. Please share payment details for Rs. 500/subject or Rs. 1,000/month.`
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center gap-2 shadow-md transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Buy on WhatsApp ({OFFICIAL_WHATSAPP})</span>
+          </a>
+        </div>
+
         {/* Footer Note */}
-        <div className="text-center pt-1 text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+        <div className="text-center pt-0.5 text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-          <span>All payment details &amp; instant activation are provided through official WhatsApp (03473576122).</span>
+          <span>All payment details &amp; instant activation are provided through official WhatsApp ({OFFICIAL_WHATSAPP}).</span>
         </div>
       </div>
     </div>

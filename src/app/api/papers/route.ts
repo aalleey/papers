@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { supportChatDb } from "@/lib/support-chat";
-import { isPaidSubscriber } from "@/lib/types";
+import { canPrintDemoPaper, isPaidSubscriber, isTrialExpired } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,20 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (client && !isPaidSubscriber(client, admin)) {
+  const isPaid = isPaidSubscriber(client, admin);
+  const isActiveDemo = client ? canPrintDemoPaper(client) : false;
+
+  if (client && !isPaid && !isActiveDemo) {
+    if (isTrialExpired(client)) {
+      return NextResponse.json(
+        {
+          error: "Your 2 free demo papers are complete. Upgrade to Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for unlimited watermark-free papers.",
+          trialExpired: true,
+          requireSubscription: true,
+        },
+        { status: 403 }
+      );
+    }
     return NextResponse.json(
       {
         error: "Paid subscription required. Only registered users with an active paid subscription can generate or save papers.",
@@ -88,13 +101,18 @@ export async function POST(req: NextRequest) {
       exportMode,
     });
 
-    // Pay-as-you-go: consume one paper credit per generated paper
+    // Consume one paper credit for Free Demo Trial or Pay-as-you-go accounts
     let updatedClient = client;
-    if (client && client.subscription.planId === "pay_as_you_go" && client.subscription.paperCredits > 0) {
+    if (
+      client &&
+      !admin &&
+      (client.subscription.status === "trial" || client.subscription.planId === "pay_as_you_go") &&
+      (client.subscription.paperCredits ?? 0) > 0
+    ) {
       const updated = await db.updateClient(client.id, {
         subscription: {
           ...client.subscription,
-          paperCredits: client.subscription.paperCredits - 1,
+          paperCredits: Math.max(0, (client.subscription.paperCredits ?? 1) - 1),
         },
       });
       if (updated) updatedClient = updated;
