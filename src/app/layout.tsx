@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
+import { SessionGuard } from "@/components/SessionGuard";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 
@@ -102,9 +103,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
+    shortcut: "/favicon.ico",
     apple: [
       { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
@@ -410,6 +414,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <PwaProvider>
+            <SessionGuard />
             {children}
             <SupportChatWidget />
           </PwaProvider>

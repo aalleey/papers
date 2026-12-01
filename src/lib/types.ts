@@ -169,6 +169,10 @@ export interface SubscriptionInfo {
   maxQuestionsPerPaper: number;
   /** User-defined paper generation template (persisted inside the subscription JSON). */
   paperTemplate?: UserPaperTemplate | null;
+  /** Strictly enforces one active device session per account. */
+  activeSessionToken?: string | null;
+  /** ISO timestamp of the user's last recorded activity for 10-minute inactivity auto-logout. */
+  sessionLastActiveAt?: string | null;
 }
 
 /** Per-user defaults applied to every generated paper instead of the built-in defaults. */
