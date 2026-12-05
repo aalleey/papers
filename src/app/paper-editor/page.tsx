@@ -22,6 +22,7 @@ import { BrandEmblem, generatePaperWalaCrestDataUrl } from "@/components/BrandLo
 import { ExamSection } from "@/lib/quick-paper-parser";
 import { fetchClientMe } from "@/lib/client-auth-cache";
 import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
+import { PublishOnlineTestModal } from "@/components/PublishOnlineTestModal";
 import {
   ArrowLeft,
   Printer,
@@ -55,6 +56,7 @@ import {
   FolderOpen,
   SlidersHorizontal,
   AlertTriangle,
+  Globe,
 } from "lucide-react";
 
 // Roman numeral converter
@@ -103,6 +105,7 @@ export default function PaperEditorPage() {
   const [boardBlueprint, setBoardBlueprint] = useState<PaperBlueprintSnapshot | null>(null);
   const [regeneratingBlueprint, setRegeneratingBlueprint] = useState(false);
   const [blueprintRegenError, setBlueprintRegenError] = useState<string | null>(null);
+  const [showOnlineTestModal, setShowOnlineTestModal] = useState(false);
 
   // --- PAPER METADATA & PARAMETERS ---
   const [paperTitle, setPaperTitle] = useState("Paper Preview");
@@ -1912,6 +1915,20 @@ export default function PaperEditorPage() {
                 )}
               </button>
             </div>
+
+            <button
+              onClick={() => setShowOnlineTestModal(true)}
+              disabled={displayedMcqs.length === 0}
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-teal-600/20 hover:shadow-md transition-all disabled:opacity-40 cursor-pointer"
+              title={
+                displayedMcqs.length === 0
+                  ? "Add at least 1 MCQ to publish an online test"
+                  : "Publish as a timed, auto-graded Online MCQ Test for students"
+              }
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Online Test</span>
+            </button>
 
             <button
               onClick={handleExportWord}
@@ -4979,6 +4996,18 @@ export default function PaperEditorPage() {
           </div>
         </div>
       )}
+
+      <PublishOnlineTestModal
+        isOpen={showOnlineTestModal}
+        onClose={() => setShowOnlineTestModal(false)}
+        mcqs={displayedMcqs}
+        defaultTitle={paperTitle && paperTitle !== "Paper Preview" ? paperTitle : `${subjectTitle || "Online"} MCQ Test`}
+        defaultInstitution={institutionName}
+        defaultSubject={subjectTitle}
+        defaultClassName={classNameText}
+        defaultSyllabus={syllabusText}
+        defaultLanguageMode={languageMode}
+      />
     </div>
   );
 }

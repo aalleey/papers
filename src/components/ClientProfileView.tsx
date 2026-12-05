@@ -38,10 +38,12 @@ import {
   AlertTriangle,
   LayoutTemplate,
   MessageCircle,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 import type { SupportConversation } from "@/lib/support-chat";
 import { PaperTemplateSettings } from "@/components/PaperTemplateSettings";
+import { OnlineTestsPanel } from "@/components/OnlineTestsPanel";
 import {
   ClassSubjectAccessPicker,
   type ClassSubjectAccessValue,
@@ -117,7 +119,7 @@ export function ClientProfileView({
   onClientUpdated,
 }: Props) {
   const [activeTab, setActiveTab] = useState<
-    "overview" | "papers" | "billing" | "communications" | "permissions" | "template"
+    "overview" | "papers" | "online_tests" | "billing" | "communications" | "permissions" | "template"
   >("overview");
   const [search, setSearch] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("all");
@@ -791,6 +793,7 @@ export function ClientProfileView({
           {[
             { id: "overview", label: "Rich Profile & Analytics", icon: TrendingUp },
             { id: "papers", label: `Paper History (${papers.length})`, icon: FileText },
+            ...(isAdminView ? [] : [{ id: "online_tests", label: "Online Tests", icon: Globe }]),
             ...(isAdminView ? [] : [{ id: "template", label: "Paper Template", icon: LayoutTemplate }]),
             { id: "billing", label: `Billing & Raast (${invoices.length + (client.paymentSubmission ? 1 : 0)})`, icon: Receipt },
             { id: "communications", label: `Support, Emails & Reports (${supportChats.length + emails.length + reports.length})`, icon: MessageCircle },
@@ -821,6 +824,8 @@ export function ClientProfileView({
           TAB: PAPER TEMPLATE (user's default paper generation settings)
           ===================================================================== */}
       {activeTab === "template" && !isAdminView && <PaperTemplateSettings client={client} />}
+
+      {activeTab === "online_tests" && !isAdminView && <OnlineTestsPanel />}
 
       {/* =====================================================================
           TAB 1: OVERVIEW (ANALYTICS, QUESTION COMPOSITION, SYLLABUS FOOTPRINT)
