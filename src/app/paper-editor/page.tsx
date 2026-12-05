@@ -57,6 +57,7 @@ import {
   SlidersHorizontal,
   AlertTriangle,
   Globe,
+  Download,
 } from "lucide-react";
 
 // Roman numeral converter
@@ -1052,6 +1053,7 @@ export default function PaperEditorPage() {
   };
 
   const [isExportingDocx, setIsExportingDocx] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   // Export to Microsoft Word (.docx)
   const handleExportWord = async () => {
@@ -1252,6 +1254,97 @@ export default function PaperEditorPage() {
       showToast("Failed to export Word file");
     } finally {
       setIsExportingDocx(false);
+    }
+  };
+
+  // Direct Download PDF (.pdf)
+  const handleDownloadPdf = async () => {
+    if (!clientUser) {
+      setSubModalTitle("Client Login & Subscription Required");
+      setSubModalSubtitle("Please sign in or select a subscription plan to download examination papers as PDF.");
+      setShowAuthModal(true);
+      return;
+    }
+
+    const isPaid = isPaidSubscriber(clientUser);
+    const isDemoAllowed = canPrintDemoPaper(clientUser);
+
+    if (!isPaid && !isDemoAllowed) {
+      if (isTrialExpired(clientUser)) {
+        setSubModalTitle("Your Free Demo Paper Is Complete!");
+        setSubModalSubtitle(
+          "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and download unlimited PDFs."
+        );
+        setSubModalHighlight("monthly");
+      } else {
+        setSubModalTitle("Paid Subscription Required to Download PDF");
+        setSubModalSubtitle(
+          "Only registered educators with an active paid subscription can download examination papers as PDF."
+        );
+        setSubModalHighlight("monthly");
+      }
+      setShowSubModal(true);
+      return;
+    }
+
+    if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
+      setSubModalTitle("No Paper Credits Left");
+      setSubModalSubtitle(
+        "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+      );
+      setSubModalHighlight("standard");
+      setShowSubModal(true);
+      return;
+    }
+
+    const sheetEl = document.getElementById("paper-outer-container");
+    if (!sheetEl) {
+      showToast("Paper sheet not ready for PDF export");
+      return;
+    }
+
+    setActiveDropdown(null);
+    setIsExportingPdf(true);
+
+    try {
+      fetch("/api/papers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: testNoText ? `${testNoText} - ${subjectTitle}` : `${paperTypeBanner} - ${subjectTitle}`,
+          institution: institutionName,
+          subject: subjectTitle.replace(/[^\x20-\x7E]/g, "").trim() || subjectTitle,
+          className: classNameText,
+          syllabus: syllabusText,
+          mcqCount: mcqs.length,
+          shortCount: shorts.length,
+          longCount: longs.length,
+          totalMarks,
+          languageMode,
+          version: paperVersion,
+          headerStyle,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.client) setClientUser(d.client);
+        })
+        .catch((e) => console.error("Failed to record paper history", e));
+
+      const { exportElementToPdf } = await import("@/lib/pdf-export");
+      const cleanName = (institutionName || "Exam_Paper").replace(/\s+/g, "_");
+      await exportElementToPdf({
+        element: sheetEl,
+        filename: `${cleanName}_${currentPaperCode}_Ver_${paperVersion}.pdf`,
+        paperSize,
+        orientation: testDensity === "2_per_page" ? "landscape" : "portrait",
+      });
+      showToast("📄 Downloaded formatted PDF file!");
+    } catch (err) {
+      console.error("Failed to export PDF file:", err);
+      showToast("Failed to download PDF file");
+    } finally {
+      setIsExportingPdf(false);
     }
   };
 
@@ -1940,6 +2033,20 @@ export default function PaperEditorPage() {
                 <FileText className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
               </button>
+
+              <button
+                onClick={handleDownloadPdf}
+                disabled={isExportingPdf}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-rose-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                title="Download Paper directly as PDF (.pdf)"
+              >
+                {isExportingPdf ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span className="hidden sm:inline">{isExportingPdf ? "Saving PDF..." : "PDF"}</span>
+              </button>
             </div>
 
             {/* Print Split Button */}
@@ -1963,6 +2070,14 @@ export default function PaperEditorPage() {
 
               {activeDropdown === "print" && (
                 <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 text-xs font-semibold z-50 animate-in fade-in">
+                  <button
+                    onClick={handleDownloadPdf}
+                    disabled={isExportingPdf}
+                    className="w-full text-left px-3.5 py-2.5 hover:bg-rose-50 text-rose-700 flex items-center gap-2.5 cursor-pointer font-bold border-b border-slate-100"
+                  >
+                    <Download className="w-4 h-4 text-rose-600" />
+                    <span>{isExportingPdf ? "Generating PDF..." : "Download Direct PDF (.pdf)"}</span>
+                  </button>
                   <button
                     onClick={() => handlePrint("portrait")}
                     className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer text-slate-800"
@@ -2030,6 +2145,20 @@ export default function PaperEditorPage() {
           >
             <FileText className="w-3.5 h-3.5" />
             <span>{isExportingDocx ? "Exporting..." : "Word"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isExportingPdf}
+            className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>{isExportingPdf ? "Saving PDF..." : "Download PDF"}</span>
           </button>
 
           <Link

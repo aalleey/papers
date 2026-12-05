@@ -50,17 +50,15 @@ const curriculumNavItems = [
 export function AdminNav({ user }: AdminNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpenPathname, setMobileOpenPathname] = useState<string | null>(null);
+  const mobileOpen = mobileOpenPathname === pathname;
+  const setMobileOpen = (open: boolean) => setMobileOpenPathname(open ? pathname : null);
 
   useEffect(() => {
     if (!user || user.role !== "admin") {
       router.push("/login");
     }
   }, [user, router]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });

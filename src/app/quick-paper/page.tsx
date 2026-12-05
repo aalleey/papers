@@ -27,6 +27,7 @@ import {
   Save,
   Layers,
   X,
+  Download,
 } from "lucide-react";
 import {
   parseRawTextToExam,
@@ -1065,6 +1066,35 @@ export default function QuickPaperPage() {
     setTimeout(() => {
       window.print();
     }, 60);
+  };
+
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    if (!sheetMeasureRef.current) {
+      showToast("Paper preview is not ready yet");
+      return;
+    }
+    setIsExportingPdf(true);
+    try {
+      const { exportElementToPdf } = await import("@/lib/pdf-export");
+      const cleanTitle = (paperData.title || paperData.subject || "Quick_Paper")
+        .replace(/[^\w\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "_") || "Quick_Paper";
+      await exportElementToPdf({
+        element: sheetMeasureRef.current,
+        filename: `${cleanTitle}.pdf`,
+        paperSize: "a4",
+        orientation: printDensity === "2_per_page" ? "landscape" : "portrait",
+      });
+      showToast("Downloaded formatted PDF file");
+    } catch (err) {
+      console.error("PDF export failed:", err);
+      setStatusMessage({ text: "Failed to export PDF document. Please try again.", type: "error" });
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const formattedCodeDigits = (paperCode || "3044").padEnd(4, "0").slice(0, 4).split("");
@@ -2349,6 +2379,20 @@ export default function QuickPaperPage() {
                 <FileText className="w-3.5 h-3.5" />
               )}
               <span className="hidden sm:inline">Word (.docx)</span>
+            </button>
+
+            <button
+              onClick={handleDownloadPdf}
+              disabled={isExportingPdf}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              title="Download Paper directly as PDF (.pdf)"
+            >
+              {isExportingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">{isExportingPdf ? "Saving PDF..." : "Download PDF"}</span>
             </button>
 
             <button

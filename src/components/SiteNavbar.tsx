@@ -47,7 +47,9 @@ export function SiteNavbar({
 
   const isControlled = controlledUser !== undefined;
   const [internalUser, setInternalUser] = useState<ClientUser | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPathname, setMobileMenuPathname] = useState<string | null>(null);
+  const mobileMenuOpen = mobileMenuPathname === pathname;
+  const setMobileMenuOpen = (open: boolean) => setMobileMenuPathname(open ? pathname : null);
   const [internalAuthOpen, setInternalAuthOpen] = useState(false);
 
   const clientUser = isControlled ? controlledUser : internalUser;
@@ -101,10 +103,6 @@ export function SiteNavbar({
       console.error("Failed to log out:", err);
     }
   };
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   const isHome = pathname === "/";
   const isNotes = pathname === "/notes" || pathname.startsWith("/notes/");
