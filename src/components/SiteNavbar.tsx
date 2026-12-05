@@ -124,11 +124,19 @@ export function SiteNavbar({
 
   return (
     <>
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] xl:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <header className="sticky top-2 sm:top-3 z-50 w-full px-2 sm:px-4 lg:px-6 pointer-events-none">
         <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl bg-white/90 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.14)] transition-all duration-200 overflow-hidden">
-          <div className="px-2.5 sm:px-4 lg:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3">
+          <div className="px-2.5 sm:px-4 lg:px-5 min-h-[56px] sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-3">
             {/* Zone 1: Brand Logo */}
-            <div className="shrink-0 min-w-0">
+            <div className="shrink min-w-0">
               <div className="sm:hidden">
                 <BrandLogo id="nav-brand-logo-mobile" size="sm" variant="compact" showUrdu={false} />
               </div>
@@ -288,7 +296,7 @@ export function SiteNavbar({
                     id="nav-client-login-mobile-btn"
                     title="Sign In"
                     aria-label="Sign In"
-                    className="sm:hidden inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white/90 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 text-[11px] font-bold shadow-2xs transition-colors shrink-0 cursor-pointer"
+                    className="sm:hidden inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-white/90 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 text-[11px] font-bold shadow-2xs transition-colors shrink-0 cursor-pointer"
                   >
                     <LogIn className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Sign In</span>
@@ -352,7 +360,8 @@ export function SiteNavbar({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="xl:hidden p-2 rounded-xl bg-gradient-to-b from-white/85 to-white/60 border border-white text-slate-700 hover:text-slate-950 shadow-[0_3px_0_0_#cbd5e1,inset_0_2px_2px_#ffffff] active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
+                aria-expanded={mobileMenuOpen}
+                className="xl:hidden p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-gradient-to-b from-white/85 to-white/60 border border-white text-slate-700 hover:text-slate-950 shadow-[0_3px_0_0_#cbd5e1,inset_0_2px_2px_#ffffff] active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
                 aria-label="Toggle Menu"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -362,76 +371,87 @@ export function SiteNavbar({
 
           {/* Mobile & Laptop 3D Liquid Glass Navigation Drawer */}
           {mobileMenuOpen && (
-            <div className="xl:hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px] px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
+            <div className="xl:hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px] px-3.5 sm:px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
               {clientUser && isPaidSubscriber(clientUser) && (
                 <Link
                   href="/select-questions"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs shadow-sm"
                 >
-                  <Zap className="w-3.5 h-3.5 fill-white" />
-                  <span>Generate Exam Paper (Choose Class → Subject → Chapter)</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Zap className="w-3.5 h-3.5 fill-white shrink-0" />
+                  <span>Generate Exam Paper</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </Link>
               )}
 
-              <nav className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold text-slate-700">
+              <nav className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold text-slate-700">
                 <Link
                   href={howItWorksHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
                 >
                   How It Works
                 </Link>
                 <Link
                   href={questionBankHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
                 >
                   Question Bank
                 </Link>
                 <Link
                   href="/notes"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
                 >
                   Study Notes
                 </Link>
                 <Link
                   href="/smart-syllabus"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
                 >
                   Smart Syllabus 2026–27
                 </Link>
                 <Link
                   href={samplePaperHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
                 >
                   Sample Paper
                 </Link>
                 <Link
                   href="/pricing"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
                 >
                   Pricing (Monthly)
                 </Link>
                 <Link
                   href={faqHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
                 >
                   FAQs
                 </Link>
                 <Link
                   href="/quick-paper"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/80 border border-white text-emerald-700 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-700 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] transition-all"
                 >
                   Quick Paper
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"));
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-800 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all text-left cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Chat Support</span>
+                </button>
                 {clientUser && clientUser.email.toLowerCase() === "ali.khaliq50@gmail.com" && (
                   <Link
                     href="/admin/users"

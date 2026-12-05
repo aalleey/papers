@@ -1797,7 +1797,7 @@ export default function PaperEditorPage() {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Row: Brand, Version Selector, and Action Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div className="flex items-center justify-between gap-2 w-full min-w-0">
           {/* Left: Back & Editable Paper Title */}
           <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
             <Link
@@ -1866,79 +1866,81 @@ export default function PaperEditorPage() {
               <span className="hidden sm:inline">Format</span>
             </button>
 
-            <Link
-              href="/quick-paper"
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs flex items-center gap-1.5 border border-slate-200/80 hover:border-emerald-200 transition-all"
-              title="Create or Paste Instant Paper"
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span className="hidden xl:inline">Quick Paper</span>
-            </Link>
-
-            <Link
-              href="/profile"
-              className="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-700 font-bold text-xs items-center gap-1.5 border border-slate-200/80 transition-colors"
-              title="Saved Papers Library"
-            >
-              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
-              <span className="hidden xl:inline">Library</span>
-            </Link>
-
-            <button
-              onClick={() => setIsSettingsDrawerOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-200/80 transition-colors cursor-pointer"
-              id="btnOpenSettings"
-              title="Paper Settings & Layout"
-            >
-              <Settings className="w-3.5 h-3.5 text-slate-600" />
-              <span className="hidden lg:inline">Settings</span>
-            </button>
-
-            <div className="inline-flex items-center rounded-xl shadow-sm shadow-emerald-600/20">
-              <button
-                onClick={handleSaveFavorite}
-                className="px-2.5 sm:px-3 py-1.5 rounded-l-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                id="btnSaveFavorite"
-                title="Save Paper to Library"
+            <div className="hidden md:flex items-center gap-1.5">
+              <Link
+                href="/quick-paper"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs flex items-center gap-1.5 border border-slate-200/80 hover:border-emerald-200 transition-all"
+                title="Create or Paste Instant Paper"
               >
-                <Star className="w-3.5 h-3.5 fill-current" />
-                <span className="hidden sm:inline">Save</span>
+                <Zap className="w-3.5 h-3.5 text-amber-500" />
+                <span className="hidden xl:inline">Quick Paper</span>
+              </Link>
+
+              <Link
+                href="/profile"
+                className="flex px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-700 font-bold text-xs items-center gap-1.5 border border-slate-200/80 transition-colors"
+                title="Saved Papers Library"
+              >
+                <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+                <span className="hidden xl:inline">Library</span>
+              </Link>
+
+              <button
+                onClick={() => setIsSettingsDrawerOpen(true)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-800 font-bold text-xs flex items-center gap-1.5 border border-slate-200/80 transition-colors cursor-pointer"
+                id="btnOpenSettings"
+                title="Paper Settings & Layout"
+              >
+                <Settings className="w-3.5 h-3.5 text-slate-600" />
+                <span className="hidden lg:inline">Settings</span>
               </button>
+
+              <div className="inline-flex items-center rounded-xl shadow-sm shadow-emerald-600/20">
+                <button
+                  onClick={handleSaveFavorite}
+                  className="px-2.5 sm:px-3 py-1.5 rounded-l-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                  id="btnSaveFavorite"
+                  title="Save Paper to Library"
+                >
+                  <Star className="w-3.5 h-3.5 fill-current" />
+                  <span className="hidden sm:inline">Save</span>
+                </button>
+                <button
+                  onClick={() => setShowSavedLibraryModal(true)}
+                  className="px-2 py-1.5 rounded-r-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs border-l border-emerald-500/50 flex items-center gap-1 transition-all cursor-pointer"
+                  title="Open Saved Papers Library"
+                >
+                  <Bookmark className="w-3.5 h-3.5" />
+                  {savedFavorites.length > 0 && (
+                    <span className="text-[10px] font-black bg-white/20 px-1 rounded">{savedFavorites.length}</span>
+                  )}
+                </button>
+              </div>
+
               <button
-                onClick={() => setShowSavedLibraryModal(true)}
-                className="px-2 py-1.5 rounded-r-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs border-l border-emerald-500/50 flex items-center gap-1 transition-all cursor-pointer"
-                title="Open Saved Papers Library"
+                onClick={() => setShowOnlineTestModal(true)}
+                disabled={displayedMcqs.length === 0}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-teal-600/20 hover:shadow-md transition-all disabled:opacity-40 cursor-pointer"
+                title={
+                  displayedMcqs.length === 0
+                    ? "Add at least 1 MCQ to publish an online test"
+                    : "Publish as a timed, auto-graded Online MCQ Test for students"
+                }
               >
-                <Bookmark className="w-3.5 h-3.5" />
-                {savedFavorites.length > 0 && (
-                  <span className="text-[10px] font-black bg-white/20 px-1 rounded">{savedFavorites.length}</span>
-                )}
+                <Globe className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Online Test</span>
+              </button>
+
+              <button
+                onClick={handleExportWord}
+                disabled={isExportingDocx}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                title="Download editable Microsoft Word (.docx) file"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
               </button>
             </div>
-
-            <button
-              onClick={() => setShowOnlineTestModal(true)}
-              disabled={displayedMcqs.length === 0}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-teal-600/20 hover:shadow-md transition-all disabled:opacity-40 cursor-pointer"
-              title={
-                displayedMcqs.length === 0
-                  ? "Add at least 1 MCQ to publish an online test"
-                  : "Publish as a timed, auto-graded Online MCQ Test for students"
-              }
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Online Test</span>
-            </button>
-
-            <button
-              onClick={handleExportWord}
-              disabled={isExportingDocx}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
-              title="Download editable Microsoft Word (.docx) file"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
-            </button>
 
             {/* Print Split Button */}
             <div className="relative inline-flex rounded-xl shadow-sm shadow-slate-900/15" id="printOptionDropdown">
@@ -1960,7 +1962,7 @@ export default function PaperEditorPage() {
               </button>
 
               {activeDropdown === "print" && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 text-xs font-semibold z-50 animate-in fade-in">
+                <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl py-1.5 text-xs font-semibold z-50 animate-in fade-in">
                   <button
                     onClick={() => handlePrint("portrait")}
                     className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer text-slate-800"
@@ -1979,6 +1981,72 @@ export default function PaperEditorPage() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Mobile Editor Action Strip (md:hidden) */}
+        <div className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => setIsSettingsDrawerOpen(true)}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-[11px] flex items-center gap-1 border border-slate-200/80 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5 text-slate-600" />
+            <span>Settings</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveFavorite}
+            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Star className="w-3.5 h-3.5 fill-current" />
+            <span>Save</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowSavedLibraryModal(true)}
+            className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Bookmark className="w-3.5 h-3.5" />
+            <span>Saved{savedFavorites.length > 0 ? ` (${savedFavorites.length})` : ""}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowOnlineTestModal(true)}
+            disabled={displayedMcqs.length === 0}
+            className="px-2.5 py-1.5 rounded-lg bg-teal-600 text-white font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>Online Test</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportWord}
+            disabled={isExportingDocx}
+            className="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>{isExportingDocx ? "Exporting..." : "Word"}</span>
+          </button>
+
+          <Link
+            href="/quick-paper"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center gap-1 border border-slate-200/80 whitespace-nowrap shrink-0"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-500" />
+            <span>Quick Paper</span>
+          </Link>
+
+          <Link
+            href="/profile"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center gap-1 border border-slate-200/80 whitespace-nowrap shrink-0"
+          >
+            <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+            <span>Library</span>
+          </Link>
         </div>
 
         {/* =========================================================================

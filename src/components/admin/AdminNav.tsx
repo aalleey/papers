@@ -72,10 +72,12 @@ export function AdminNav({ user }: AdminNavProps) {
   return (
     <>
       {/* Mobile & Tablet Top Command Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between bg-slate-950 text-white px-3.5 sm:px-5 h-14 border-b border-slate-800 shadow-sm">
-        <BrandLogo size="sm" theme="dark" subtitle="Admin Console" />
+      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 min-w-0 bg-slate-950 text-white px-3 sm:px-5 h-14 border-b border-slate-800 shadow-sm">
+        <div className="min-w-0 truncate">
+          <BrandLogo size="sm" theme="dark" subtitle="Admin Console" />
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <ThemeToggle variant="icon" />
           <NextLink
             href="/select-questions"
@@ -87,6 +89,7 @@ export function AdminNav({ user }: AdminNavProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
+            aria-expanded={mobileOpen}
             className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Toggle navigation"
           >
