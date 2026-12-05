@@ -9,6 +9,7 @@ export interface ExportPdfOptions {
   paperSize?: "a4" | "letter" | "legal";
   orientation?: "portrait" | "landscape";
   marginMm?: number;
+  fitToOnePage?: boolean;
 }
 
 export async function exportElementToPdf({
@@ -17,6 +18,7 @@ export async function exportElementToPdf({
   paperSize = "a4",
   orientation = "portrait",
   marginMm = 6,
+  fitToOnePage = true,
 }: ExportPdfOptions): Promise<void> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     try {
@@ -57,11 +59,11 @@ export async function exportElementToPdf({
   const imgWidthMm = printableWidth;
   const imgHeightMm = (canvas.height * imgWidthMm) / canvas.width;
 
-  // If the paper fits within 1 page (including a 3% tolerance), scale slightly to stay 1-page crisp
-  if (imgHeightMm <= printableHeight * 1.03) {
-    const scale = Math.min(1, printableHeight / imgHeightMm);
-    const drawW = imgWidthMm * scale;
-    const drawH = imgHeightMm * scale;
+  // Fit entire paper content proportionally onto a single PDF page when fitToOnePage is enabled
+  if (fitToOnePage || imgHeightMm <= printableHeight * 1.03) {
+    const scale = Math.min(printableWidth / canvas.width, printableHeight / canvas.height);
+    const drawW = canvas.width * scale;
+    const drawH = canvas.height * scale;
     const offsetX = marginMm + (printableWidth - drawW) / 2;
     const imgData = canvas.toDataURL("image/png");
     pdf.addImage(imgData, "PNG", offsetX, marginMm, drawW, drawH, undefined, "FAST");
