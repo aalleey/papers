@@ -30,6 +30,8 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { AccessControlInfo } from "@/lib/curriculum-access";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
+import { BoardBlueprintModal, type BlueprintMetaPayload } from "@/components/BoardBlueprintModal";
+import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import {
   ChevronUp,
   ChevronDown,
@@ -129,6 +131,8 @@ export default function SelectQuestionsPage() {
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [viewOnlySelected, setViewOnlySelected] = useState(false);
   const [showCustomModal, setShowCustomModal] = useState(false);
+  const [showBlueprintModal, setShowBlueprintModal] = useState(false);
+  const [pendingBlueprint, setPendingBlueprint] = useState<PaperBlueprintSnapshot | null>(null);
   const [showManualQuestionModal, setShowManualQuestionModal] = useState(false);
   const [mobileTopicsOpen, setMobileTopicsOpen] = useState(false);
 
@@ -931,7 +935,59 @@ export default function SelectQuestionsPage() {
     longs.slice(0, longTarget).forEach((q) => newSelected.add(q.id));
 
     setSelectedIds(newSelected);
+    setPendingBlueprint(null);
     setShowCustomModal(false);
+  };
+
+  const handleBlueprintGeneratedDirect = (payload: {
+    questions: Question[];
+    meta: BlueprintMetaPayload;
+    blueprint: PaperBlueprintSnapshot;
+  }) => {
+    sessionStorage.setItem("papermaker_selected_questions", JSON.stringify(payload.questions));
+    sessionStorage.setItem("papermaker_language_mode", languageMode);
+    sessionStorage.setItem(
+      "papermaker_paper_context",
+      JSON.stringify({
+        classId: payload.meta.classId,
+        className: payload.meta.className,
+        subjectId: payload.meta.subjectId,
+        subjectName: payload.meta.subjectName,
+        subjectNameUr: payload.meta.subjectNameUr,
+        subjectLabel: payload.meta.subjectLabel,
+        chapterId: payload.meta.chapterId,
+        syllabusText: payload.meta.syllabusText,
+        timeDuration: payload.meta.timeDuration,
+        headerStyle: payload.meta.headerStyle,
+        boardBlueprint: payload.blueprint,
+      })
+    );
+    sessionStorage.removeItem("papermaker_selected_ids");
+    setSelectedIds(new Set());
+    setPendingBlueprint(null);
+    setShowBlueprintModal(false);
+    router.push("/paper-editor");
+  };
+
+  const handleBlueprintSelectInBank = (payload: {
+    questions: Question[];
+    blueprint: PaperBlueprintSnapshot;
+  }) => {
+    const incoming = payload.questions || [];
+    setKnownQuestionsMap((prev) => {
+      const next = { ...prev };
+      for (const q of incoming) next[q.id] = q;
+      return next;
+    });
+    setAllQuestions((prev) => {
+      const existingIds = new Set(prev.map((q) => q.id));
+      const extras = incoming.filter((q) => !existingIds.has(q.id));
+      return extras.length > 0 ? [...prev, ...extras] : prev;
+    });
+    setSelectedIds(new Set(incoming.map((q) => q.id)));
+    setPendingBlueprint(payload.blueprint);
+    setPatternMode("board");
+    setShowBlueprintModal(false);
   };
 
   const addManualQuestion = () => {
@@ -974,7 +1030,7 @@ export default function SelectQuestionsPage() {
     // 2. Paid Subscription or Active Free Demo Trial Check
     if (!isPaidSubscriber(clientUser) && !canPrintDemoPaper(clientUser)) {
       if (isTrialExpired(clientUser)) {
-        setSubModalTitle("Your 2 Free Demo Papers Are Complete!");
+        setSubModalTitle("Your Free Demo Paper Is Complete!");
         setSubModalSubtitle(
           "Ready to remove the watermark and print unlimited papers? Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
         );
@@ -1069,11 +1125,19 @@ export default function SelectQuestionsPage() {
         subjectLabel,
         chapterId: matchedChapters[0]?.id || currentChapter?.id || "",
         syllabusText: syllabusLabel,
+        ...(pendingBlueprint
+          ? {
+              boardBlueprint: pendingBlueprint,
+              timeDuration: pendingBlueprint.timeDuration,
+              headerStyle: pendingBlueprint.headerStyle,
+            }
+          : {}),
       })
     );
     // Clear selected question IDs so starting a new paper always begins with a clean selection
     sessionStorage.removeItem("papermaker_selected_ids");
     setSelectedIds(new Set());
+    setPendingBlueprint(null);
     router.push("/paper-editor");
   };
 
@@ -1484,6 +1548,29 @@ export default function SelectQuestionsPage() {
                         setShowSubModal(true);
                         return;
                       }
+                      setShowBlueprintModal(true);
+                    }}
+                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-xs"
+                    title="1-Click Official BISE / FBISE Board Blueprint Generator"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Board Blueprint</span>
+                    {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (!clientUser) {
+                        setShowAuthModal(true);
+                        return;
+                      }
+                      if (!clientUser.subscription.canAutoBoardPattern) {
+                        setSubModalTitle("Auto Board Pattern Generator is Locked");
+                        setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
+                        setSubModalHighlight("standard");
+                        setShowSubModal(true);
+                        return;
+                      }
                       applyCustomPattern(10, 5, 2);
                     }}
                     className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
@@ -1618,6 +1705,11 @@ export default function SelectQuestionsPage() {
                           return;
                         }
                         setPatternMode(patternMode === "board" ? null : "board");
+                        if (patternMode !== "board") {
+                          setShowBlueprintModal(true);
+                        } else {
+                          setPendingBlueprint(null);
+                        }
                       }}
                       className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
                     />
@@ -3110,6 +3202,21 @@ export default function SelectQuestionsPage() {
       </footer>
         </>
       )}
+
+      {/* =========================================================================
+          1-CLICK OFFICIAL BOARD BLUEPRINT MODAL
+          ========================================================================= */}
+      <BoardBlueprintModal
+        isOpen={showBlueprintModal}
+        onClose={() => setShowBlueprintModal(false)}
+        subject={currentSubject}
+        className={classesList.find((c) => c.id === selectedClassId)?.name || ""}
+        chapters={chapters}
+        activeChapterId={currentChapter?.id}
+        languageMode={languageMode}
+        onGeneratedDirect={handleBlueprintGeneratedDirect}
+        onSelectInBank={handleBlueprintSelectInBank}
+      />
 
       {/* =========================================================================
           CUSTOM PATTERN SELECTION MODAL

@@ -147,8 +147,8 @@ export function buildLeadWhatsAppMessage(client: ClientUser): string {
   // New trial, 0 demo papers used yet
   return `Assalam-o-Alaikum ${name}! Welcome to PaperWala${
     academy ? ` (${academy})` : ""
-  }. You have 2 free sample papers ready in your account${
-    subjectHint ? ` for ${subjectHint}` : ""
+  }. You have 1 free sample paper ready in your account across all classes & subjects${
+    subjectHint ? ` (including ${subjectHint})` : ""
   } — you can even add your own school/academy header! Need a quick 1-minute guide to generate your first paper?`;
 }
 

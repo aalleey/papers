@@ -21,6 +21,7 @@ import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { BrandEmblem, generatePaperWalaCrestDataUrl } from "@/components/BrandLogo";
 import { ExamSection } from "@/lib/quick-paper-parser";
 import { fetchClientMe } from "@/lib/client-auth-cache";
+import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import {
   ArrowLeft,
   Printer,
@@ -53,6 +54,7 @@ import {
   Zap,
   FolderOpen,
   SlidersHorizontal,
+  AlertTriangle,
 } from "lucide-react";
 
 // Roman numeral converter
@@ -98,6 +100,9 @@ export default function PaperEditorPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [bankQuestions, setBankQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
+  const [boardBlueprint, setBoardBlueprint] = useState<PaperBlueprintSnapshot | null>(null);
+  const [regeneratingBlueprint, setRegeneratingBlueprint] = useState(false);
+  const [blueprintRegenError, setBlueprintRegenError] = useState<string | null>(null);
 
   // --- PAPER METADATA & PARAMETERS ---
   const [paperTitle, setPaperTitle] = useState("Paper Preview");
@@ -397,6 +402,9 @@ export default function PaperEditorPage() {
         subjectLabel?: string;
         chapterId?: string;
         syllabusText?: string;
+        timeDuration?: string;
+        headerStyle?: "style1" | "style2";
+        boardBlueprint?: PaperBlueprintSnapshot;
       } | null = null;
 
       if (storedContextRaw) {
@@ -418,6 +426,14 @@ export default function PaperEditorPage() {
       }
       if (parsedContext?.syllabusText) {
         setSyllabusText(parsedContext.syllabusText);
+      }
+      if (parsedContext?.boardBlueprint) {
+        setBoardBlueprint(parsedContext.boardBlueprint);
+        setHeaderStyle(parsedContext.boardBlueprint.headerStyle);
+        setTimeDuration(parsedContext.boardBlueprint.timeDuration);
+      } else {
+        if (parsedContext?.headerStyle) setHeaderStyle(parsedContext.headerStyle);
+        if (parsedContext?.timeDuration) setTimeDuration(parsedContext.timeDuration);
       }
 
       // Fetch bank questions & hierarchy metadata for the active chapter/subject
@@ -508,8 +524,8 @@ export default function PaperEditorPage() {
           if (data.client.academyName && data.client.subscription.canCustomBranding) {
             setInstitutionName(data.client.academyName);
           }
-          await loadEditorData();
           applyUserTemplate(data.client.subscription?.paperTemplate);
+          await loadEditorData();
         } else {
           setClientUser(null);
           setLoading(false);
@@ -553,28 +569,109 @@ export default function PaperEditorPage() {
 
   const currentPaperCode = paperCodes[paperVersion] || "3041";
 
-  // Marks Calculation (sum actual question marks, falling back to 1 / 2 / 5)
-  const effectiveMcqMarks = useMemo(
-    () =>
-      includeMcqs
-        ? displayedMcqs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 1), 0)
-        : 0,
-    [displayedMcqs, includeMcqs]
-  );
-  const effectiveShortMarks = useMemo(
-    () =>
-      includeShort
-        ? shorts.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 2), 0)
-        : 0,
-    [shorts, includeShort]
-  );
-  const effectiveLongMarks = useMemo(
-    () =>
-      includeLong
-        ? longs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 5), 0)
-        : 0,
-    [longs, includeLong]
-  );
+  // Resolved Short Question Groups for Official Board Blueprint mode
+  const resolvedShortGroups = useMemo(() => {
+    if (!boardBlueprint || !boardBlueprint.shortGroups?.length) return null;
+    const shortMap = new Map<string, Question>(shorts.map((q) => [q.id, q]));
+    const assignedIds = new Set<string>();
+    const groups = boardBlueprint.shortGroups.map((group) => {
+      const qs: Question[] = [];
+      for (const id of group.questionIds) {
+        const found = shortMap.get(id);
+        if (found) {
+          qs.push(found);
+          assignedIds.add(id);
+        }
+      }
+      return { ...group, questions: qs };
+    });
+    const extras = shorts.filter((q) => !assignedIds.has(q.id));
+    if (extras.length > 0 && groups.length > 0) {
+      groups[groups.length - 1].questions = [...groups[groups.length - 1].questions, ...extras];
+    }
+    return groups.filter((g) => g.questions.length > 0);
+  }, [boardBlueprint, shorts]);
+
+  const handleRegenerateBlueprint = async () => {
+    if (!boardBlueprint || regeneratingBlueprint) return;
+    setRegeneratingBlueprint(true);
+    setBlueprintRegenError(null);
+    try {
+      const res = await fetch("/api/paper/blueprint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subjectId: boardBlueprint.subjectId,
+          boardStyle: boardBlueprint.boardStyle,
+          chapterIds: boardBlueprint.chapterIds,
+          sourcePref: "mixed",
+          difficultyMix: "balanced",
+          seed: Date.now(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBlueprintRegenError(data.error || "Could not regenerate blueprint set.");
+        return;
+      }
+      if (Array.isArray(data.questions) && data.questions.length > 0) {
+        setQuestions(data.questions);
+        sessionStorage.setItem("papermaker_selected_questions", JSON.stringify(data.questions));
+      }
+      if (data.blueprint) {
+        setBoardBlueprint(data.blueprint);
+        const existingContextRaw = sessionStorage.getItem("papermaker_paper_context");
+        let existingContext: Record<string, unknown> = {};
+        if (existingContextRaw) {
+          try {
+            existingContext = JSON.parse(existingContextRaw);
+          } catch {
+            // ignore
+          }
+        }
+        sessionStorage.setItem(
+          "papermaker_paper_context",
+          JSON.stringify({
+            ...existingContext,
+            boardBlueprint: data.blueprint,
+          })
+        );
+      }
+    } catch {
+      setBlueprintRegenError("Network error while regenerating blueprint set.");
+    } finally {
+      setRegeneratingBlueprint(false);
+    }
+  };
+
+  // Marks Calculation (blueprint-aware when boardBlueprint is active, otherwise sum actual question marks)
+  const effectiveMcqMarks = useMemo(() => {
+    if (!includeMcqs) return 0;
+    if (boardBlueprint) {
+      return displayedMcqs.length * (boardBlueprint.mcqMarksPerQuestion || 1);
+    }
+    return displayedMcqs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 1), 0);
+  }, [displayedMcqs, includeMcqs, boardBlueprint]);
+
+  const effectiveShortMarks = useMemo(() => {
+    if (!includeShort) return 0;
+    if (boardBlueprint && resolvedShortGroups) {
+      return resolvedShortGroups.reduce(
+        (sum, g) => sum + Math.min(g.questions.length, g.attemptCount) * g.marksPerQuestion,
+        0
+      );
+    }
+    return shorts.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 2), 0);
+  }, [shorts, includeShort, boardBlueprint, resolvedShortGroups]);
+
+  const effectiveLongMarks = useMemo(() => {
+    if (!includeLong) return 0;
+    if (boardBlueprint) {
+      const attempt = Math.min(longs.length, boardBlueprint.longSection.attemptCount);
+      return attempt * boardBlueprint.longSection.marksPerQuestion;
+    }
+    return longs.reduce((sum, q) => sum + (Number(q.marks) > 0 ? Number(q.marks) : 5), 0);
+  }, [longs, includeLong, boardBlueprint]);
 
   const calculatedTotalMarks = effectiveMcqMarks + effectiveShortMarks + effectiveLongMarks;
 
@@ -687,7 +784,7 @@ export default function PaperEditorPage() {
 
     if (!isPaid && !isDemoAllowed) {
       if (isTrialExpired(clientUser)) {
-        setSubModalTitle("Your 2 Free Demo Papers Are Complete!");
+        setSubModalTitle("Your Free Demo Paper Is Complete!");
         setSubModalSubtitle(
           "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and print unlimited papers."
         );
@@ -959,7 +1056,7 @@ export default function PaperEditorPage() {
       setShowAuthModal(true);
       return;
     }
-    if (!isPaidSubscriber(clientUser)) {
+    if (!isPaidSubscriber(clientUser) && !clientUser.subscription?.canUnlimitedExport) {
       setSubModalTitle("Unlock Editable Word (.docx) Export");
       setSubModalSubtitle(
         "Free Demo Trial supports watermarked print/PDF preview. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to download editable Microsoft Word (.docx) papers."
@@ -1006,39 +1103,78 @@ export default function PaperEditorPage() {
       }
 
       if (includeShort && shorts.length > 0) {
-        exportSections.push({
-          id: "sec-short",
-          type: "short",
-          titleEn: "SECTION-II: SHORT QUESTIONS",
-          titleUr: "حصہ دوم: مختصر سوالات",
-          instructionsEn: `Q.2: Write short answers to the following questions. (${shorts.length} × 2 = ${effectiveShortMarks})`,
-          instructionsUr: "سوال نمبر 2: درج ذیل سوالات کے مختصر جوابات تحریر کریں۔",
-          marks: effectiveShortMarks,
-          questions: shorts.map((q, idx) => {
-            const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
-            const ur = cleanQuestionText(
-              q.translations?.find((t) => t.language === "ur")?.text ||
-                getUrduTranslation(en).text_ur ||
-                ""
-            );
-            return {
-              number: idx + 1,
-              questionEn: en || ur,
-              questionUr: ur || en,
-              marks: 2,
-            };
-          }),
-        });
+        if (boardBlueprint && resolvedShortGroups && resolvedShortGroups.length > 0) {
+          resolvedShortGroups.forEach((group, gIdx) => {
+            const attempt = Math.min(group.questions.length, group.attemptCount);
+            const groupMarks = attempt * group.marksPerQuestion;
+            exportSections.push({
+              id: `sec-short-q${group.questionNumber}`,
+              type: "short",
+              titleEn: gIdx === 0 ? "SECTION-II: SHORT QUESTIONS" : `SHORT QUESTIONS (Q.${group.questionNumber})`,
+              titleUr: gIdx === 0 ? "حصہ دوم: مختصر سوالات" : `مختصر سوالات (سوال نمبر ${group.questionNumber})`,
+              instructionsEn: `Q.${group.questionNumber}: Write short answers to any ${attempt} questions. (${attempt} × ${group.marksPerQuestion} = ${groupMarks})`,
+              instructionsUr: `سوال نمبر ${group.questionNumber}: درج ذیل میں سے کوئی سے ${attempt} سوالات کے مختصر جوابات تحریر کریں۔`,
+              marks: groupMarks,
+              questions: group.questions.map((q, idx) => {
+                const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
+                const ur = cleanQuestionText(
+                  q.translations?.find((t) => t.language === "ur")?.text ||
+                    getUrduTranslation(en).text_ur ||
+                    ""
+                );
+                return {
+                  number: idx + 1,
+                  questionEn: en || ur,
+                  questionUr: ur || en,
+                  marks: group.marksPerQuestion,
+                };
+              }),
+            });
+          });
+        } else {
+          exportSections.push({
+            id: "sec-short",
+            type: "short",
+            titleEn: "SECTION-II: SHORT QUESTIONS",
+            titleUr: "حصہ دوم: مختصر سوالات",
+            instructionsEn: `Q.2: Write short answers to the following questions. (${shorts.length} × 2 = ${effectiveShortMarks})`,
+            instructionsUr: "سوال نمبر 2: درج ذیل سوالات کے مختصر جوابات تحریر کریں۔",
+            marks: effectiveShortMarks,
+            questions: shorts.map((q, idx) => {
+              const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
+              const ur = cleanQuestionText(
+                q.translations?.find((t) => t.language === "ur")?.text ||
+                  getUrduTranslation(en).text_ur ||
+                  ""
+              );
+              return {
+                number: idx + 1,
+                questionEn: en || ur,
+                questionUr: ur || en,
+                marks: 2,
+              };
+            }),
+          });
+        }
       }
 
       if (includeLong && longs.length > 0) {
+        const longStartNum = boardBlueprint ? boardBlueprint.longSection.startQuestionNumber : 3;
+        const longAttempt = boardBlueprint
+          ? Math.min(longs.length, boardBlueprint.longSection.attemptCount)
+          : longs.length;
+        const longMarksPerQ = boardBlueprint ? boardBlueprint.longSection.marksPerQuestion : 5;
         exportSections.push({
           id: "sec-long",
           type: "long",
           titleEn: "SECTION-III: LONG QUESTIONS",
           titleUr: "حصہ سوم: تفصیلی سوالات",
-          instructionsEn: `Attempt the following questions in detail. (${longs.length} × 5 = ${effectiveLongMarks})`,
-          instructionsUr: "درج ذیل سوالات کے تفصیلی جوابات تحریر کریں۔",
+          instructionsEn: boardBlueprint
+            ? `Note: Attempt any ${longAttempt} questions. (${longAttempt} × ${longMarksPerQ} = ${effectiveLongMarks})`
+            : `Attempt the following questions in detail. (${longs.length} × 5 = ${effectiveLongMarks})`,
+          instructionsUr: boardBlueprint
+            ? `نوٹ: درج ذیل میں سے کوئی سے ${longAttempt} سوالات کے تفصیلی جوابات تحریر کریں۔`
+            : "درج ذیل سوالات کے تفصیلی جوابات تحریر کریں۔",
           marks: effectiveLongMarks,
           questions: longs.map((q, idx) => {
             const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
@@ -1048,10 +1184,10 @@ export default function PaperEditorPage() {
                 ""
             );
             return {
-              number: idx + 3,
+              number: idx + longStartNum,
               questionEn: en || ur,
               questionUr: ur || en,
-              marks: 5,
+              marks: longMarksPerQ,
             };
           }),
         });
@@ -2920,6 +3056,70 @@ export default function PaperEditorPage() {
       )}
 
       {/* =========================================================================
+          NON-PRINTING OFFICIAL BOARD BLUEPRINT BANNER
+          ========================================================================= */}
+      {boardBlueprint && (
+        <div className="no-print max-w-[900px] mx-auto px-3 sm:px-4 pt-3">
+          <div className="rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-emerald-50 px-3.5 py-2.5 shadow-xs flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600 text-white font-bold text-[11px]">
+                  <Sparkles className="w-3 h-3" />
+                  Official Blueprint
+                </span>
+                <span className="font-bold text-slate-900">{boardBlueprint.blueprintName}</span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  • Target: {boardBlueprint.targetTotalMarks} Marks ({boardBlueprint.timeDuration})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleRegenerateBlueprint}
+                  disabled={regeneratingBlueprint}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                  title="Generate a fresh randomized set of questions following the same official board blueprint"
+                >
+                  {regeneratingBlueprint ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3 h-3" />
+                  )}
+                  <span>Regenerate Set</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBoardBlueprint(null)}
+                  className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                  title="Switch back to standard single-section editing"
+                >
+                  Flatten Layout
+                </button>
+              </div>
+            </div>
+
+            {boardBlueprint.warnings && boardBlueprint.warnings.length > 0 && (
+              <div className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-900 flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  {boardBlueprint.warnings.map((w, i) => (
+                    <div key={i}>{w}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {blueprintRegenError && (
+              <div className="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1.5 text-[11px] text-rose-800">
+                {blueprintRegenError}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
           THE AUTHENTIC EXAMINATION PAPER SHEET (A4 / Letter / Legal Print Layout)
           ========================================================================= */}
       {(() => {
@@ -3860,159 +4060,192 @@ export default function PaperEditorPage() {
                       </span>
                     </div>
 
-                    <div
-                      className={`${
-                        languageMode === "Bilingual"
-                          ? "bilingual-sub-heading"
-                          : `question-heading ${languageMode === "Urdu" ? "urdu-text" : ""}`
-                      } mb-1.5 text-[11px] sm:text-xs`}
-                      contentEditable
-                      suppressContentEditableWarning
-                    >
-                      {languageMode !== "Urdu" && (
-                        <span>
-                          <strong>Q. 2:</strong> Write short answers to the following questions. (Attempt all &bull; {shorts.length} &times; 2 = {effectiveShortMarks} Marks)
-                        </span>
-                      )}
-                      {languageMode !== "English" && (
-                        <span className="font-urdu text-[0.95em]" dir="rtl">
-                          <strong>سوال نمبر 2:</strong> مختصر سوالات کے جوابات تحریر کریں۔
-                        </span>
-                      )}
-                    </div>
+                    {(boardBlueprint && resolvedShortGroups && resolvedShortGroups.length > 0
+                      ? resolvedShortGroups
+                      : [
+                          {
+                            questionNumber: 2,
+                            titleEn: "Short Questions",
+                            titleUr: "مختصر سوالات",
+                            attemptCount: shorts.length,
+                            totalQuestions: shorts.length,
+                            marksPerQuestion: 2,
+                            questionIds: shorts.map((q) => q.id),
+                            questions: shorts,
+                          },
+                        ]
+                    ).map((group) => {
+                      const groupShorts = group.questions;
+                      const isBpGroup = Boolean(boardBlueprint && resolvedShortGroups);
+                      const attempt = Math.min(groupShorts.length, group.attemptCount);
+                      const groupMarks = isBpGroup
+                        ? attempt * group.marksPerQuestion
+                        : effectiveShortMarks;
 
-                    {/* Rendering: Federal Board Table vs Punjab Board Bilingual Table */}
-                    {headerStyle === "style2" ? (
-                      /* Federal Board FBISE Subjective Table */
-                      <table className="fb-table">
-                        <tbody>
-                          {Array.from({ length: Math.ceil(shorts.length / 2) }).map((_, rIdx) => {
-                            const q1 = shorts[rIdx * 2];
-                            const q2 = shorts[rIdx * 2 + 1];
-                            const roman = `(${toRomanLower(rIdx + 1)})`;
-
-                            const renderFbCell = (q?: Question) => {
-                              if (!q) return null;
-                              const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
-                              const ur = cleanQuestionText(
-                                q.translations?.find((t) => t.language === "ur")?.text ||
-                                  getUrduTranslation(en).text_ur ||
-                                  ""
-                              );
-
-                              return (
-                                <div className="fb-question-box">
-                                  {languageMode !== "Urdu" && (
-                                    <div className="fb-eng-part">
-                                      <MathRenderer content={en} />
-                                    </div>
-                                  )}
-                                  {languageMode !== "English" && ur && (
-                                    <div className="fb-urdu-part" dir="rtl">
-                                      <MathRenderer content={ur} />
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            };
-
-                            return (
-                              <tr key={rIdx}>
-                                <td className="fb-num-col">{roman}</td>
-                                <td className="w-[45%]">{renderFbCell(q1)}</td>
-                                {q2 ? (
-                                  <>
-                                    <td className="fb-or-col">OR</td>
-                                    <td className="w-[45%]">{renderFbCell(q2)}</td>
-                                  </>
-                                ) : (
-                                  <td colSpan={2} />
-                                )}
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    ) : languageMode === "Bilingual" ? (
-                      /* Punjab Board Bilingual 2-Column Table */
-                      <table className="bilingual-table">
-                        <tbody>
-                          {shorts.map((q, idx) => {
-                            const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
-                            const ur = cleanQuestionText(
-                              q.translations?.find((t) => t.language === "ur")?.text ||
-                                getUrduTranslation(en).text_ur ||
-                                ""
-                            );
-                            const num = `(${toRomanLower(idx + 1)})`;
-
-                             return (
-                              <tr key={q.id} className="group relative">
-                                <td className="bilingual-eng relative">
-                                  <b>{num} </b>
-                                  <MathRenderer content={en || ur} />
-                                </td>
-                                <td className="bilingual-urdu relative">
-                                  <div className="no-print absolute top-0 left-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center gap-1 bg-white/95 border border-slate-300 rounded shadow-xs px-1 py-0.5 z-10 transition-opacity font-sans" dir="ltr">
-                                    <button
-                                      onClick={() => handleTranslateSingleQuestion(q.id)}
-                                      disabled={translatingQuestionId === q.id}
-                                      className="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer disabled:opacity-50"
-                                      title="AI Translate Question (English ↔ Urdu)"
-                                    >
-                                      {translatingQuestionId === q.id ? "⏳..." : "✨ EN↔UR"}
-                                    </button>
-                                  </div>
-                                  <b>{num} </b>
-                                  <MathRenderer content={ur || en} />
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    ) : (
-                      /* Single Language 2-Column Dotted-Rule Layout matching reference */
-                      <div
-                        className={`${
-                          languageMode === "Urdu" ? "urdu-text font-urdu text-right" : "short-questions-container-eng text-left"
-                        } font-bold`}
-                        style={{
-                          columnCount: shorts.length > 3 && !is2Up ? 2 : 1,
-                        }}
-                        dir={languageMode === "Urdu" ? "rtl" : "ltr"}
-                      >
-                        {shorts.map((q, idx) => {
-                          const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
-                          const ur = cleanQuestionText(
-                            q.translations?.find((t) => t.language === "ur")?.text ||
-                              getUrduTranslation(en).text_ur ||
-                              ""
-                          );
-                          const num = `(${toRomanLower(idx + 1)})`;
-                          return (
-                            <div
-                              key={q.id}
-                              className="short-question-item-eng group relative"
-                              contentEditable
-                              suppressContentEditableWarning
-                            >
-                              <span className="no-print opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 mr-1.5 font-sans" dir="ltr">
-                                <button
-                                  onClick={() => handleTranslateSingleQuestion(q.id)}
-                                  disabled={translatingQuestionId === q.id}
-                                  className="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer disabled:opacity-50"
-                                >
-                                  {translatingQuestionId === q.id ? "⏳..." : "✨ AI EN↔UR"}
-                                </button>
+                      return (
+                        <div key={`short-group-${group.questionNumber}`} className={isBpGroup ? "mb-2.5" : ""}>
+                          <div
+                            className={`${
+                              languageMode === "Bilingual"
+                                ? "bilingual-sub-heading"
+                                : `question-heading ${languageMode === "Urdu" ? "urdu-text" : ""}`
+                            } mb-1.5 text-[11px] sm:text-xs`}
+                            contentEditable
+                            suppressContentEditableWarning
+                          >
+                            {languageMode !== "Urdu" && (
+                              <span>
+                                <strong>Q. {group.questionNumber}:</strong>{" "}
+                                {isBpGroup
+                                  ? `Write short answers to any ${attempt} questions. (${attempt} × ${group.marksPerQuestion} = ${groupMarks} Marks)`
+                                  : `Write short answers to the following questions. (Attempt all • ${groupShorts.length} × 2 = ${effectiveShortMarks} Marks)`}
                               </span>
-                              <b>{num} </b>
-                              <MathRenderer content={languageMode === "Urdu" ? ur || en : en || ur} />
+                            )}
+                            {languageMode !== "English" && (
+                              <span className="font-urdu text-[0.95em]" dir="rtl">
+                                <strong>سوال نمبر {group.questionNumber}:</strong>{" "}
+                                {isBpGroup
+                                  ? `درج ذیل میں سے کوئی سے ${attempt} سوالات کے مختصر جوابات تحریر کریں۔`
+                                  : "مختصر سوالات کے جوابات تحریر کریں۔"}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Rendering: Federal Board Table vs Punjab Board Bilingual Table */}
+                          {headerStyle === "style2" ? (
+                            /* Federal Board FBISE Subjective Table */
+                            <table className="fb-table">
+                              <tbody>
+                                {Array.from({ length: Math.ceil(groupShorts.length / 2) }).map((_, rIdx) => {
+                                  const q1 = groupShorts[rIdx * 2];
+                                  const q2 = groupShorts[rIdx * 2 + 1];
+                                  const roman = `(${toRomanLower(rIdx + 1)})`;
+
+                                  const renderFbCell = (q?: Question) => {
+                                    if (!q) return null;
+                                    const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
+                                    const ur = cleanQuestionText(
+                                      q.translations?.find((t) => t.language === "ur")?.text ||
+                                        getUrduTranslation(en).text_ur ||
+                                        ""
+                                    );
+
+                                    return (
+                                      <div className="fb-question-box">
+                                        {languageMode !== "Urdu" && (
+                                          <div className="fb-eng-part">
+                                            <MathRenderer content={en} />
+                                          </div>
+                                        )}
+                                        {languageMode !== "English" && ur && (
+                                          <div className="fb-urdu-part" dir="rtl">
+                                            <MathRenderer content={ur} />
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  };
+
+                                  return (
+                                    <tr key={rIdx}>
+                                      <td className="fb-num-col">{roman}</td>
+                                      <td className="w-[45%]">{renderFbCell(q1)}</td>
+                                      {q2 ? (
+                                        <>
+                                          <td className="fb-or-col">OR</td>
+                                          <td className="w-[45%]">{renderFbCell(q2)}</td>
+                                        </>
+                                      ) : (
+                                        <td colSpan={2} />
+                                      )}
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          ) : languageMode === "Bilingual" ? (
+                            /* Punjab Board Bilingual 2-Column Table */
+                            <table className="bilingual-table">
+                              <tbody>
+                                {groupShorts.map((q, idx) => {
+                                  const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
+                                  const ur = cleanQuestionText(
+                                    q.translations?.find((t) => t.language === "ur")?.text ||
+                                      getUrduTranslation(en).text_ur ||
+                                      ""
+                                  );
+                                  const num = `(${toRomanLower(idx + 1)})`;
+
+                                  return (
+                                    <tr key={q.id} className="group relative">
+                                      <td className="bilingual-eng relative">
+                                        <b>{num} </b>
+                                        <MathRenderer content={en || ur} />
+                                      </td>
+                                      <td className="bilingual-urdu relative">
+                                        <div className="no-print absolute top-0 left-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center gap-1 bg-white/95 border border-slate-300 rounded shadow-xs px-1 py-0.5 z-10 transition-opacity font-sans" dir="ltr">
+                                          <button
+                                            onClick={() => handleTranslateSingleQuestion(q.id)}
+                                            disabled={translatingQuestionId === q.id}
+                                            className="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer disabled:opacity-50"
+                                            title="AI Translate Question (English ↔ Urdu)"
+                                          >
+                                            {translatingQuestionId === q.id ? "⏳..." : "✨ EN↔UR"}
+                                          </button>
+                                        </div>
+                                        <b>{num} </b>
+                                        <MathRenderer content={ur || en} />
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          ) : (
+                            /* Single Language 2-Column Dotted-Rule Layout matching reference */
+                            <div
+                              className={`${
+                                languageMode === "Urdu" ? "urdu-text font-urdu text-right" : "short-questions-container-eng text-left"
+                              } font-bold`}
+                              style={{
+                                columnCount: groupShorts.length > 3 && !is2Up ? 2 : 1,
+                              }}
+                              dir={languageMode === "Urdu" ? "rtl" : "ltr"}
+                            >
+                              {groupShorts.map((q, idx) => {
+                                const en = cleanQuestionText(q.translations?.find((t) => t.language === "en")?.text || "");
+                                const ur = cleanQuestionText(
+                                  q.translations?.find((t) => t.language === "ur")?.text ||
+                                    getUrduTranslation(en).text_ur ||
+                                    ""
+                                );
+                                const num = `(${toRomanLower(idx + 1)})`;
+                                return (
+                                  <div
+                                    key={q.id}
+                                    className="short-question-item-eng group relative"
+                                    contentEditable
+                                    suppressContentEditableWarning
+                                  >
+                                    <span className="no-print opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 mr-1.5 font-sans" dir="ltr">
+                                      <button
+                                        onClick={() => handleTranslateSingleQuestion(q.id)}
+                                        disabled={translatingQuestionId === q.id}
+                                        className="text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold cursor-pointer disabled:opacity-50"
+                                      >
+                                        {translatingQuestionId === q.id ? "⏳..." : "✨ AI EN↔UR"}
+                                      </button>
+                                    </span>
+                                    <b>{num} </b>
+                                    <MathRenderer content={languageMode === "Urdu" ? ur || en : en || ur} />
+                                  </div>
+                                );
+                              })}
                             </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -4064,12 +4297,28 @@ export default function PaperEditorPage() {
                     >
                       {languageMode !== "Urdu" && (
                         <span>
-                          <strong>Q. 3:</strong> Answer the following questions in detail. ({longs.length} &times; 5 = {effectiveLongMarks} Marks)
+                          {boardBlueprint ? (
+                            <>
+                              <strong>Note:</strong> Attempt any {Math.min(longs.length, boardBlueprint.longSection.attemptCount)} questions. ({Math.min(longs.length, boardBlueprint.longSection.attemptCount)} &times; {boardBlueprint.longSection.marksPerQuestion} = {effectiveLongMarks} Marks)
+                            </>
+                          ) : (
+                            <>
+                              <strong>Q. 3:</strong> Answer the following questions in detail. ({longs.length} &times; 5 = {effectiveLongMarks} Marks)
+                            </>
+                          )}
                         </span>
                       )}
                       {languageMode !== "English" && (
                         <span className="font-urdu text-[0.95em]" dir="rtl">
-                          <strong>سوال نمبر 3:</strong> تفصیلی سوالات کے جوابات تحریر کریں۔
+                          {boardBlueprint ? (
+                            <>
+                              <strong>نوٹ:</strong> درج ذیل میں سے کوئی سے {Math.min(longs.length, boardBlueprint.longSection.attemptCount)} سوالات کے تفصیلی جوابات تحریر کریں۔
+                            </>
+                          ) : (
+                            <>
+                              <strong>سوال نمبر 3:</strong> تفصیلی سوالات کے جوابات تحریر کریں۔
+                            </>
+                          )}
                         </span>
                       )}
                     </div>
@@ -4085,7 +4334,8 @@ export default function PaperEditorPage() {
                                 getUrduTranslation(en).text_ur ||
                                 ""
                             );
-                            const num = `Q. ${idx + 3}`;
+                            const longQNum = idx + (boardBlueprint ? boardBlueprint.longSection.startQuestionNumber : 3);
+                            const num = `Q. ${longQNum}`;
 
                             return (
                               <tr key={q.id}>
@@ -4119,7 +4369,8 @@ export default function PaperEditorPage() {
                                 getUrduTranslation(en).text_ur ||
                                 ""
                             );
-                            const num = `Q. ${idx + 3}:`;
+                            const longQNum = idx + (boardBlueprint ? boardBlueprint.longSection.startQuestionNumber : 3);
+                            const num = `Q. ${longQNum}:`;
 
                             return (
                               <tr key={q.id} className="group relative">
@@ -4138,7 +4389,7 @@ export default function PaperEditorPage() {
                                       {translatingQuestionId === q.id ? "⏳..." : "✨ EN↔UR"}
                                     </button>
                                   </div>
-                                  <b>سوال نمبر {idx + 3}: </b>
+                                  <b>سوال نمبر {longQNum}: </b>
                                   <MathRenderer content={ur || en} />
                                 </td>
                               </tr>
@@ -4158,9 +4409,10 @@ export default function PaperEditorPage() {
                               getUrduTranslation(en).text_ur ||
                               ""
                           );
+                          const longQNum = idx + (boardBlueprint ? boardBlueprint.longSection.startQuestionNumber : 3);
                           return (
                             <div key={q.id} className="font-bold group relative">
-                              <span>{languageMode === "Urdu" ? `سوال نمبر ${idx + 3}: ` : `Q. ${idx + 3}: `}</span>
+                              <span>{languageMode === "Urdu" ? `سوال نمبر ${longQNum}: ` : `Q. ${longQNum}: `}</span>
                               <MathRenderer content={languageMode === "Urdu" ? ur || en : en || ur} />
                               <span className="no-print opacity-0 group-hover:opacity-100 inline-flex items-center gap-1 ml-2 font-sans" dir="ltr">
                                 <button

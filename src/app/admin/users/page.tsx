@@ -262,9 +262,12 @@ export default function AdminUsersPage() {
   };
 
   // Open Edit Modal with Prepopulated Values
-  const handleOpenEdit = (c: ClientUser) => {
+  const handleOpenEdit = (
+    c: ClientUser,
+    initialTab: "profile" | "subscription" | "permissions" = "profile"
+  ) => {
     setEditingClient(c);
-    setEditTab("profile");
+    setEditTab(initialTab);
 
     setEditFullName(c.fullName || "");
     setEditEmail(c.email || "");
@@ -720,6 +723,7 @@ export default function AdminUsersPage() {
           );
         }}
         onInspectClient={(clientId) => handleOpenDossier(clientId)}
+        onEditPermissions={(lead) => handleOpenEdit(lead, "permissions")}
       />
 
       {/* =====================================================================

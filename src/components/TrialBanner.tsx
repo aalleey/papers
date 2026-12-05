@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   ClientUser,
-  FREE_TRIAL_PAPER_CREDITS,
   isTrialExpired,
   isTrialSubscriber,
 } from "@/lib/types";
@@ -102,7 +101,7 @@ export function TrialBanner({
               <>
                 <Sparkles className="w-3 h-3" />
                 <span>
-                  Free Demo: {creditsLeft} of {FREE_TRIAL_PAPER_CREDITS} Papers Left
+                  Free Demo: {creditsLeft} Free {creditsLeft === 1 ? "Paper" : "Papers"} Left
                 </span>
               </>
             )}
@@ -121,8 +120,8 @@ export function TrialBanner({
             }`}
           >
             {expired
-              ? "Your 2 free demo papers are used. Upgrade to remove watermark & unlock Word (.docx), Answer Keys & Unlimited Papers."
-              : "Demo prints include a PaperWala watermark. Upgrade to unlock clean PDF, Word (.docx) & Answer Keys — Rs. 500/subject or Rs. 1,000/mo."}
+              ? "Your free demo paper is used. Upgrade to remove watermark & unlock Word (.docx), Answer Keys & Unlimited Papers."
+              : "All classes & subjects unlocked on trial (watermarked demo). Upgrade to remove watermark & unlock Word (.docx) + Answer Keys — Rs. 500/subject or Rs. 1,000/mo."}
           </span>
         </div>
 

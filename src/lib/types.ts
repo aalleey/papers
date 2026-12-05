@@ -469,7 +469,7 @@ export function isPaidSubscriber(client?: ClientUser | null, adminUser?: unknown
   return true;
 }
 
-export const FREE_TRIAL_PAPER_CREDITS = 2;
+export const FREE_TRIAL_PAPER_CREDITS = 1;
 export const FREE_TRIAL_DURATION_HOURS = 24;
 
 export function isTrialSubscriber(client?: ClientUser | null): boolean {
@@ -505,7 +505,7 @@ export function canPrintDemoPaper(client?: ClientUser | null): boolean {
 export function getTrialPermissions(): SubscriptionInfo {
   return {
     planId: "free",
-    planName: `Free Demo Trial (${FREE_TRIAL_PAPER_CREDITS} Papers)`,
+    planName: `Free Demo Trial (${FREE_TRIAL_PAPER_CREDITS} Free Paper)`,
     status: "trial",
     expiresAt: new Date(Date.now() + FREE_TRIAL_DURATION_HOURS * 60 * 60 * 1000).toISOString(),
     paperCredits: FREE_TRIAL_PAPER_CREDITS,

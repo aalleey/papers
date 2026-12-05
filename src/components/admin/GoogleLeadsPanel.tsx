@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Sliders,
 } from "lucide-react";
 import { ClientUser, LeadStage, isPaidSubscriber, isTrialSubscriber } from "@/lib/types";
 import { formatAcquisitionSourceLabel, isGoogleAcquisition } from "@/lib/attribution";
@@ -27,6 +28,7 @@ interface GoogleLeadsPanelProps {
   clients: ClientUser[];
   onClientUpdated: (updated: ClientUser) => void;
   onInspectClient?: (clientId: string) => void;
+  onEditPermissions?: (client: ClientUser) => void;
 }
 
 type LeadFilter = "all_unpaid" | "google" | "hot" | "needs_followup";
@@ -43,6 +45,7 @@ export function GoogleLeadsPanel({
   clients,
   onClientUpdated,
   onInspectClient,
+  onEditPermissions,
 }: GoogleLeadsPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const [leadFilter, setLeadFilter] = useState<LeadFilter>("all_unpaid");
@@ -351,7 +354,7 @@ export function GoogleLeadsPanel({
                       </div>
                     </div>
 
-                    {/* CRM Stage + 1-Click WhatsApp Action */}
+                    {/* CRM Stage + Edit Permissions + 1-Click WhatsApp Action */}
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <select
                         value={stage}
@@ -368,6 +371,18 @@ export function GoogleLeadsPanel({
                           </option>
                         ))}
                       </select>
+
+                      {onEditPermissions && (
+                        <button
+                          type="button"
+                          onClick={() => onEditPermissions(lead)}
+                          className="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Modify trial paper credits, allowed classes/subjects & permissions"
+                        >
+                          <Sliders className="w-3.5 h-3.5" />
+                          <span>Permissions</span>
+                        </button>
+                      )}
 
                       <button
                         type="button"

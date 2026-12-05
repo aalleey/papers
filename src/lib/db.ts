@@ -887,6 +887,7 @@ export const db = {
   // Questions
   async getQuestions(filters?: {
     chapterId?: string;
+    chapterIds?: string[];
     topicId?: string;
     type?: string;
     difficulty?: string;
@@ -905,6 +906,9 @@ export const db = {
     if (client) {
       let q = client.from("questions").select("*, translations:question_translations(*)");
       if (filters?.chapterId) q = q.eq("chapter_id", filters.chapterId);
+      if (filters?.chapterIds && filters.chapterIds.length > 0) {
+        q = q.in("chapter_id", filters.chapterIds).limit(2500);
+      }
       if (filters?.topicId) q = q.eq("topic_id", filters.topicId);
       if (filters?.type && filters.type !== "all") q = q.eq("type", filters.type);
       if (filters?.difficulty && filters.difficulty !== "all") q = q.eq("difficulty", filters.difficulty);
@@ -922,6 +926,10 @@ export const db = {
 
     if (filters?.chapterId) {
       questions = questions.filter((q) => q.chapter_id === filters.chapterId);
+    }
+    if (filters?.chapterIds && filters.chapterIds.length > 0) {
+      const allowed = new Set(filters.chapterIds);
+      questions = questions.filter((q) => allowed.has(q.chapter_id));
     }
     if (filters?.topicId) {
       questions = questions.filter((q) => q.topic_id === filters.topicId);

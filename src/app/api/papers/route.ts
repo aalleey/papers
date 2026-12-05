@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     if (isTrialExpired(client)) {
       return NextResponse.json(
         {
-          error: "Your 2 free demo papers are complete. Upgrade to Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for unlimited watermark-free papers.",
+          error: "Your free demo paper is complete. Upgrade to Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for unlimited watermark-free papers.",
           trialExpired: true,
           requireSubscription: true,
         },

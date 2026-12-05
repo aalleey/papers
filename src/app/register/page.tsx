@@ -321,7 +321,7 @@ export default function RegisterPage() {
                   2
                 </div>
                 <span className="text-xs font-bold text-emerald-800">
-                  Print 2 Free Sample Papers
+                  Print 1 Free Sample Paper
                 </span>
               </div>
             </div>
@@ -406,7 +406,7 @@ export default function RegisterPage() {
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5 font-medium">
                   {selectedPlan === "trial"
-                    ? "Try 2 free sample papers with your own school/academy header — no payment required now."
+                    ? "Create 1 free sample paper across any class & subject with your own school header — no payment required now."
                     : `Register your account, then get payment details & instant activation via WhatsApp (${OFFICIAL_WHATSAPP}).`}
                 </p>
               </div>
@@ -433,14 +433,14 @@ export default function RegisterPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-black text-xs text-slate-900">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Free Demo Trial (2 Sample Papers)</span>
+                      <span>Free Demo Trial (1 Free Paper)</span>
                     </span>
                     <span className="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
                       Rs. 0 • Instant
                     </span>
                   </div>
                   <span className="block text-[11px] font-semibold text-slate-600 mt-1">
-                    Test with your own school header right now (24h trial). Upgrade anytime.
+                    All classes &amp; subjects unlocked on trial with your own school header. Upgrade anytime.
                   </span>
                 </button>
 

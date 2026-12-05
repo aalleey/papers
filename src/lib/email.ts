@@ -17,7 +17,7 @@ export function generateWelcomeEmailHtml(client: ClientUser): string {
   const sub = client.subscription;
   const academy = client.academyName || "Educator Academy";
   const isTrial = sub.status === "trial";
-  const demoCredits = sub.paperCredits ?? 2;
+  const demoCredits = sub.paperCredits ?? 1;
   const whatsappUrl = `https://wa.me/923473576122?text=${encodeURIComponent(
     `Assalam-o-Alaikum, I registered on PaperWala (${client.fullName}, ${academy}). I would like to activate my subscription (Rs. 500/subject or Rs. 1,000/month).`
   )}`;
@@ -85,7 +85,7 @@ export function generateWelcomeEmailHtml(client: ClientUser): string {
               <p>
                 ${
                   isTrial
-                    ? `Your <strong>Free Demo Trial</strong> for <strong>${academy}</strong> is active right now! You have <strong>${demoCredits} free sample papers</strong> (valid for 24 hours) so you can put your own school/academy header on a real BISE/FBISE board-pattern paper before upgrading.`
+                    ? `Your <strong>Free Demo Trial</strong> for <strong>${academy}</strong> is active right now! You have <strong>${demoCredits} free sample ${demoCredits === 1 ? "paper" : "papers"}</strong> across all classes &amp; subjects (valid for 24 hours) so you can put your own school/academy header on a real BISE/FBISE board-pattern paper before upgrading.`
                     : `Congratulations! Your educator account for <strong>${academy}</strong> has been registered successfully. You now have access to Punjab Boards &amp; FBISE standard test questions, authentic Urdu Nastaliq typography, and instant examination paper maker.`
                 }
               </p>
