@@ -54,8 +54,8 @@ const globalForSupport = globalThis as unknown as {
 function readDiskStore(): LocalSupportStore {
   for (const filePath of [DATA_FILE, TMP_FILE]) {
     try {
-      if (fs.existsSync(filePath)) {
-        const raw = fs.readFileSync(filePath, "utf8");
+      if (fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+        const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8");
         const parsed = JSON.parse(raw);
         if (
           parsed &&

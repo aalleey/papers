@@ -6,13 +6,15 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   experimental: {
     optimizePackageImports: ["lucide-react", "katex"],
+    agentUpgrade: "security",
   },
   turbopack: {
     // Pin the workspace root to this project so file watching doesn't spill into
     // parent folders (which caused endless recompiles / auto-refresh).
     root: path.resolve(process.cwd()),
     rules: {
-      "*.css": {
+      "**/globals.css": {
+        condition: { not: "foreign" },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
