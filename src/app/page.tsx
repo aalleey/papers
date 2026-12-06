@@ -1623,6 +1623,13 @@ export default function Home() {
             <Link href="/paper-maker/online-paper-maker-pakistan" className="hover:text-emerald-700">Online Paper Maker PK</Link>
           </nav>
 
+          <nav aria-label="Company and legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-slate-500 text-[11px] font-semibold pt-2 border-t border-slate-100">
+            <Link href="/about" className="hover:text-emerald-700 transition-colors">About Us</Link>
+            <Link href="/contact" className="hover:text-emerald-700 transition-colors">Contact Us</Link>
+            <Link href="/privacy-policy" className="hover:text-emerald-700 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-emerald-700 transition-colors">Terms of Service</Link>
+          </nav>
+
           <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-[11px] font-medium pt-2 border-t border-slate-100">
             <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
             <Link href="/smart-syllabus/9th-class-physics-2026-27" className="hover:text-emerald-700">9th Physics ALP</Link>

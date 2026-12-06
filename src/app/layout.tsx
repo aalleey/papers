@@ -392,9 +392,23 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
+
   return (
     <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
       <head>
+        {adsenseClient && (
+          <>
+            <meta name="google-adsense-account" content={adsenseClient} />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+                adsenseClient
+              )}`}
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('pw-theme');if(t==='amoled'){var r=document.documentElement;r.setAttribute('data-theme','amoled');r.classList.add('dark','amoled');r.style.colorScheme='dark';}}catch(e){}})();`,

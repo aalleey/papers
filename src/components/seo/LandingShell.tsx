@@ -72,6 +72,18 @@ export function LandingShell({
             <Link href="/pricing" className="hover:text-emerald-700">
               Pricing
             </Link>
+            <Link href="/about" className="hover:text-emerald-700">
+              About
+            </Link>
+            <Link href="/contact" className="hover:text-emerald-700">
+              Contact
+            </Link>
+            <Link href="/privacy-policy" className="hover:text-emerald-700">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-emerald-700">
+              Terms
+            </Link>
           </div>
         </div>
       </footer>

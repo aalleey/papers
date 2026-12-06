@@ -98,6 +98,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.92,
     })),
     { path: "/pricing", changeFrequency: "weekly", priority: 0.85 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.65 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.65 },
+    { path: "/privacy-policy", changeFrequency: "monthly", priority: 0.55 },
+    { path: "/terms", changeFrequency: "monthly", priority: 0.55 },
     ...SEO_LANDINGS.map((l) => ({
       path: `/paper-maker/${l.slug}`,
       changeFrequency: "weekly" as const,
