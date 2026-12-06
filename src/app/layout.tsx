@@ -392,7 +392,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
+  const adsenseClient =
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "ca-pub-3193082620179473";
 
   return (
     <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
