@@ -1,18 +1,16 @@
 // src/app/login/page.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
-  User,
   Lock,
   Phone,
   Eye,
   EyeOff,
   ArrowRight,
-  CheckCircle2,
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
@@ -24,22 +22,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [adminLoggedIn, setAdminLoggedIn] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
     const reason = new URLSearchParams(window.location.search).get("reason");
     if (reason === "another_device") {
-      setError(
-        "Your account was signed in on another device. Only one active device is allowed at a time."
-      );
-    } else if (reason === "inactivity") {
-      setError(
-        "You were automatically signed out after 10 minutes of inactivity. Please sign in again."
-      );
+      return "Your account was signed in on another device. Only one active device is allowed at a time.";
     }
-  }, []);
+    if (reason === "inactivity") {
+      return "You were automatically signed out after 10 minutes of inactivity. Please sign in again.";
+    }
+    return null;
+  });
+  const [adminLoggedIn, setAdminLoggedIn] = useState(false);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -98,61 +92,62 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-100 via-emerald-50/40 to-cyan-50/50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-emerald-500 selection:text-white">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-gradient-to-br from-slate-100 via-emerald-50/40 to-cyan-50/50 flex flex-col justify-center py-6 sm:py-12 px-3.5 sm:px-6 lg:px-8 selection:bg-emerald-500 selection:text-white">
       {/* Ambient iOS Liquid Refraction Orbs */}
       <div
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[340px] rounded-full bg-gradient-to-tr from-emerald-400/25 via-teal-300/25 to-cyan-400/25 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[320px] sm:w-[560px] h-[240px] sm:h-[340px] rounded-full bg-gradient-to-tr from-emerald-400/25 via-teal-300/25 to-cyan-400/25 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-8 left-1/4 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl"
+        className="pointer-events-none absolute bottom-8 left-1/4 w-56 sm:w-80 h-56 sm:h-80 rounded-full bg-emerald-300/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/3 right-1/4 w-72 h-72 rounded-full bg-cyan-300/20 blur-3xl"
+        className="pointer-events-none absolute top-1/3 right-1/4 w-48 sm:w-72 h-48 sm:h-72 rounded-full bg-cyan-300/20 blur-3xl"
         aria-hidden="true"
       />
 
       {/* Top Floating Liquid Glass Navbar Pill */}
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md px-4 mb-6 flex justify-center">
-        <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white/45 backdrop-blur-2xl saturate-200 border border-white/85 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.12),0_3px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_rgba(255,255,255,0.95)]">
+      <div className="relative z-10 w-full max-w-md mx-auto mb-5 sm:mb-6 flex justify-center">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl w-full max-w-[320px] sm:w-auto sm:max-w-none bg-white/45 backdrop-blur-2xl saturate-200 border border-white/85 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.12),0_3px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_rgba(255,255,255,0.95)]">
           <Link
             href="/login"
-            className="relative overflow-hidden px-4 py-1.5 rounded-xl bg-gradient-to-b from-white/95 via-white/80 to-slate-100/75 border border-white text-slate-900 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,0_6px_14px_-2px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] flex items-center gap-1.5"
+            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl bg-gradient-to-b from-white/95 via-white/80 to-slate-100/75 border border-white text-slate-900 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,0_6px_14px_-2px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
             <span
               className="pointer-events-none absolute inset-x-1 top-0.5 h-2 rounded-t-full bg-gradient-to-b from-white/90 to-transparent"
               aria-hidden="true"
             />
-            <Lock className="w-3.5 h-3.5 text-emerald-600 relative z-10" />
+            <Lock className="w-3.5 h-3.5 text-emerald-600 relative z-10 shrink-0" />
             <span className="relative z-10">Sign In</span>
           </Link>
           <Link
             href="/register"
-            className="relative overflow-hidden px-4 py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/60 font-bold text-xs transition-all flex items-center gap-1.5"
+            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/60 font-bold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Register Account</span>
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>Register</span>
           </Link>
         </div>
       </div>
 
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2 px-4">
+      <div className="relative z-10 w-full max-w-md mx-auto text-center space-y-1.5 sm:space-y-2">
         <div className="flex justify-center">
-          <BrandLogo size="lg" subtitle="Pakistan's #1 Exam Paper Generator" />
+          <BrandLogo size="md" subtitle="Pakistan's #1 Exam Paper Generator" className="sm:hidden" />
+          <BrandLogo size="lg" subtitle="Pakistan's #1 Exam Paper Generator" className="hidden sm:inline-flex" />
         </div>
 
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight pt-2 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight pt-1.5 sm:pt-2 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
           Sign In to Your Account
         </h2>
-        <p className="text-xs text-slate-600 max-w-sm mx-auto font-medium">
+        <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto font-medium leading-relaxed">
           Welcome back! Access your question bank, past generated papers, and custom school templates.
         </p>
       </div>
 
-      <div className="relative z-10 mt-7 sm:mx-auto sm:w-full sm:max-w-md px-4">
+      <div className="relative z-10 mt-5 sm:mt-7 w-full max-w-md mx-auto">
         {adminLoggedIn ? (
-          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 py-8 px-6 sm:px-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-6 text-center animate-in zoom-in-95 duration-200">
+          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-5 sm:space-y-6 text-center animate-in zoom-in-95 duration-200">
             {/* Top Liquid Glass Specular Sheen */}
             <div
               className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
@@ -224,7 +219,7 @@ export default function LoginPage() {
             </div>
           </div>
         ) : (
-          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 py-8 px-6 sm:px-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-6">
+          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-5 sm:space-y-6">
             {/* Top Liquid Glass Specular Highlights */}
             <div
               className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
@@ -242,42 +237,45 @@ export default function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="relative space-y-4 text-xs">
+            <form onSubmit={handleLogin} className="relative space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                <label className="block text-xs font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
                   Mobile / WhatsApp or Email:
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 z-10 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
                   <input
                     type="text"
                     required
+                    autoComplete="username"
                     placeholder="0300-1234567 or teacher@school.com"
                     value={emailOrPhone}
                     onChange={(e) => setEmailOrPhone(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-xs transition-all"
+                    className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                <label className="block text-xs font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
                   Password:
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 z-10 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
+                    autoComplete="current-password"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-10 py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-xs transition-all"
+                    className="w-full pl-10 pr-11 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2 text-slate-500 hover:text-slate-800 p-1 rounded-lg hover:bg-white/60 transition-colors"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 p-1.5 rounded-lg hover:bg-white/60 transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>

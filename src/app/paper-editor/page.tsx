@@ -23,6 +23,10 @@ import { ExamSection } from "@/lib/quick-paper-parser";
 import { fetchClientMe } from "@/lib/client-auth-cache";
 import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import { PublishOnlineTestModal } from "@/components/PublishOnlineTestModal";
+import { SharePaperModal } from "@/components/SharePaperModal";
+import { PaperBlueprintBanner } from "@/components/paper-editor/PaperBlueprintBanner";
+import { SavedLibraryModal, type SavedPaperFavorite } from "@/components/paper-editor/SavedLibraryModal";
+import { PaperEditorPrintStyles } from "@/components/paper-editor/PaperEditorPrintStyles";
 import {
   ArrowLeft,
   Printer,
@@ -58,6 +62,7 @@ import {
   AlertTriangle,
   Globe,
   Download,
+  Share2,
 } from "lucide-react";
 
 // Roman numeral converter
@@ -107,6 +112,7 @@ export default function PaperEditorPage() {
   const [regeneratingBlueprint, setRegeneratingBlueprint] = useState(false);
   const [blueprintRegenError, setBlueprintRegenError] = useState<string | null>(null);
   const [showOnlineTestModal, setShowOnlineTestModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   // --- PAPER METADATA & PARAMETERS ---
   const [paperTitle, setPaperTitle] = useState("Paper Preview");
@@ -195,26 +201,6 @@ export default function PaperEditorPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Saved Papers Library (localStorage "paperFavorites")
-  interface SavedPaperFavorite {
-    id: string;
-    title: string;
-    savedAt: string;
-    subjectTitle: string;
-    classNameText: string;
-    totalMarks: number;
-    languageMode: "Bilingual" | "English" | "Urdu";
-    headerStyle: "style1" | "style2";
-    paperVersion: "A" | "B" | "C" | "D";
-    institutionName: string;
-    paperTypeBanner: string;
-    syllabusText: string;
-    timeDuration: string;
-    paperDate: string;
-    testNoText: string;
-    mcqCount: number;
-    shortCount: number;
-    longCount: number;
-  }
   const [savedFavorites, setSavedFavorites] = useState<SavedPaperFavorite[]>([]);
   const [showSavedLibraryModal, setShowSavedLibraryModal] = useState(false);
 
@@ -2025,6 +2011,16 @@ export default function PaperEditorPage() {
               </button>
 
               <button
+                onClick={() => setShowShareModal(true)}
+                disabled={questions.length === 0}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-40 cursor-pointer"
+                title="Share Paper via WhatsApp / Clone Link"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Share</span>
+              </button>
+
+              <button
                 onClick={handleExportWord}
                 disabled={isExportingDocx}
                 className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
@@ -2135,6 +2131,16 @@ export default function PaperEditorPage() {
           >
             <Globe className="w-3.5 h-3.5" />
             <span>Online Test</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            disabled={questions.length === 0}
+            className="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Share</span>
           </button>
 
           <button
@@ -3273,64 +3279,13 @@ export default function PaperEditorPage() {
           NON-PRINTING OFFICIAL BOARD BLUEPRINT BANNER
           ========================================================================= */}
       {boardBlueprint && (
-        <div className="no-print max-w-[900px] mx-auto px-3 sm:px-4 pt-3">
-          <div className="rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-emerald-50 px-3.5 py-2.5 shadow-xs flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600 text-white font-bold text-[11px]">
-                  <Sparkles className="w-3 h-3" />
-                  Official Blueprint
-                </span>
-                <span className="font-bold text-slate-900">{boardBlueprint.blueprintName}</span>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  • Target: {boardBlueprint.targetTotalMarks} Marks ({boardBlueprint.timeDuration})
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleRegenerateBlueprint}
-                  disabled={regeneratingBlueprint}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
-                  title="Generate a fresh randomized set of questions following the same official board blueprint"
-                >
-                  {regeneratingBlueprint ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <RefreshCw className="w-3 h-3" />
-                  )}
-                  <span>Regenerate Set</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBoardBlueprint(null)}
-                  className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
-                  title="Switch back to standard single-section editing"
-                >
-                  Flatten Layout
-                </button>
-              </div>
-            </div>
-
-            {boardBlueprint.warnings && boardBlueprint.warnings.length > 0 && (
-              <div className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-900 flex items-start gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  {boardBlueprint.warnings.map((w, i) => (
-                    <div key={i}>{w}</div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {blueprintRegenError && (
-              <div className="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1.5 text-[11px] text-rose-800">
-                {blueprintRegenError}
-              </div>
-            )}
-          </div>
-        </div>
+        <PaperBlueprintBanner
+          blueprint={boardBlueprint}
+          regenerating={regeneratingBlueprint}
+          error={blueprintRegenError}
+          onRegenerate={handleRegenerateBlueprint}
+          onFlatten={() => setBoardBlueprint(null)}
+        />
       )}
 
       {/* =========================================================================
@@ -4953,135 +4908,12 @@ export default function PaperEditorPage() {
               </div>
             )}
 
-            {/* Dynamic Print Styles for Paper Size & 2-Up Layout */}
-            <style
-              id="dynamic-paper-print-styles"
-              dangerouslySetInnerHTML={{
-                __html: `
-                  @media print {
-                    @page {
-                      size: ${
-                        testDensity === "2_per_page"
-                          ? `${paperSize === "letter" ? "letter" : paperSize === "legal" ? "legal" : "A4"} landscape`
-                          : `${paperSize === "letter" ? "letter" : paperSize === "legal" ? "legal" : "A4"} portrait`
-                      } !important;
-                      margin: ${
-                        testDensity === "2_per_page" ? "5mm 6mm" : "8mm 8mm"
-                      } !important;
-                    }
-                    html, body {
-                      width: 100% !important;
-                      max-width: 100% !important;
-                      margin: 0 !important;
-                      padding: 0 !important;
-                      background: #ffffff !important;
-                      overflow-x: hidden !important;
-                    }
-                    .paper-sheet,
-                    #paper-outer-container {
-                      width: 100% !important;
-                      max-width: 100% !important;
-                      min-width: 0 !important;
-                      box-sizing: border-box !important;
-                      margin: 0 !important;
-                      box-shadow: none !important;
-                    }
-                    .paper-sheet table,
-                    .paper-table,
-                    .bubble-sheet-table,
-                    .bilingual-table,
-                    .fb-table,
-                    .answer-key-table {
-                      width: 100% !important;
-                      max-width: 100% !important;
-                      min-width: 0 !important;
-                      table-layout: fixed !important;
-                      box-sizing: border-box !important;
-                    }
-                    .paper-sheet td,
-                    .paper-sheet th {
-                      overflow-wrap: break-word !important;
-                      word-wrap: break-word !important;
-                    }
-                    .bubble-sheet-container {
-                      width: 100% !important;
-                      max-width: 100% !important;
-                      overflow: visible !important;
-                    }
-                    .bubble-sheet-table td {
-                      padding: 2px 1px !important;
-                      font-size: 8.5px !important;
-                    }
-                    .bubble-circle {
-                      width: 12px !important;
-                      height: 12px !important;
-                      font-size: 7px !important;
-                      margin: 0 1px !important;
-                    }
-                    ${
-                      testDensity === "2_per_page"
-                        ? `
-                      .duplex-container {
-                        display: grid !important;
-                        grid-template-columns: 1fr 1fr !important;
-                        column-gap: 5mm !important;
-                        row-gap: 0 !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                      }
-                      .duplex-column {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                        box-sizing: border-box !important;
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                      }
-                      .duplex-column:first-child {
-                        padding-right: 2.5mm !important;
-                        border-right: 1.5px dashed #000000 !important;
-                      }
-                      .duplex-column:last-child {
-                        padding-left: 2.5mm !important;
-                      }
-                      .paper-sheet {
-                        padding: 3mm 3.5mm !important;
-                        border: 1.5px solid #000 !important;
-                        ${
-                          fitToOnePage && !printShortLongSeparatePage && autoPrintZoom < 1
-                            ? `zoom: ${autoPrintZoom} !important;`
-                            : ""
-                        }
-                      }
-                    `
-                        : `
-                      .single-test-container {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
-                      }
-                      .paper-sheet {
-                        padding: 4.5mm 5.5mm !important;
-                        ${
-                          fitToOnePage && !printShortLongSeparatePage
-                            ? `
-                          page-break-inside: avoid !important;
-                          break-inside: avoid !important;
-                          ${autoPrintZoom < 1 ? `zoom: ${autoPrintZoom} !important;` : ""}
-                        `
-                            : ""
-                        }
-                      }
-                    `
-                    }
-                  }
-                `,
-              }}
+            <PaperEditorPrintStyles
+              paperSize={paperSize}
+              testDensity={testDensity}
+              fitToOnePage={fitToOnePage}
+              printShortLongSeparatePage={printShortLongSeparatePage}
+              autoPrintZoom={autoPrintZoom}
             />
           </main>
         );
@@ -5136,63 +4968,30 @@ export default function PaperEditorPage() {
         </div>
       )}
 
-      {/* Saved Papers Library Modal (localStorage "paperFavorites") */}
-      {showSavedLibraryModal && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <div className="flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-emerald-600" />
-                <h3 className="font-black text-slate-900 text-sm">Saved Papers Library ({savedFavorites.length})</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSavedLibraryModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
-              {savedFavorites.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 text-xs">
-                  No saved papers yet. Click <strong>⭐ Save</strong> in the top toolbar to save your current paper setup.
-                </div>
-              ) : (
-                savedFavorites.map((fav) => (
-                  <div
-                    key={fav.id}
-                    className="p-3 rounded-xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-bold text-slate-900 text-xs truncate">{fav.title}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {fav.classNameText} &bull; {fav.languageMode} &bull; Marks: {fav.totalMarks} &bull; {fav.savedAt}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleLoadFavorite(fav)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer"
-                      >
-                        Load
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteFavorite(fav.id)}
-                        className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <SavedLibraryModal
+        isOpen={showSavedLibraryModal}
+        onClose={() => setShowSavedLibraryModal(false)}
+        favorites={savedFavorites}
+        onLoad={handleLoadFavorite}
+        onDelete={handleDeleteFavorite}
+      />
+
+      <SharePaperModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        title={paperTitle && paperTitle !== "Paper Preview" ? paperTitle : `${subjectTitle || "Exam"} Paper`}
+        institution={institutionName}
+        subject={subjectTitle}
+        className={classNameText}
+        syllabus={syllabusText}
+        languageMode={languageMode}
+        headerStyle={headerStyle}
+        timeDuration={timeDuration}
+        totalMarks={totalMarks}
+        paperVersion={paperVersion}
+        questions={questions}
+        boardBlueprint={boardBlueprint}
+      />
 
       <PublishOnlineTestModal
         isOpen={showOnlineTestModal}

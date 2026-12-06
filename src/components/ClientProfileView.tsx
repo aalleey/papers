@@ -44,6 +44,8 @@ import Link from "next/link";
 import type { SupportConversation } from "@/lib/support-chat";
 import { PaperTemplateSettings } from "@/components/PaperTemplateSettings";
 import { OnlineTestsPanel } from "@/components/OnlineTestsPanel";
+import { ProfileBillingTab } from "@/components/profile/ProfileBillingTab";
+import { ProfileCommunicationsTab } from "@/components/profile/ProfileCommunicationsTab";
 import {
   ClassSubjectAccessPicker,
   type ClassSubjectAccessValue,
@@ -1185,295 +1187,26 @@ export function ClientProfileView({
           TAB 3: BILLING, INVOICES & RAAST VERIFICATION LEDGER
           ===================================================================== */}
       {activeTab === "billing" && (
-        <div className="space-y-5">
-          {/* Raast Payment Submission Card */}
-          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-emerald-600" />
-                  <span>Raast Payment Verification Details</span>
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Official PaperWala Payment WhatsApp: <strong className="font-mono text-slate-800">03473576122</strong> (all payment details are provided via WhatsApp)
-                </p>
-              </div>
-            </div>
-
-            {client.paymentSubmission ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-                  <span className="text-[10px] font-bold uppercase text-amber-700 block">Transaction ID (TID)</span>
-                  <span className="text-base font-black font-mono text-amber-950 mt-0.5 block">
-                    {client.paymentSubmission.transactionRef}
-                  </span>
-                </div>
-                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
-                  <span className="text-[10px] font-bold uppercase text-emerald-700 block">Amount Transferred</span>
-                  <span className="text-base font-black text-emerald-950 mt-0.5 block">
-                    Rs. {client.paymentSubmission.amount || "1,000"}
-                  </span>
-                </div>
-                <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
-                  <span className="text-[10px] font-bold uppercase text-blue-700 block">Sender Name &amp; Phone</span>
-                  <span className="text-sm font-black text-blue-950 mt-0.5 block">
-                    {client.paymentSubmission.senderName || client.fullName} ({client.paymentSubmission.senderPhone || client.phone || "N/A"})
-                  </span>
-                </div>
-                <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80">
-                  <span className="text-[10px] font-bold uppercase text-purple-700 block">Submitted Timestamp</span>
-                  <span className="text-sm font-black text-purple-950 mt-0.5 block">
-                    {fmtDate(client.paymentSubmission.submittedAt)} {fmtTime(client.paymentSubmission.submittedAt)}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="p-6 rounded-2xl bg-slate-50/80 border border-slate-200/70 text-center text-xs text-slate-500">
-                No manual Raast TID submission on file for this account.
-              </div>
-            )}
-          </div>
-
-          {/* Invoices Table */}
-          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] overflow-hidden">
-            <div className="p-5 sm:p-6 border-b border-slate-200/70">
-              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-indigo-600" />
-                <span>Billing &amp; Invoices Ledger ({invoices.length})</span>
-              </h2>
-            </div>
-            {invoices.length === 0 ? (
-              <div className="p-12 text-center text-xs text-slate-400">
-                No formal invoices generated for this educator yet.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-900 text-slate-300 uppercase text-[11px] font-extrabold">
-                    <tr>
-                      <th className="py-3.5 px-4">Invoice #</th>
-                      <th className="py-3.5 px-4">Description</th>
-                      <th className="py-3.5 px-4">Amount</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">Issued Date</th>
-                      <th className="py-3.5 px-4">Reference</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {invoices.map((inv) => (
-                      <tr key={inv.id} className="hover:bg-slate-50/80">
-                        <td className="py-3.5 px-4 font-mono font-black text-slate-900">{inv.invoiceNumber}</td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-700">{inv.description}</td>
-                        <td className="py-3.5 px-4 font-black text-emerald-700">Rs. {inv.amount.toLocaleString()}</td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                              inv.status === "paid"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : inv.status === "sent"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-500">{fmtDate(inv.issuedAt)}</td>
-                        <td className="py-3.5 px-4 font-mono text-slate-600">{inv.transactionRef || "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
+        <ProfileBillingTab
+          client={client}
+          invoices={invoices}
+          fmtDate={fmtDate}
+          fmtTime={fmtTime}
+        />
       )}
 
-      {/* =====================================================================
-          TAB 4: SUPPORT CHATS, COMMUNICATIONS & QUESTION REPORTS
-          ===================================================================== */}
       {activeTab === "communications" && (
-        <div className="space-y-5">
-          {/* Linked Account Support Chat Tickets */}
-          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span>Linked Support Chat Tickets ({supportChats.length})</span>
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Live support conversations tied directly to {client.fullName}&apos;s login account
-                </p>
-              </div>
-              {isAdminView ? (
-                <Link
-                  href="/admin/support"
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Open Support Inbox</span>
-                  <ExternalLink className="w-3 h-3 opacity-80" />
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const toggle = document.getElementById("btn-support-chat-toggle");
-                    if (toggle) toggle.click();
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Open Live Chat</span>
-                </button>
-              )}
-            </div>
-
-            {supportChats.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-400">
-                No support chat tickets created from this account yet.
-              </div>
-            ) : (
-              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                {supportChats.map((sc) => (
-                  <div
-                    key={sc.id}
-                    className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-slate-900 truncate">
-                          {sc.subject}
-                        </span>
-                        {!isAdminView && sc.unreadByUser > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
-                            {sc.unreadByUser} new
-                          </span>
-                        )}
-                        {isAdminView && sc.unreadByAdmin > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
-                            {sc.unreadByAdmin} unread
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-600 line-clamp-1">
-                        {sc.lastMessagePreview || "No messages yet"}
-                      </p>
-                      <div className="text-[10px] text-slate-400">
-                        Last activity: {fmtDate(sc.lastMessageAt)} {fmtTime(sc.lastMessageAt)}
-                      </div>
-                    </div>
-                    <span
-                      className={`self-start sm:self-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
-                        sc.status === "resolved"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {sc.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Transactional Emails Sent */}
-          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-emerald-600" />
-                  <span>Dispatched Emails ({emails.length})</span>
-                </h2>
-                <p className="text-xs text-slate-500">Welcome &amp; transactional notifications sent to {client.email}</p>
-              </div>
-              {isAdminView && (
-                <button
-                  type="button"
-                  onClick={handleResendWelcomeEmail}
-                  disabled={actionLoading === "email"}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Resend Welcome Email</span>
-                </button>
-              )}
-            </div>
-
-            {emails.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-400">
-                No emails logged for this recipient yet.
-              </div>
-            ) : (
-              <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                {emails.map((em) => (
-                  <div
-                    key={em.id}
-                    className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-start justify-between gap-3 text-xs"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="font-bold text-slate-900 truncate">{em.subject}</div>
-                      <div className="text-[11px] text-slate-500">
-                        Template: <strong className="uppercase">{em.template}</strong> &bull; {fmtDate(em.sentAt)} {fmtTime(em.sentAt)}
-                      </div>
-                    </div>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${
-                        em.status === "sent" || em.status === "delivered"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {em.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Question Reports Submitted by Educator */}
-          <div className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-white/95 p-6 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08),0_4px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_#ffffff] space-y-4">
-            <div>
-              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <Flag className="w-4 h-4 text-rose-600" />
-                <span>Submitted Question Feedback ({reports.length})</span>
-              </h2>
-              <p className="text-xs text-slate-500">Typos or answer key flags reported by this educator</p>
-            </div>
-
-            {reports.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-400">
-                No question error reports submitted by this educator.
-              </div>
-            ) : (
-              <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                {reports.map((rep) => (
-                  <div
-                    key={rep.id}
-                    className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-1 text-xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-black text-slate-900 uppercase text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-800">
-                        {rep.category.replace("_", " ")}
-                      </span>
-                      <span className="text-[11px] text-slate-400">{fmtDate(rep.createdAt)}</span>
-                    </div>
-                    <p className="font-semibold text-slate-800">{rep.description}</p>
-                    <p className="text-[11px] text-slate-500 truncate">
-                      Question: {rep.questionSnapshot.textEn}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          </div>
-        </div>
+        <ProfileCommunicationsTab
+          client={client}
+          supportChats={supportChats}
+          emails={emails}
+          reports={reports}
+          isAdminView={isAdminView}
+          actionLoading={actionLoading}
+          onResendWelcomeEmail={handleResendWelcomeEmail}
+          fmtDate={fmtDate}
+          fmtTime={fmtTime}
+        />
       )}
 
       {/* =====================================================================
