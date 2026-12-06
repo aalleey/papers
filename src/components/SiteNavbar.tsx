@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Download,
@@ -122,13 +123,19 @@ export function SiteNavbar({
 
   return (
     <>
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] xl:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] xl:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
       <header className="sticky top-2 sm:top-3 z-50 w-full px-2 sm:px-4 lg:px-6 pointer-events-none">
         <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl bg-white/90 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.14)] transition-all duration-200 overflow-hidden">
@@ -368,8 +375,16 @@ export function SiteNavbar({
           </div>
 
           {/* Mobile & Laptop 3D Liquid Glass Navigation Drawer */}
-          {mobileMenuOpen && (
-            <div className="xl:hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px] px-3.5 sm:px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
+          <AnimatePresence initial={false}>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="xl:hidden overflow-hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px]"
+              >
+                <div className="px-3.5 sm:px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
               {clientUser && isPaidSubscriber(clientUser) && (
                 <Link
                   href="/select-questions"
@@ -522,8 +537,10 @@ export function SiteNavbar({
                 )}
                 </div>
               </div>
-            </div>
-          )}
+              </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { Check, Eye, Flag, Sparkles } from "lucide-react";
 import type { Question } from "@/lib/types";
 import { MathRenderer } from "@/components/MathRenderer";
@@ -99,12 +100,15 @@ export function QuestionCard({
   }, [question.type, isSelected]);
 
   return (
-    <article
+    <motion.article
+      layout="position"
+      whileTap={{ scale: 0.992 }}
+      transition={{ duration: 0.16 }}
       onClick={onToggle}
-      className={`group relative rounded-2xl border-2 border-l-4 p-4 text-xs transition-all duration-200 cursor-pointer select-none flex flex-col justify-between ${typeColors.border} ${
+      className={`group relative rounded-2xl border-2 border-l-4 p-4 text-xs transition-colors duration-200 cursor-pointer select-none flex flex-col justify-between ${typeColors.border} ${
         isSelected
           ? `${typeColors.selectedBg} ring-2 ${typeColors.ring} shadow-lg ${typeColors.shadow}`
-          : "bg-white hover:shadow-md hover:shadow-slate-200/60 hover:-translate-y-0.5"
+          : "bg-white hover:shadow-md hover:shadow-slate-200/60"
       }`}
     >
       <div>
@@ -289,6 +293,6 @@ export function QuestionCard({
           )}
         </div>
       )}
-    </article>
+    </motion.article>
   );
 }

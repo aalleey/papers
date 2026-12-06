@@ -7,6 +7,7 @@ import { SessionGuard } from "@/components/SessionGuard";
 import { AttributionTracker } from "@/components/AttributionTracker";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -413,14 +414,16 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900"
       >
-        <ThemeProvider>
-          <PwaProvider>
-            <AttributionTracker />
-            <SessionGuard />
-            {children}
-            <SupportChatWidget />
-          </PwaProvider>
-        </ThemeProvider>
+        <MotionProvider>
+          <ThemeProvider>
+            <PwaProvider>
+              <AttributionTracker />
+              <SessionGuard />
+              {children}
+              <SupportChatWidget />
+            </PwaProvider>
+          </ThemeProvider>
+        </MotionProvider>
       </body>
     </html>
   );

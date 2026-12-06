@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   Award,
@@ -426,7 +427,15 @@ export default function StudentOnlineTestPage() {
           </div>
 
           {/* Question Card */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestion.id}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5"
+          >
             <div className="flex items-center justify-between text-xs font-bold text-slate-500 border-b border-slate-100 pb-3">
               <span>
                 Question {currentIndex + 1} of {examQuestions.length}
@@ -547,7 +556,8 @@ export default function StudentOnlineTestPage() {
                 </button>
               )}
             </div>
-          </div>
+          </motion.div>
+          </AnimatePresence>
         </main>
 
         {/* Confirm Incomplete Submit Modal */}
@@ -587,7 +597,12 @@ export default function StudentOnlineTestPage() {
       <div className="min-h-screen bg-slate-50 py-8 px-4">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Score Card */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            className="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden"
+          >
             <div
               className={`p-6 text-white ${
                 attempt.passed
@@ -639,7 +654,7 @@ export default function StudentOnlineTestPage() {
               </span>
               <span>Pass Threshold: {test.passingPercentage}%</span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Detailed Question Review */}
           {showInstantResult && review && review.length > 0 ? (

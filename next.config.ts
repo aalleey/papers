@@ -271,11 +271,6 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/paper-generator",
-        destination: "/paper-maker",
-        permanent: true,
-      },
-      {
         source: "/paper-makers",
         destination: "/paper-maker",
         permanent: true,

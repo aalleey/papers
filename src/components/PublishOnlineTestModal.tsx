@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { MotionModalBackdrop, MotionModalPanel } from "@/components/motion/MotionPrimitives";
 import {
   Check,
   CheckCircle2,
@@ -160,8 +161,8 @@ export function PublishOnlineTestModal({
     : "#";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
-      <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+    <MotionModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
+      <MotionModalPanel className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -381,7 +382,7 @@ export function PublishOnlineTestModal({
             </button>
           )}
         </div>
-      </div>
-    </div>
+      </MotionModalPanel>
+    </MotionModalBackdrop>
   );
 }

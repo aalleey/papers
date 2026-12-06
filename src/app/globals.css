@@ -941,3 +941,15 @@ body {
     color: #000000 !important;
   }
 }
+
+@media print {
+  .pw-page-transition,
+  .paper-sheet,
+  #paper-outer-container,
+  .paper-sheet * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

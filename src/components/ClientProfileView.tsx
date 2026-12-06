@@ -41,6 +41,7 @@ import {
   Globe,
 } from "lucide-react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import type { SupportConversation } from "@/lib/support-chat";
 import { PaperTemplateSettings } from "@/components/PaperTemplateSettings";
 import { OnlineTestsPanel } from "@/components/OnlineTestsPanel";
@@ -808,14 +809,21 @@ export function ClientProfileView({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
+                className={`relative inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? "bg-gradient-to-b from-slate-900 to-indigo-950 text-white shadow-[0_3px_0_0_#0f172a,0_8px_16px_-4px_rgba(15,23,42,0.3)] -translate-y-0.5"
+                    ? "text-white"
                     : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? "text-emerald-400" : "text-slate-400"}`} />
-                <span>{t.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="profile-active-tab"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-b from-slate-900 to-indigo-950 shadow-[0_3px_0_0_#0f172a,0_8px_16px_-4px_rgba(15,23,42,0.3)]"
+                  />
+                )}
+                <Icon className={`relative z-10 w-3.5 h-3.5 ${active ? "text-emerald-400" : "text-slate-400"}`} />
+                <span className="relative z-10">{t.label}</span>
               </button>
             );
           })}

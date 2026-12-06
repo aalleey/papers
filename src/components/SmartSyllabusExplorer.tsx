@@ -31,10 +31,45 @@ const BADGE_STYLES: Record<SmartSyllabusSubject["badgeColor"], string> = {
 };
 
 export function SmartSyllabusExplorer() {
-  const [selectedClass, setSelectedClass] = useState<"all" | "Class 9th" | "Class 11th">("all");
+  const [selectedClass, setSelectedClass] = useState<
+    "all" | "Class 9th" | "Class 10th" | "Class 11th" | "Class 12th"
+  >("all");
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [showPdfPreview, setShowPdfPreview] = useState(false);
+
+  const activeNotification = useMemo(() => {
+    if (selectedClass === "Class 10th") {
+      return {
+        label: "Grade-10",
+        notificationNo: SMART_SYLLABUS_NOTIFICATION.grade10NotificationNo,
+        pdfUrl: SMART_SYLLABUS_NOTIFICATION.grade10PdfUrl,
+        pdfFilename: SMART_SYLLABUS_NOTIFICATION.grade10PdfFilename,
+      };
+    }
+    if (selectedClass === "Class 11th") {
+      return {
+        label: "Grade-11",
+        notificationNo: SMART_SYLLABUS_NOTIFICATION.grade11NotificationNo,
+        pdfUrl: SMART_SYLLABUS_NOTIFICATION.grade11PdfUrl,
+        pdfFilename: SMART_SYLLABUS_NOTIFICATION.grade11PdfFilename,
+      };
+    }
+    if (selectedClass === "Class 12th") {
+      return {
+        label: "Grade-12",
+        notificationNo: SMART_SYLLABUS_NOTIFICATION.grade12NotificationNo,
+        pdfUrl: SMART_SYLLABUS_NOTIFICATION.grade12PdfUrl,
+        pdfFilename: SMART_SYLLABUS_NOTIFICATION.grade12PdfFilename,
+      };
+    }
+    return {
+      label: "Grade-9",
+      notificationNo: SMART_SYLLABUS_NOTIFICATION.notificationNo,
+      pdfUrl: SMART_SYLLABUS_NOTIFICATION.pdfUrl,
+      pdfFilename: SMART_SYLLABUS_NOTIFICATION.pdfFilename,
+    };
+  }, [selectedClass]);
 
   const filteredSubjects = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -83,19 +118,19 @@ export function SmartSyllabusExplorer() {
             </button>
 
             <a
-              href={SMART_SYLLABUS_NOTIFICATION.pdfUrl}
-              download={SMART_SYLLABUS_NOTIFICATION.pdfFilename}
+              href={activeNotification.pdfUrl}
+              download={activeNotification.pdfFilename}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black shadow-sm transition-all"
             >
               <Download className="w-4 h-4" />
-              <span>Download Full PDF (58 Pages)</span>
+              <span>Download {activeNotification.label} PDF</span>
             </a>
           </div>
         </div>
 
         {/* Class Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-slate-100">
-          {(["all", "Class 9th", "Class 11th"] as const).map((cls) => (
+          {(["all", "Class 9th", "Class 10th", "Class 11th", "Class 12th"] as const).map((cls) => (
             <button
               key={cls}
               type="button"
@@ -113,7 +148,11 @@ export function SmartSyllabusExplorer() {
                 ? `All Classes (${SMART_SYLLABUS_SUBJECTS.length})`
                 : cls === "Class 9th"
                 ? "Class 9th (7 Subjects)"
-                : "Class 11th / 1st Year (8 Subjects)"}
+                : cls === "Class 10th"
+                ? "Class 10th (9 Subjects)"
+                : cls === "Class 11th"
+                ? "Class 11th / 1st Year (8 Subjects)"
+                : "Class 12th / 2nd Year (8 Subjects)"}
             </button>
           ))}
         </div>
@@ -157,11 +196,11 @@ export function SmartSyllabusExplorer() {
             <div className="font-black flex items-center gap-2">
               <FileText className="w-4 h-4 text-emerald-400" />
               <span>
-                Official PECTAA Notification ({SMART_SYLLABUS_NOTIFICATION.notificationNo}) — Grade-9 ALP 2026–27
+                Official PECTAA Notification ({activeNotification.notificationNo}) — {activeNotification.label} ALP 2026–27
               </span>
             </div>
             <a
-              href={SMART_SYLLABUS_NOTIFICATION.pdfUrl}
+              href={activeNotification.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 font-bold"
@@ -171,8 +210,8 @@ export function SmartSyllabusExplorer() {
             </a>
           </div>
           <iframe
-            src={`${SMART_SYLLABUS_NOTIFICATION.pdfUrl}#view=FitH`}
-            title="PECTAA Grade-9 Smart Syllabus 2026-27 Official PDF"
+            src={`${activeNotification.pdfUrl}#view=FitH`}
+            title={`PECTAA ${activeNotification.label} Smart Syllabus 2026-27 Official PDF`}
             className="w-full h-[72vh] min-h-[520px] border-0 bg-slate-100"
           />
         </div>

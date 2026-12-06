@@ -21,9 +21,9 @@ const siteUrl = SITE_URL;
 const hubUrl = `${siteUrl}/smart-syllabus`;
 
 const pageTitle =
-  "Smart Syllabus 2026-27 (ALP) Punjab Board – 9th & 11th Class Deleted Topics, Pairing Scheme & PDF | PaperWala";
+  "Smart Syllabus 2026-27 (ALP) Punjab Board – 9th, 10th, 11th & 12th Class Deleted Topics, Pairing Scheme & PDF | PaperWala";
 const pageDescription =
-  "Download official PECTAA Smart Syllabus 2026-27 (ALP) notification PDFs for 9th Class & 11th Class (1st Year). Complete deleted topics, 2027 pairing schemes & model papers for Physics, Chemistry, Math, Biology, Computer, English, Urdu & Islamiyat.";
+  "Download official PECTAA Smart Syllabus 2026-27 (ALP) notification PDFs for 9th, 10th, 11th (1st Year) & 12th Class (2nd Year). Complete deleted topics, 2027 pairing schemes & model papers for Physics, Chemistry, Math, Biology, Computer, English, Urdu, Pak Studies & Islamiyat.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -189,7 +189,7 @@ export default function SmartSyllabusHubPage() {
           </div>
 
           <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight text-slate-900 leading-[1.15]">
-            Smart Syllabus 2026–27 (ALP) — Grade-9 &amp; Grade-11 Deleted Topics, Pairing Schemes &amp; Model Papers
+            Smart Syllabus 2026–27 (ALP) — Grade-9, Grade-10, Grade-11 &amp; Grade-12 Deleted Topics, Pairing Schemes &amp; Model Papers
           </h1>
 
           <p
@@ -237,12 +237,28 @@ export default function SmartSyllabusHubPage() {
               <span>Download Grade-9 PDF</span>
             </a>
             <a
+              href={SMART_SYLLABUS_NOTIFICATION.grade10PdfUrl}
+              download={SMART_SYLLABUS_NOTIFICATION.grade10PdfFilename}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-black shadow-md transition-all"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Grade-10 PDF</span>
+            </a>
+            <a
               href={SMART_SYLLABUS_NOTIFICATION.grade11PdfUrl}
               download={SMART_SYLLABUS_NOTIFICATION.grade11PdfFilename}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-black shadow-md transition-all"
             >
               <Download className="w-4 h-4" />
               <span>Download Grade-11 (1st Year) PDF</span>
+            </a>
+            <a
+              href={SMART_SYLLABUS_NOTIFICATION.grade12PdfUrl}
+              download={SMART_SYLLABUS_NOTIFICATION.grade12PdfFilename}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs sm:text-sm font-black shadow-md transition-all"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Grade-12 (2nd Year) PDF</span>
             </a>
             <Link
               href="/select-questions"
