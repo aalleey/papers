@@ -77,9 +77,11 @@ export default function PrivacyPolicyPage() {
                 single-device account security, and remember your paper formatting preferences.
               </p>
               <p>
-                On free public educational pages (such as Study Notes, Smart Syllabus guides, Pairing
-                Schemes, and Updates), we may display advertisements served by{" "}
-                <strong>Google AdSense</strong> and other Google-certified ad networks:
+                Across our free public educational pages and ad-supported paper maker workspace
+                (such as the Question Bank, Paper Studio, Study Notes, Smart Syllabus guides,
+                Pairing Schemes, and Updates), we may display advertisements served by{" "}
+                <strong>Google AdSense</strong> and other Google-certified ad networks (optional
+                Ad-Free subscribers do not see ads):
               </p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>

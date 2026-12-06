@@ -50,6 +50,7 @@ const ClientAuthModal = dynamic(
   () => import("@/components/ClientAuthModal").then((mod) => mod.ClientAuthModal),
   { ssr: false }
 );
+import { AdSlot } from "@/components/AdSlot";
 
 export default function Home() {
   const [clientUser, setClientUser] = useState<ClientUser | null>(null);
@@ -1305,6 +1306,13 @@ export default function Home() {
             </article>
           </div>
         </section>
+
+        {/* =========================================================================
+            AD-SUPPORTED BANNER (PRINT-HIDDEN)
+            ========================================================================= */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AdSlot slotKey="banner" client={clientUser} />
+        </div>
 
         {/* =========================================================================
             FAQ ACCORDION

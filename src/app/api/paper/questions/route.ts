@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { isPaidSubscriber } from "@/lib/types";
 import { filterCurriculumForClient } from "@/lib/curriculum-access";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,9 @@ export async function GET(req: NextRequest) {
     getCurrentUser(),
   ]);
 
-  if (!clientUser && !adminUser) {
+  const paywallEnabled = await isServerPaywallEnabled();
+
+  if (paywallEnabled && !clientUser && !adminUser) {
     return NextResponse.json(
       {
         error:
@@ -26,6 +29,7 @@ export async function GET(req: NextRequest) {
 
   // Check if profile is on hold awaiting admin verification
   if (
+    paywallEnabled &&
     clientUser &&
     !adminUser &&
     (clientUser.subscription.status === "pending_verification" ||
@@ -42,7 +46,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Only registered users with an active paid subscription (or admins) are eligible to generate papers
-  if (!isPaidSubscriber(clientUser, adminUser)) {
+  if (paywallEnabled && !isPaidSubscriber(clientUser, adminUser)) {
     return NextResponse.json(
       {
         error:
@@ -97,12 +101,14 @@ export async function GET(req: NextRequest) {
 
     // 2. Enforce Class-wise / Subject-wise access control for non-admin clients
     // Only grant admin bypass if there is no non-admin client session, or the client email matches the admin email
-    const isAdmin = Boolean(
-      adminUser &&
-        adminUser.role === "admin" &&
-        (!clientUser ||
-          clientUser.email.toLowerCase() === adminUser.email.toLowerCase())
-    );
+    const isAdmin =
+      !paywallEnabled ||
+      Boolean(
+        adminUser &&
+          adminUser.role === "admin" &&
+          (!clientUser ||
+            clientUser.email.toLowerCase() === adminUser.email.toLowerCase())
+      );
     const scoped = filterCurriculumForClient({
       client: clientUser,
       isAdmin,

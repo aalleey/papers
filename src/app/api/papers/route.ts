@@ -3,6 +3,7 @@ import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { supportChatDb } from "@/lib/support-chat";
 import { canPrintDemoPaper, isPaidSubscriber, isTrialExpired } from "@/lib/types";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Login required.", requireLogin: true }, { status: 401 });
   }
 
-  if (client && !admin && (client.subscription.status === "pending_verification" || client.isVerified === false)) {
+  const paywallEnabled = await isServerPaywallEnabled();
+
+  if (paywallEnabled && client && !admin && (client.subscription.status === "pending_verification" || client.isVerified === false)) {
     return NextResponse.json(
       {
         error: "Your account is on hold pending admin payment verification.",
@@ -51,7 +54,7 @@ export async function POST(req: NextRequest) {
   const isPaid = isPaidSubscriber(client, admin);
   const isActiveDemo = client ? canPrintDemoPaper(client) : false;
 
-  if (client && !isPaid && !isActiveDemo) {
+  if (paywallEnabled && client && !isPaid && !isActiveDemo) {
     if (isTrialExpired(client)) {
       return NextResponse.json(
         {
@@ -104,6 +107,7 @@ export async function POST(req: NextRequest) {
     // Consume one paper credit for Free Demo Trial or Pay-as-you-go accounts
     let updatedClient = client;
     if (
+      paywallEnabled &&
       client &&
       !admin &&
       (client.subscription.status === "trial" || client.subscription.planId === "pay_as_you_go") &&

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { isPaidSubscriber } from "@/lib/types";
 import { filterCurriculumForClient } from "@/lib/curriculum-access";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 import {
   generateBlueprintPaper,
   resolveBoardBlueprint,
@@ -26,7 +27,9 @@ export async function POST(req: NextRequest) {
     getCurrentUser(),
   ]);
 
-  if (!clientUser && !adminUser) {
+  const paywallEnabled = await isServerPaywallEnabled();
+
+  if (paywallEnabled && !clientUser && !adminUser) {
     return NextResponse.json(
       {
         error:
@@ -38,6 +41,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (
+    paywallEnabled &&
     clientUser &&
     !adminUser &&
     (clientUser.subscription.status === "pending_verification" ||
@@ -53,7 +57,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!isPaidSubscriber(clientUser, adminUser)) {
+  if (paywallEnabled && !isPaidSubscriber(clientUser, adminUser)) {
     return NextResponse.json(
       {
         error:
@@ -65,14 +69,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const isAdmin = Boolean(
-    adminUser &&
-      adminUser.role === "admin" &&
-      (!clientUser ||
-        clientUser.email.toLowerCase() === adminUser.email.toLowerCase())
-  );
+  const isAdmin =
+    !paywallEnabled ||
+    Boolean(
+      adminUser &&
+        adminUser.role === "admin" &&
+        (!clientUser ||
+          clientUser.email.toLowerCase() === adminUser.email.toLowerCase())
+    );
 
-  if (!isAdmin && !clientUser?.subscription?.canAutoBoardPattern) {
+  if (paywallEnabled && !isAdmin && !clientUser?.subscription?.canAutoBoardPattern) {
     return NextResponse.json(
       {
         error:

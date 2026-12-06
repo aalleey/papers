@@ -22,6 +22,7 @@ import {
   WalletCards,
   Flag,
   MessageCircle,
+  SlidersHorizontal,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -32,6 +33,7 @@ interface AdminNavProps {
 
 const primaryNavItems = [
   { href: "/admin/users", label: "Educators", badge: "CRM", icon: Users },
+  { href: "/admin/settings", label: "Ad / Paid Model", badge: "Live", icon: SlidersHorizontal },
   { href: "/admin/support", label: "Support Chat", badge: "Live", icon: MessageCircle },
   { href: "/admin/finance", label: "Finance & Invoices", badge: "Ledger", icon: WalletCards },
   { href: "/admin/reports", label: "Flagged Questions", badge: "Queue", icon: Flag },

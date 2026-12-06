@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { SmartSyllabusExplorer } from "@/components/SmartSyllabusExplorer";
+import { AdSlot } from "@/components/AdSlot";
 import {
   SMART_SYLLABUS_NOTIFICATION,
   SMART_SYLLABUS_SUBJECTS,
@@ -303,6 +304,9 @@ export default function SmartSyllabusHubPage() {
             ))}
           </div>
         </section>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 w-full">
+          <AdSlot slotKey="inArticle" format="fluid" />
+        </div>
       </main>
     </div>
   );

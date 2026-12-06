@@ -29,6 +29,7 @@ import {
   X,
   Download,
 } from "lucide-react";
+import { AdSlot } from "@/components/AdSlot";
 import {
   parseRawTextToExam,
   serializeExamDataToRawText,
@@ -3141,6 +3142,9 @@ export default function QuickPaperPage() {
           </div>
         )}
       </main>
+      <div className="no-print print:hidden max-w-5xl mx-auto w-full px-4">
+        <AdSlot slotKey="banner" />
+      </div>
     </div>
   );
 }

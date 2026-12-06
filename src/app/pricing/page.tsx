@@ -31,11 +31,14 @@ import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { fetchClientMe } from "@/lib/client-auth-cache";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { PaymentQr, OFFICIAL_WHATSAPP, OFFICIAL_WHATSAPP_INTL } from "@/components/PaymentQr";
+import { useMonetizationMode } from "@/lib/monetization-client";
+import { isPaywallEnabled } from "@/lib/monetization";
 
 type PricingPlanChoice = "monthly" | "per_subject";
 
 export default function PricingPage() {
   const router = useRouter();
+  const { paywallEnabled } = useMonetizationMode();
   const [clientUser, setClientUser] = useState<ClientUser | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
@@ -268,9 +271,25 @@ export default function PricingPage() {
 
       {/* Hero Banner */}
       <section className="relative z-10 pt-8 sm:pt-10 pb-6 px-4 sm:px-6 text-center max-w-4xl mx-auto space-y-4">
+        {!paywallEnabled && (
+          <div className="rounded-2xl bg-emerald-50/90 border border-emerald-300/80 px-4 py-3 text-left sm:text-center shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm text-emerald-950 font-semibold">
+              <span className="font-black text-emerald-700">100% Free Paper Making (Ad-Supported):</span>{" "}
+              Board Blueprints, PDF Print, and Word (.docx) Export are now free for all teachers. Upgrade below only if you want an{" "}
+              <strong className="text-emerald-800">Ad-Free Academy Pro</strong> experience.
+            </div>
+            <Link
+              href="/select-questions"
+              className="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-colors"
+            >
+              Start Free Paper &rarr;
+            </Link>
+          </div>
+        )}
+
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold bg-white/85 backdrop-blur-xl text-emerald-800 border border-emerald-300/80 shadow-xs">
           <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Simple &amp; Affordable Educator Pricing</span>
+          <span>{paywallEnabled ? "Simple & Affordable Educator Pricing" : "Optional Ad-Free & Academy Pro Plans"}</span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12]">

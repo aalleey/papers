@@ -3,6 +3,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { db } from "@/lib/db";
 import { Question, QuestionDifficulty, QuestionType } from "@/lib/types";
 import { getUrduTranslation } from "@/lib/urdu-translations";
+import { checkAiRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -471,7 +472,11 @@ export async function POST(req: NextRequest) {
       questionType === "all" || questionType === "long" ? Number(longCount) || 2 : 0;
 
     // 2. Call Gemini AI to generate topic-specific bilingual Board-Pattern questions
-    const ai = getAiClient();
+    const rawAi = getAiClient();
+    const rateLimit = rawAi
+      ? checkAiRateLimit(`ai-search:${getClientIp(req)}`, 30, 24 * 60 * 60 * 1000)
+      : { allowed: true, remaining: 0, resetAt: 0 };
+    const ai = rateLimit.allowed ? rawAi : null;
     if (ai) {
       const prompt = `You are an expert Pakistani Board Examination Setter for Punjab Boards (BISE Lahore, Gujranwala, Rawalpindi, Multan, Faisalabad) and Federal Board (FBISE Islamabad).
 A teacher has searched for the following topic to find examination questions:

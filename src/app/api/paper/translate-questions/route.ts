@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { Question, QuestionTranslation } from "@/lib/types";
 import { getUrduTranslation } from "@/lib/urdu-translations";
+import { checkAiRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -187,7 +188,11 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    const ai = getAiClient();
+    const rawAi = getAiClient();
+    const rateLimit = rawAi
+      ? checkAiRateLimit(`translate:${getClientIp(req)}`, 30, 24 * 60 * 60 * 1000)
+      : { allowed: true, remaining: 0, resetAt: 0 };
+    const ai = rateLimit.allowed ? rawAi : null;
     if (ai) {
       const prompt = `You are an expert bilingual Pakistani Board Examination Translator for Punjab Boards (BISE) and Federal Board (FBISE).
 Subject Context: "${subjectName}"

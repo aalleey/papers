@@ -27,6 +27,9 @@ import { SharePaperModal } from "@/components/SharePaperModal";
 import { PaperBlueprintBanner } from "@/components/paper-editor/PaperBlueprintBanner";
 import { SavedLibraryModal, type SavedPaperFavorite } from "@/components/paper-editor/SavedLibraryModal";
 import { PaperEditorPrintStyles } from "@/components/paper-editor/PaperEditorPrintStyles";
+import { isPaywallEnabled } from "@/lib/monetization";
+import { fetchLiveMonetizationMode, useMonetizationMode } from "@/lib/monetization-client";
+import { AdSlot } from "@/components/AdSlot";
 import {
   ArrowLeft,
   Printer,
@@ -92,6 +95,7 @@ function cleanQuestionText(text: string): string {
 
 export default function PaperEditorPage() {
   const router = useRouter();
+  const { paywallEnabled } = useMonetizationMode();
 
   // Client authentication & subscription state
   const [clientUser, setClientUser] = useState<ClientUser | null>(null);
@@ -500,9 +504,14 @@ export default function PaperEditorPage() {
     async function init() {
       try {
         setLoading(true);
-        const data = await fetchClientMe();
+        const [data, liveMode] = await Promise.all([
+          fetchClientMe(),
+          fetchLiveMonetizationMode(),
+        ]);
+        const paywallOn = isPaywallEnabled(liveMode);
         if (data.client) {
           if (
+            paywallOn &&
             data.client.subscription?.status !== "trial" &&
             (data.client.subscription?.status === "pending_verification" ||
               data.client.isVerified === false)
@@ -511,14 +520,18 @@ export default function PaperEditorPage() {
             return;
           }
           setClientUser(data.client);
-          if (data.client.academyName && data.client.subscription.canCustomBranding) {
+          if (data.client.academyName && (data.client.subscription.canCustomBranding || !paywallOn)) {
             setInstitutionName(data.client.academyName);
           }
           applyUserTemplate(data.client.subscription?.paperTemplate);
           await loadEditorData();
         } else {
           setClientUser(null);
-          setLoading(false);
+          if (!paywallOn) {
+            await loadEditorData();
+          } else {
+            setLoading(false);
+          }
         }
       } catch (err) {
         console.error("Failed to load client user:", err);
@@ -762,68 +775,73 @@ export default function PaperEditorPage() {
 
   // Print Action
   const handlePrint = (layoutType?: "portrait" | "landscape_2up") => {
-    if (!clientUser) {
-      setSubModalTitle("Client Login & Subscription Required");
-      setSubModalSubtitle("Please sign in or select a subscription plan to export and print examination papers.");
-      setShowAuthModal(true);
-      return;
-    }
-
+    const paywallOn = paywallEnabled;
     const isPaid = isPaidSubscriber(clientUser);
     const isDemoAllowed = canPrintDemoPaper(clientUser);
 
-    if (!isPaid && !isDemoAllowed) {
-      if (isTrialExpired(clientUser)) {
-        setSubModalTitle("Your Free Demo Paper Is Complete!");
-        setSubModalSubtitle(
-          "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and print unlimited papers."
-        );
-        setSubModalHighlight("monthly");
-      } else {
-        setSubModalTitle("Paid Subscription Required to Print");
-        setSubModalSubtitle(
-          "Only registered educators with an active paid subscription are eligible to generate, export, and print examination papers. Upgrade your plan to proceed."
-        );
-        setSubModalHighlight("monthly");
+    if (paywallOn) {
+      if (!clientUser) {
+        setSubModalTitle("Client Login & Subscription Required");
+        setSubModalSubtitle("Please sign in or select a subscription plan to export and print examination papers.");
+        setShowAuthModal(true);
+        return;
       }
-      setShowSubModal(true);
-      return;
+
+      if (!isPaid && !isDemoAllowed) {
+        if (isTrialExpired(clientUser)) {
+          setSubModalTitle("Your Free Demo Paper Is Complete!");
+          setSubModalSubtitle(
+            "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and print unlimited papers."
+          );
+          setSubModalHighlight("monthly");
+        } else {
+          setSubModalTitle("Paid Subscription Required to Print");
+          setSubModalSubtitle(
+            "Only registered educators with an active paid subscription are eligible to generate, export, and print examination papers. Upgrade your plan to proceed."
+          );
+          setSubModalHighlight("monthly");
+        }
+        setShowSubModal(true);
+        return;
+      }
+
+      if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
+        setSubModalTitle("No Paper Credits Left");
+        setSubModalSubtitle(
+          "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+        );
+        setSubModalHighlight("standard");
+        setShowSubModal(true);
+        return;
+      }
     }
 
-    if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
-      setSubModalTitle("No Paper Credits Left");
-      setSubModalSubtitle(
-        "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
-      );
-      setSubModalHighlight("standard");
-      setShowSubModal(true);
-      return;
-    }
-
-    // Save history
-    fetch("/api/papers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: testNoText ? `${testNoText} - ${subjectTitle}` : `${paperTypeBanner} - ${subjectTitle}`,
-        institution: institutionName,
-        subject: subjectTitle.replace(/[^\x20-\x7E]/g, "").trim() || subjectTitle,
-        className: classNameText,
-        syllabus: syllabusText,
-        mcqCount: mcqs.length,
-        shortCount: shorts.length,
-        longCount: longs.length,
-        totalMarks,
-        languageMode,
-        version: paperVersion,
-        headerStyle,
-      }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.client) setClientUser(d.client);
+    // Save history only when logged in (guests print cleanly without 401)
+    if (clientUser) {
+      fetch("/api/papers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: testNoText ? `${testNoText} - ${subjectTitle}` : `${paperTypeBanner} - ${subjectTitle}`,
+          institution: institutionName,
+          subject: subjectTitle.replace(/[^\x20-\x7E]/g, "").trim() || subjectTitle,
+          className: classNameText,
+          syllabus: syllabusText,
+          mcqCount: mcqs.length,
+          shortCount: shorts.length,
+          longCount: longs.length,
+          totalMarks,
+          languageMode,
+          version: paperVersion,
+          headerStyle,
+        }),
       })
-      .catch((e) => console.error("Failed to record paper history", e));
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.client) setClientUser(d.client);
+        })
+        .catch((e) => console.error("Failed to record paper history", e));
+    }
 
     const activeLayout = layoutType ?? (testDensity === "2_per_page" ? "landscape_2up" : "portrait");
     if (activeLayout === "landscape_2up") {
@@ -842,7 +860,7 @@ export default function PaperEditorPage() {
       const cleanup = () => {
         window.removeEventListener("afterprint", cleanup);
         window.removeEventListener("focus", cleanup);
-        if (!isPaid && isDemoAllowed) {
+        if (paywallOn && !isPaid && isDemoAllowed) {
           setSubModalTitle("Loved Your Sample Paper?");
           setSubModalSubtitle(
             "Remove the PaperWala demo watermark and unlock Editable Word (.docx), Answer Keys, OMR Bubble Sheets & Unlimited Papers — Rs. 500/subject or Rs. 1,000/month."
@@ -1043,18 +1061,20 @@ export default function PaperEditorPage() {
 
   // Export to Microsoft Word (.docx)
   const handleExportWord = async () => {
-    if (!clientUser) {
-      setShowAuthModal(true);
-      return;
-    }
-    if (!isPaidSubscriber(clientUser) && !clientUser.subscription?.canUnlimitedExport) {
-      setSubModalTitle("Unlock Editable Word (.docx) Export");
-      setSubModalSubtitle(
-        "Free Demo Trial supports watermarked print/PDF preview. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to download editable Microsoft Word (.docx) papers."
-      );
-      setSubModalHighlight("monthly");
-      setShowSubModal(true);
-      return;
+    if (paywallEnabled) {
+      if (!clientUser) {
+        setShowAuthModal(true);
+        return;
+      }
+      if (!isPaidSubscriber(clientUser) && !clientUser.subscription?.canUnlimitedExport) {
+        setSubModalTitle("Unlock Editable Word (.docx) Export");
+        setSubModalSubtitle(
+          "Free Demo Trial supports watermarked print/PDF preview. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to download editable Microsoft Word (.docx) papers."
+        );
+        setSubModalHighlight("monthly");
+        setShowSubModal(true);
+        return;
+      }
     }
     try {
       setIsExportingDocx(true);
@@ -1245,42 +1265,44 @@ export default function PaperEditorPage() {
 
   // Direct Download PDF (.pdf)
   const handleDownloadPdf = async () => {
-    if (!clientUser) {
-      setSubModalTitle("Client Login & Subscription Required");
-      setSubModalSubtitle("Please sign in or select a subscription plan to download examination papers as PDF.");
-      setShowAuthModal(true);
-      return;
-    }
-
-    const isPaid = isPaidSubscriber(clientUser);
-    const isDemoAllowed = canPrintDemoPaper(clientUser);
-
-    if (!isPaid && !isDemoAllowed) {
-      if (isTrialExpired(clientUser)) {
-        setSubModalTitle("Your Free Demo Paper Is Complete!");
-        setSubModalSubtitle(
-          "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and download unlimited PDFs."
-        );
-        setSubModalHighlight("monthly");
-      } else {
-        setSubModalTitle("Paid Subscription Required to Download PDF");
-        setSubModalSubtitle(
-          "Only registered educators with an active paid subscription can download examination papers as PDF."
-        );
-        setSubModalHighlight("monthly");
+    if (paywallEnabled) {
+      if (!clientUser) {
+        setSubModalTitle("Client Login & Subscription Required");
+        setSubModalSubtitle("Please sign in or select a subscription plan to download examination papers as PDF.");
+        setShowAuthModal(true);
+        return;
       }
-      setShowSubModal(true);
-      return;
-    }
 
-    if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
-      setSubModalTitle("No Paper Credits Left");
-      setSubModalSubtitle(
-        "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
-      );
-      setSubModalHighlight("standard");
-      setShowSubModal(true);
-      return;
+      const isPaid = isPaidSubscriber(clientUser);
+      const isDemoAllowed = canPrintDemoPaper(clientUser);
+
+      if (!isPaid && !isDemoAllowed) {
+        if (isTrialExpired(clientUser)) {
+          setSubModalTitle("Your Free Demo Paper Is Complete!");
+          setSubModalSubtitle(
+            "Loved how fast your paper looked? Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to remove the watermark and download unlimited PDFs."
+          );
+          setSubModalHighlight("monthly");
+        } else {
+          setSubModalTitle("Paid Subscription Required to Download PDF");
+          setSubModalSubtitle(
+            "Only registered educators with an active paid subscription can download examination papers as PDF."
+          );
+          setSubModalHighlight("monthly");
+        }
+        setShowSubModal(true);
+        return;
+      }
+
+      if (clientUser.subscription.planId === "pay_as_you_go" && clientUser.subscription.paperCredits <= 0) {
+        setSubModalTitle("No Paper Credits Left");
+        setSubModalSubtitle(
+          "Your paper credits are depleted. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+        );
+        setSubModalHighlight("standard");
+        setShowSubModal(true);
+        return;
+      }
     }
 
     const sheetEl = document.getElementById("paper-outer-container");
@@ -1575,7 +1597,7 @@ export default function PaperEditorPage() {
     }
   };
 
-  if (!authChecked || (loading && clientUser)) {
+  if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
       <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-slate-700">
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
@@ -1585,8 +1607,8 @@ export default function PaperEditorPage() {
     );
   }
 
-  // LOCKED SCREEN: Shown when user is not logged in
-  if (authChecked && !clientUser) {
+  // LOCKED SCREEN: Shown when user is not logged in (Subscription mode only)
+  if (paywallEnabled && authChecked && !clientUser) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-blue-600/20 via-indigo-600/20 to-teal-500/15 blur-3xl pointer-events-none rounded-full" />
@@ -1724,7 +1746,7 @@ export default function PaperEditorPage() {
   }
 
   // LOCKED PAYWALL SCREEN: Shown when user is logged in on a non-trial FREE account
-  if (clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
+  if (paywallEnabled && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
@@ -1854,19 +1876,21 @@ export default function PaperEditorPage() {
         </div>
       )}
 
-      {/* Free Demo Trial Engagement Banner */}
-      <TrialBanner
-        client={clientUser}
-        contextSubject={subjectTitle}
-        onUpgradeClick={() => {
-          setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
-          setSubModalSubtitle(
-            "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
-          );
-          setSubModalHighlight("monthly");
-          setShowSubModal(true);
-        }}
-      />
+      {/* Free Demo Trial Engagement Banner (Subscription mode only) */}
+      {paywallEnabled && (
+        <TrialBanner
+          client={clientUser}
+          contextSubject={subjectTitle}
+          onUpgradeClick={() => {
+            setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
+            setSubModalSubtitle(
+              "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
+            );
+            setSubModalHighlight("monthly");
+            setShowSubModal(true);
+          }}
+        />
+      )}
 
       {/* =========================================================================
           TOP MODERN PAPER STUDIO COMMAND BAR & RIBBON
@@ -3314,8 +3338,8 @@ export default function PaperEditorPage() {
               <div className="page-frame" />
             )}
 
-            {/* Mandatory Demo Watermark for Free Trial Accounts (Non-Removable) */}
-            {clientUser && !isPaidSubscriber(clientUser) ? (
+            {/* Mandatory Demo Watermark for Free Trial Accounts (Subscription mode only) */}
+            {paywallEnabled && clientUser && !isPaidSubscriber(clientUser) ? (
               <div className="watermark-container print-fixed">
                 <div
                   className="watermark-text"
@@ -4948,6 +4972,11 @@ export default function PaperEditorPage() {
         subtitle={subModalSubtitle}
         highlightPlan={subModalHighlight}
       />
+
+      {/* Print-safe Google AdSense Slot outside A4 canvas */}
+      <div className="no-print print:hidden max-w-5xl mx-auto px-4">
+        <AdSlot slotKey="editor" client={clientUser} />
+      </div>
 
       {/* Interactive Floating Image Editor Toolbar (matching reference #global-img-toolbar) */}
       {imgToolbarPos && (

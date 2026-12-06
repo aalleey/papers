@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { parseRawTextToExam, ExamPaperData, ExamSection, ExamQuestion } from "@/lib/quick-paper-parser";
 import { getUrduTranslation } from "@/lib/urdu-translations";
+import { checkAiRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const CANDIDATE_MODELS = ["gemini-3.8-flash", "gemini-flash-latest"];
 
@@ -218,7 +219,12 @@ export async function POST(req: Request) {
       longCount = 2,
     } = body;
 
-    const ai = getAiClient();
+    const rawAi = getAiClient();
+    const clientIp = getClientIp(req);
+    const rateLimit = rawAi
+      ? checkAiRateLimit(`quick-paper:${clientIp}`, 25, 24 * 60 * 60 * 1000)
+      : { allowed: true, remaining: 0, resetAt: 0 };
+    const ai = rateLimit.allowed ? rawAi : null;
 
     // =========================================================================
     // 1. OCR IMAGE SCANNING
@@ -226,6 +232,13 @@ export async function POST(req: Request) {
     if (action === "ocr") {
       if (!imageBase64) {
         return NextResponse.json({ error: "Missing image data for OCR scan." }, { status: 400 });
+      }
+
+      if (rawAi && !rateLimit.allowed) {
+        return NextResponse.json(
+          { error: "Daily AI OCR limit reached for this IP. Switching to local OCR fallback." },
+          { status: 429 }
+        );
       }
 
       if (!ai) {

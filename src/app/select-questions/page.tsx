@@ -35,6 +35,9 @@ import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import { QuestionCard } from "@/components/select-questions/QuestionCard";
 import { CustomPatternModal } from "@/components/select-questions/CustomPatternModal";
 import { ManualQuestionModal } from "@/components/select-questions/ManualQuestionModal";
+import { isPaywallEnabled } from "@/lib/monetization";
+import { fetchLiveMonetizationMode, useMonetizationMode } from "@/lib/monetization-client";
+import { AdSlot } from "@/components/AdSlot";
 import {
   ChevronUp,
   ChevronDown,
@@ -88,6 +91,7 @@ interface AiTopicSearchResponse {
 
 export default function SelectQuestionsPage() {
   const router = useRouter();
+  const { paywallEnabled } = useMonetizationMode();
 
   // Client authentication & subscription state
   const [clientUser, setClientUser] = useState<ClientUser | null>(null);
@@ -514,10 +518,15 @@ export default function SelectQuestionsPage() {
           setWizardStep("class");
         }
 
-        const authData = await fetchClientMe({ force: true });
+        const [authData, liveMode] = await Promise.all([
+          fetchClientMe({ force: true }),
+          fetchLiveMonetizationMode(),
+        ]);
+        const paywallOn = isPaywallEnabled(liveMode);
         if (authData.client) {
           // If account is on hold pending admin verification (and NOT a Free Demo Trial), redirect
           if (
+            paywallOn &&
             authData.client.subscription?.status !== "trial" &&
             (authData.client.subscription?.status === "pending_verification" ||
               authData.client.isVerified === false)
@@ -536,7 +545,16 @@ export default function SelectQuestionsPage() {
           }
         } else {
           setClientUser(null);
-          setLoading(false);
+          if (!paywallOn) {
+            await loadQuestionsData(undefined, undefined, undefined, !hasDirectChapter);
+            const urlTopic = new URLSearchParams(window.location.search).get("ai_topic");
+            if (urlTopic && urlTopic.trim()) {
+              setAiTopicQuery(urlTopic.trim());
+              handleAiTopicSearch(urlTopic.trim());
+            }
+          } else {
+            setLoading(false);
+          }
         }
       } catch (err) {
         console.error("Failed to check auth state:", err);
@@ -1022,30 +1040,32 @@ export default function SelectQuestionsPage() {
 
   // Navigate to Paper Editor
   const handleGeneratePaper = () => {
-    // 1. Must be logged in / have client session
-    if (!clientUser) {
-      setSubModalTitle("Client Login & Subscription Required");
-      setSubModalSubtitle("Please sign in or select a plan to generate and export board examination papers.");
-      setShowAuthModal(true);
-      return;
-    }
-
-    // 2. Paid Subscription or Active Free Demo Trial Check
-    if (!isPaidSubscriber(clientUser) && !canPrintDemoPaper(clientUser)) {
-      if (isTrialExpired(clientUser)) {
-        setSubModalTitle("Your Free Demo Paper Is Complete!");
-        setSubModalSubtitle(
-          "Ready to remove the watermark and print unlimited papers? Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
-        );
-      } else {
-        setSubModalTitle("Paid Subscription Required");
-        setSubModalSubtitle(
-          "Only registered educators with an active paid subscription can generate papers. Choose Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
-        );
+    if (paywallEnabled) {
+      // 1. Must be logged in / have client session
+      if (!clientUser) {
+        setSubModalTitle("Client Login & Subscription Required");
+        setSubModalSubtitle("Please sign in or select a plan to generate and export board examination papers.");
+        setShowAuthModal(true);
+        return;
       }
-      setSubModalHighlight("monthly");
-      setShowSubModal(true);
-      return;
+
+      // 2. Paid Subscription or Active Free Demo Trial Check
+      if (!isPaidSubscriber(clientUser) && !canPrintDemoPaper(clientUser)) {
+        if (isTrialExpired(clientUser)) {
+          setSubModalTitle("Your Free Demo Paper Is Complete!");
+          setSubModalSubtitle(
+            "Ready to remove the watermark and print unlimited papers? Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+          );
+        } else {
+          setSubModalTitle("Paid Subscription Required");
+          setSubModalSubtitle(
+            "Only registered educators with an active paid subscription can generate papers. Choose Per Subject (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo)."
+          );
+        }
+        setSubModalHighlight("monthly");
+        setShowSubModal(true);
+        return;
+      }
     }
 
     const selectedList: Question[] = [];
@@ -1144,7 +1164,7 @@ export default function SelectQuestionsPage() {
     router.push("/paper-editor");
   };
 
-  if (!authChecked || (loading && clientUser)) {
+  if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-white">
         <div className="relative">
@@ -1165,9 +1185,9 @@ export default function SelectQuestionsPage() {
   }
 
   // =========================================================================
-  // LOCKED PORTAL SCREEN: Shown when user is not logged in
+  // LOCKED PORTAL SCREEN: Shown when user is not logged in (Subscription mode only)
   // =========================================================================
-  if (authChecked && !clientUser) {
+  if (paywallEnabled && authChecked && !clientUser) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
         {/* Glow ambient background effects */}
@@ -1305,7 +1325,7 @@ export default function SelectQuestionsPage() {
   // LOCKED PAYWALL SCREEN: Shown when user is logged in on a non-trial FREE account
   // (Only registered users with a paid subscription or active trial are eligible)
   // =========================================================================
-  if (authChecked && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
+  if (paywallEnabled && authChecked && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
@@ -1420,19 +1440,21 @@ export default function SelectQuestionsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-28 selection:bg-emerald-600 selection:text-white">
-      {/* Free Demo Trial Engagement Banner */}
-      <TrialBanner
-        client={clientUser}
-        contextSubject={currentSubject?.name}
-        onUpgradeClick={() => {
-          setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
-          setSubModalSubtitle(
-            "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
-          );
-          setSubModalHighlight("monthly");
-          setShowSubModal(true);
-        }}
-      />
+      {/* Free Demo Trial Engagement Banner (Subscription mode only) */}
+      {paywallEnabled && (
+        <TrialBanner
+          client={clientUser}
+          contextSubject={currentSubject?.name}
+          onUpgradeClick={() => {
+            setSubModalTitle("Remove Watermark & Unlock Unlimited Papers");
+            setSubModalSubtitle(
+              "Choose Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for clean PDFs, editable Word (.docx), Answer Keys, and OMR Bubble Sheets."
+            );
+            setSubModalHighlight("monthly");
+            setShowSubModal(true);
+          }}
+        />
+      )}
 
       {/* =========================================================================
           TOP STUDIO COMMAND BAR
@@ -1540,16 +1562,18 @@ export default function SelectQuestionsPage() {
                 <div className="hidden md:flex items-center gap-1.5">
                   <button
                     onClick={() => {
-                      if (!clientUser) {
-                        setShowAuthModal(true);
-                        return;
-                      }
-                      if (!clientUser.subscription.canAutoBoardPattern) {
-                        setSubModalTitle("Auto Board Pattern Generator is Locked");
-                        setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
-                        setSubModalHighlight("standard");
-                        setShowSubModal(true);
-                        return;
+                      if (paywallEnabled) {
+                        if (!clientUser) {
+                          setShowAuthModal(true);
+                          return;
+                        }
+                        if (!clientUser.subscription.canAutoBoardPattern) {
+                          setSubModalTitle("Auto Board Pattern Generator is Locked");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
+                          setSubModalHighlight("standard");
+                          setShowSubModal(true);
+                          return;
+                        }
                       }
                       setShowBlueprintModal(true);
                     }}
@@ -1558,21 +1582,23 @@ export default function SelectQuestionsPage() {
                   >
                     <Award className="w-3.5 h-3.5" />
                     <span>Board Blueprint</span>
-                    {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
+                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
                   </button>
 
                   <button
                     onClick={() => {
-                      if (!clientUser) {
-                        setShowAuthModal(true);
-                        return;
-                      }
-                      if (!clientUser.subscription.canAutoBoardPattern) {
-                        setSubModalTitle("Auto Board Pattern Generator is Locked");
-                        setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
-                        setSubModalHighlight("standard");
-                        setShowSubModal(true);
-                        return;
+                      if (paywallEnabled) {
+                        if (!clientUser) {
+                          setShowAuthModal(true);
+                          return;
+                        }
+                        if (!clientUser.subscription.canAutoBoardPattern) {
+                          setSubModalTitle("Auto Board Pattern Generator is Locked");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
+                          setSubModalHighlight("standard");
+                          setShowSubModal(true);
+                          return;
+                        }
                       }
                       applyCustomPattern(10, 5, 2);
                     }}
@@ -1581,7 +1607,7 @@ export default function SelectQuestionsPage() {
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>Auto Pick</span>
-                    {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
+                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
                   </button>
 
                   <button
@@ -1677,16 +1703,18 @@ export default function SelectQuestionsPage() {
           <div className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 bg-slate-50/95 border-b border-slate-100">
             <button
               onClick={() => {
-                if (!clientUser) {
-                  setShowAuthModal(true);
-                  return;
-                }
-                if (!clientUser.subscription.canAutoBoardPattern) {
-                  setSubModalTitle("Auto Board Pattern Generator is Locked");
-                  setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
-                  setSubModalHighlight("standard");
-                  setShowSubModal(true);
-                  return;
+                if (paywallEnabled) {
+                  if (!clientUser) {
+                    setShowAuthModal(true);
+                    return;
+                  }
+                  if (!clientUser.subscription.canAutoBoardPattern) {
+                    setSubModalTitle("Auto Board Pattern Generator is Locked");
+                    setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
+                    setSubModalHighlight("standard");
+                    setShowSubModal(true);
+                    return;
+                  }
                 }
                 setShowBlueprintModal(true);
               }}
@@ -1694,21 +1722,23 @@ export default function SelectQuestionsPage() {
             >
               <Award className="w-3.5 h-3.5" />
               <span>Board Blueprint</span>
-              {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
+              {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
             </button>
 
             <button
               onClick={() => {
-                if (!clientUser) {
-                  setShowAuthModal(true);
-                  return;
-                }
-                if (!clientUser.subscription.canAutoBoardPattern) {
-                  setSubModalTitle("Auto Board Pattern Generator is Locked");
-                  setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
-                  setSubModalHighlight("standard");
-                  setShowSubModal(true);
-                  return;
+                if (paywallEnabled) {
+                  if (!clientUser) {
+                    setShowAuthModal(true);
+                    return;
+                  }
+                  if (!clientUser.subscription.canAutoBoardPattern) {
+                    setSubModalTitle("Auto Board Pattern Generator is Locked");
+                    setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) for automatic board selection.");
+                    setSubModalHighlight("standard");
+                    setShowSubModal(true);
+                    return;
+                  }
                 }
                 applyCustomPattern(10, 5, 2);
               }}
@@ -1777,16 +1807,18 @@ export default function SelectQuestionsPage() {
                       type="checkbox"
                       checked={patternMode === "board"}
                       onChange={() => {
-                        if (!clientUser) {
-                          setShowAuthModal(true);
-                          return;
-                        }
-                        if (!clientUser.subscription.canAutoBoardPattern) {
-                          setSubModalTitle("Auto Board Pattern Generator is Locked");
-                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers with Board patterns.");
-                          setSubModalHighlight("monthly");
-                          setShowSubModal(true);
-                          return;
+                        if (paywallEnabled) {
+                          if (!clientUser) {
+                            setShowAuthModal(true);
+                            return;
+                          }
+                          if (!clientUser.subscription.canAutoBoardPattern) {
+                            setSubModalTitle("Auto Board Pattern Generator is Locked");
+                            setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers with Board patterns.");
+                            setSubModalHighlight("monthly");
+                            setShowSubModal(true);
+                            return;
+                          }
                         }
                         setPatternMode(patternMode === "board" ? null : "board");
                         if (patternMode !== "board") {
@@ -1798,7 +1830,7 @@ export default function SelectQuestionsPage() {
                       className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
                     />
                     <span>Board</span>
-                    {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
+                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
                   </label>
 
                   <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-950 select-none">
@@ -1806,16 +1838,18 @@ export default function SelectQuestionsPage() {
                       type="checkbox"
                       checked={patternMode === "auto"}
                       onChange={() => {
-                        if (!clientUser) {
-                          setShowAuthModal(true);
-                          return;
-                        }
-                        if (!clientUser.subscription.canAutoBoardPattern) {
-                          setSubModalTitle("Auto Pattern Selection is Locked");
-                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers automatically.");
-                          setSubModalHighlight("monthly");
-                          setShowSubModal(true);
-                          return;
+                        if (paywallEnabled) {
+                          if (!clientUser) {
+                            setShowAuthModal(true);
+                            return;
+                          }
+                          if (!clientUser.subscription.canAutoBoardPattern) {
+                            setSubModalTitle("Auto Pattern Selection is Locked");
+                            setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers automatically.");
+                            setSubModalHighlight("monthly");
+                            setShowSubModal(true);
+                            return;
+                          }
                         }
                         setPatternMode(patternMode === "auto" ? null : "auto");
                         if (patternMode !== "auto") applyCustomPattern(10, 5, 2);
@@ -3477,6 +3511,11 @@ export default function SelectQuestionsPage() {
           setShowAuthModal(false);
         }}
       />
+
+      {/* Print-safe Google AdSense Banner */}
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 mt-4">
+        <AdSlot slotKey="banner" client={clientUser} />
+      </div>
 
       {/* Subscription Plans Modal */}
       <SubscriptionModal

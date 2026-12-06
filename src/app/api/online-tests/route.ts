@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentClient, getCurrentUser } from "@/lib/auth";
 import { canPrintDemoPaper, isPaidSubscriber } from "@/lib/types";
 import { onlineTestsDb } from "@/lib/online-tests";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Login required." }, { status: 401 });
   }
 
+  const paywallEnabled = await isServerPaywallEnabled();
+
   if (
+    paywallEnabled &&
     client &&
     !admin &&
     (client.subscription.status === "pending_verification" || client.isVerified === false)
@@ -61,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   const isPaid = isPaidSubscriber(client, admin);
   const isDemo = client ? canPrintDemoPaper(client) : false;
-  if (client && !isPaid && !isDemo) {
+  if (paywallEnabled && client && !isPaid && !isDemo) {
     return NextResponse.json(
       { error: "Active subscription or demo trial required to publish online tests.", requireSubscription: true },
       { status: 403 }

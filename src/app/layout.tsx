@@ -246,14 +246,22 @@ const rootJsonLd = {
       ],
       "offers": {
         "@type": "AggregateOffer",
-        "lowPrice": "500",
+        "lowPrice": "0",
         "highPrice": "1000",
         "priceCurrency": "PKR",
-        "offerCount": "2",
+        "offerCount": "3",
         "offers": [
           {
             "@type": "Offer",
-            "name": "Per Subject Unlimited Plan",
+            "name": "Free Online Paper Maker (Ad-Supported)",
+            "price": "0",
+            "priceCurrency": "PKR",
+            "availability": "https://schema.org/InStock",
+            "url": `${siteUrl}/select-questions`,
+          },
+          {
+            "@type": "Offer",
+            "name": "Per Subject Unlimited Plan (Ad-Free)",
             "price": "500",
             "priceCurrency": "PKR",
             "availability": "https://schema.org/InStock",
@@ -261,7 +269,7 @@ const rootJsonLd = {
           },
           {
             "@type": "Offer",
-            "name": "All Papers Monthly Unlimited Plan",
+            "name": "All Papers Monthly Unlimited Plan (Ad-Free)",
             "price": "1000",
             "priceCurrency": "PKR",
             "availability": "https://schema.org/InStock",

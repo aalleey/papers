@@ -7,6 +7,7 @@ import {
 } from "@/lib/types";
 import { sendWelcomeEmail } from "@/lib/email";
 import { db } from "@/lib/db";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 
 function sanitizeAcquisition(raw: unknown): AcquisitionInfo | null {
   if (!raw || typeof raw !== "object") return null;
@@ -109,6 +110,21 @@ export async function POST(req: NextRequest) {
 
     if (isTrialSignup) {
       const trialSub = getTrialPermissions();
+      const paywallEnabled = await isServerPaywallEnabled();
+      const freeSub = paywallEnabled
+        ? trialSub
+        : {
+            ...trialSub,
+            status: "active" as const,
+            planId: "free" as const,
+            planName: "Free Educator (Ad-Supported)",
+            expiresAt: null,
+            paperCredits: 999999,
+            canAccessAllClasses: true,
+            canUnlimitedExport: true,
+            canCustomBranding: true,
+            canAutoBoardPattern: true,
+          };
       const client = await createClientSession({
         email: String(email).trim(),
         fullName: String(fullName).trim(),
@@ -116,7 +132,7 @@ export async function POST(req: NextRequest) {
         phone: resolvedPhone,
         password: password || null,
         planId: "free",
-        subscription: trialSub,
+        subscription: freeSub,
         acquisition,
         leadFollowUp: {
           stage: "new",
