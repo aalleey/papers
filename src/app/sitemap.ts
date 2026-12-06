@@ -6,15 +6,17 @@ import { SEO_BOARDS, SEO_CLASSES, SEO_SUBJECTS } from "@/lib/seo/seoData";
 import { UPDATE_POSTS } from "@/lib/seo/updates-data";
 import { SITE_URL } from "@/lib/site-url";
 
+const STATIC_LAST_MOD = new Date("2026-12-06T00:00:00.000Z");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
-  const now = new Date();
   const ogImage = `${baseUrl}/opengraph-image`;
 
   const notesRoutes: Array<{
     path: string;
     changeFrequency: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
     priority: number;
+    lastModified?: Date;
   }> = [{ path: "/notes", changeFrequency: "daily", priority: 0.92 }];
 
   try {
@@ -43,11 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     path: string;
     changeFrequency: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
     priority: number;
+    lastModified?: Date;
   }> = [
     { path: "", changeFrequency: "daily", priority: 1.0 },
     { path: "/select-questions", changeFrequency: "daily", priority: 0.95 },
     { path: "/quick-paper", changeFrequency: "daily", priority: 0.95 },
-    { path: "/paper-editor", changeFrequency: "weekly", priority: 0.9 },
     { path: "/paper-maker", changeFrequency: "weekly", priority: 0.9 },
     { path: "/punjab-smart-syllabus-2027", changeFrequency: "daily", priority: 0.96 },
     { path: "/paper-generator", changeFrequency: "weekly", priority: 0.94 },
@@ -87,6 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: `/updates/${p.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.88,
+      lastModified: new Date(p.dateModified || p.datePublished || STATIC_LAST_MOD),
     })),
     { path: "/smart-syllabus", changeFrequency: "daily", priority: 0.95 },
     ...SMART_SYLLABUS_SUBJECTS.map((s) => ({
@@ -95,8 +98,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.92,
     })),
     { path: "/pricing", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/register", changeFrequency: "monthly", priority: 0.75 },
-    { path: "/login", changeFrequency: "monthly", priority: 0.65 },
     ...SEO_LANDINGS.map((l) => ({
       path: `/paper-maker/${l.slug}`,
       changeFrequency: "weekly" as const,
@@ -105,11 +106,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...notesRoutes,
   ];
 
-  return routes.map((route) => {
+  const seenPaths = new Set<string>();
+  const uniqueRoutes = routes.filter((route) => {
+    if (seenPaths.has(route.path)) return false;
+    seenPaths.add(route.path);
+    return true;
+  });
+
+  return uniqueRoutes.map((route) => {
     const fullUrl = `${baseUrl}${route.path}`;
     return {
       url: fullUrl,
-      lastModified: now,
+      lastModified: route.lastModified || STATIC_LAST_MOD,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
       images: [ogImage],

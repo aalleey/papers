@@ -1995,7 +1995,7 @@ export default function QuickPaperPage() {
   };
 
   return (
-    <div className="min-h-screen print:min-h-0 print:h-auto bg-slate-100 print:bg-white text-slate-900 flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-[100dvh] w-full overflow-x-clip print:overflow-visible print:min-h-0 print:h-auto bg-slate-100 print:bg-white text-slate-900 flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="no-print fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold border border-white/15 flex items-center gap-2 animate-in fade-in">
@@ -2007,73 +2007,75 @@ export default function QuickPaperPage() {
       {/* =====================================================================
           TOP 3D LIQUID GLASS COMMAND HEADER
           ===================================================================== */}
-      <header className="no-print sticky top-0 z-40 bg-gradient-to-b from-white/85 via-white/75 to-white/85 backdrop-blur-2xl saturate-150 border-b border-white/90 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.1),0_4px_0_0_rgba(226,232,240,0.85),inset_0_2px_2px_0_#ffffff] px-3 sm:px-6 py-2.5">
-        <div className="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Back Navigation + Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link
-              href="/select-questions"
-              className="p-2 rounded-xl bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 shadow-2xs transition-all shrink-0"
-              title="Back to Question Bank"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
+      <header className="no-print sticky top-0 z-40 bg-gradient-to-b from-white/90 via-white/80 to-white/90 backdrop-blur-2xl saturate-150 border-b border-white/90 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.1),0_4px_0_0_rgba(226,232,240,0.85),inset_0_2px_2px_0_#ffffff] px-3 sm:px-6 py-2.5">
+        <div className="max-w-[1800px] mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+          {/* Top Row on Mobile/Tablet: Back + Brand + Compact View Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <Link
+                href="/select-questions"
+                className="p-2 rounded-xl bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 shadow-2xs transition-all shrink-0"
+                title="Back to Question Bank"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </Link>
 
-            <BrandEmblem size="sm" />
+              <BrandEmblem size="sm" />
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
-                  Quick Paper AI Studio
-                </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <Sparkles className="w-3 h-3 text-emerald-600" />
-                  AI + OCR + Live Print
-                </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
+                    Quick Paper AI Studio
+                  </h1>
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                    <Sparkles className="w-3 h-3 text-emerald-600" />
+                    AI + OCR + Live Print
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold text-slate-500 truncate hidden md:block">
+                  {paperData.sections.length} Sections &bull; {totalQuestionsCount} Questions &bull;{" "}
+                  {paperData.totalMarks} Marks ({paperLanguageMode})
+                </p>
               </div>
-              <p className="text-[11px] font-semibold text-slate-500 truncate hidden md:block">
-                {paperData.sections.length} Sections &bull; {totalQuestionsCount} Questions &bull;{" "}
-                {paperData.totalMarks} Marks ({paperLanguageMode})
-              </p>
+            </div>
+
+            {/* Center: Workspace View Switcher (Split / Editor / Preview) */}
+            <div className="grid grid-cols-3 sm:inline-flex items-center bg-slate-200/80 p-1 rounded-xl border border-slate-300/70 shadow-inner w-full sm:w-auto">
+              <button
+                onClick={() => setActiveTab("input")}
+                className={`px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold rounded-lg transition-all cursor-pointer whitespace-nowrap text-center ${
+                  activeTab === "input"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                AI &amp; Text
+              </button>
+              <button
+                onClick={() => setActiveTab("split")}
+                className={`px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold rounded-lg transition-all cursor-pointer whitespace-nowrap text-center ${
+                  activeTab === "split"
+                    ? "bg-white text-emerald-700 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Split Studio
+              </button>
+              <button
+                onClick={() => setActiveTab("preview")}
+                className={`px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold rounded-lg transition-all cursor-pointer whitespace-nowrap text-center ${
+                  activeTab === "preview"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Print Sheet
+              </button>
             </div>
           </div>
 
-          {/* Center: Workspace View Switcher (Split / Editor / Preview) */}
-          <div className="flex items-center bg-slate-200/80 p-1 rounded-xl border border-slate-300/70 shadow-inner">
-            <button
-              onClick={() => setActiveTab("input")}
-              className={`px-2.5 sm:px-3.5 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
-                activeTab === "input"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              AI &amp; Text
-            </button>
-            <button
-              onClick={() => setActiveTab("split")}
-              className={`px-2.5 sm:px-3.5 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
-                activeTab === "split"
-                  ? "bg-white text-emerald-700 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Split Studio
-            </button>
-            <button
-              onClick={() => setActiveTab("preview")}
-              className={`px-2.5 sm:px-3.5 py-1.5 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
-                activeTab === "preview"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Print Sheet
-            </button>
-          </div>
-
           {/* Right: Add Section Modal Button, Templates, Logo, Edit, Word & Print */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => openAddSectionModal("new_section")}
@@ -2648,7 +2650,7 @@ export default function QuickPaperPage() {
                     value={topicPrompt}
                     onChange={(e) => setTopicPrompt(e.target.value)}
                     placeholder="e.g., 10th Computer Ch 2 User Interaction, or 9th Physics Kinematics..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-200/90 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
+                    className="flex-1 px-3 py-2 rounded-xl bg-white border border-emerald-200/90 text-base sm:text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
                   />
                   <button
                     type="submit"
@@ -2867,13 +2869,17 @@ export default function QuickPaperPage() {
                   const p = parseRawTextToExam(val);
                   setPaperData((prev) => ({
                     ...p,
-                    institutionName: prev.institutionName || p.institutionName,
-                    subject: prev.subject || p.subject,
+                    institutionName: p.hasExplicitInstitution
+                      ? p.institutionName
+                      : prev.institutionName || p.institutionName,
+                    subject: p.hasExplicitSubject ? p.subject : prev.subject || p.subject,
+                    grade: p.hasExplicitGrade ? p.grade : prev.grade || p.grade,
+                    timeAllowed: p.hasExplicitTime ? p.timeAllowed : prev.timeAllowed || p.timeAllowed,
                     totalMarks: p.totalMarks || prev.totalMarks,
                   }));
                 }}
                 placeholder="Paste or type your exam questions here (English, Urdu, or Bilingual with 'English | اردو'). Everything converts live onto the A4 examination sheet..."
-                className="w-full flex-1 min-h-[300px] bg-white border border-slate-300/90 rounded-2xl p-3.5 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner"
+                className="w-full flex-1 min-h-[260px] sm:min-h-[300px] bg-white border border-slate-300/90 rounded-2xl p-3.5 text-slate-900 placeholder:text-slate-400 text-base sm:text-sm font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
@@ -3123,10 +3129,10 @@ export default function QuickPaperPage() {
                 </div>
               </div>
             ) : (
-              <div className="w-full pb-6 print:overflow-visible print:pb-0 flex justify-center">
+              <div className="w-full overflow-x-auto pb-6 print:overflow-visible print:pb-0 flex justify-start sm:justify-center">
                 <div
                   id="printable-paper"
-                  className="w-full min-w-0 max-w-[210mm] print:w-full print:max-w-full print:min-w-0"
+                  className="w-full min-w-[300px] max-w-[210mm] print:w-full print:max-w-full print:min-w-0"
                 >
                   {renderPaperContent(1)}
                 </div>

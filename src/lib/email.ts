@@ -1,12 +1,11 @@
 import nodemailer from "nodemailer";
 import { ClientUser, EmailRecord } from "./types";
 import { db } from "./db";
+import { SITE_URL } from "./site-url";
 
 // Base Site URL for clickable email CTA links
 function getBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`;
-  return "https://paperwala.world";
+  return SITE_URL;
 }
 
 /**
