@@ -66,6 +66,9 @@ function writeDiskSettings(settings: MonetizationSettings): void {
   }
 }
 
+const SETTINGS_CLIENT_ID = "__system_site_settings__";
+const SETTINGS_CLIENT_ENV = "system_settings";
+
 export async function getMonetizationSettings(): Promise<MonetizationSettings> {
   const now = Date.now();
   const cached = globalForSiteSettings.__pwMonetizationCache;
@@ -89,6 +92,30 @@ export async function getMonetizationSettings(): Promise<MonetizationSettings> {
             mode: parseMonetizationMode(val.mode),
             updatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
             updatedBy: typeof data.updated_by === "string" ? data.updated_by : null,
+          };
+          globalForSiteSettings.__pwMonetizationCache = {
+            settings,
+            expiresAt: now + CACHE_TTL_MS,
+          };
+          return settings;
+        }
+      }
+
+      // Fallback: check reserved system row in public.clients if site_settings table is not migrated yet
+      const { data: clientRow, error: clientErr } = await supabase
+        .from("clients")
+        .select("subscription, updated_at")
+        .eq("id", SETTINGS_CLIENT_ID)
+        .maybeSingle();
+
+      if (!clientErr && clientRow?.subscription && typeof clientRow.subscription === "object") {
+        const sub = clientRow.subscription as Record<string, unknown>;
+        const mon = sub.monetization as Record<string, unknown> | undefined;
+        if (mon && typeof mon.mode === "string") {
+          const settings: MonetizationSettings = {
+            mode: parseMonetizationMode(mon.mode),
+            updatedAt: typeof mon.updatedAt === "string" ? mon.updatedAt : (typeof clientRow.updated_at === "string" ? clientRow.updated_at : null),
+            updatedBy: typeof mon.updatedBy === "string" ? mon.updatedBy : null,
           };
           globalForSiteSettings.__pwMonetizationCache = {
             settings,
@@ -140,7 +167,19 @@ export async function setMonetizationSettings(
         { onConflict: "key" }
       );
       if (error) {
-        console.warn("Supabase site_settings upsert fallback:", error.message);
+        console.warn("Supabase site_settings upsert fallback to clients store:", error.message);
+        await supabase.from("clients").upsert(
+          {
+            id: SETTINGS_CLIENT_ID,
+            email: "system-settings@paperwala.internal",
+            full_name: "System Settings",
+            role: "system",
+            environment: SETTINGS_CLIENT_ENV,
+            subscription: { monetization: settings },
+            updated_at: nowIso,
+          },
+          { onConflict: "id" }
+        );
       }
     }
   } catch (err) {

@@ -51,8 +51,10 @@ const ClientAuthModal = dynamic(
   { ssr: false }
 );
 import { AdSlot } from "@/components/AdSlot";
+import { useMonetizationMode } from "@/lib/monetization-client";
 
 export default function Home() {
+  const { paywallEnabled } = useMonetizationMode();
   const [clientUser, setClientUser] = useState<ClientUser | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -360,8 +362,14 @@ export default function Home() {
                       </span>
                     </div>
                   </div>
-                  <span className="text-[11px] font-black text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/80">
-                    Paid Subscription Required
+                  <span
+                    className={`text-[11px] font-black px-3 py-1 rounded-full border ${
+                      paywallEnabled
+                        ? "text-amber-800 bg-amber-50 border-amber-200/80"
+                        : "text-emerald-800 bg-emerald-50 border-emerald-200/80"
+                    }`}
+                  >
+                    {paywallEnabled ? "Paid Subscription Required" : "100% Free • Ad-Supported"}
                   </span>
                 </div>
 
@@ -400,7 +408,11 @@ export default function Home() {
                   <div className="flex items-center gap-2 text-xs text-slate-600">
                     <Crown className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
-                      {clientUser
+                      {!paywallEnabled
+                        ? clientUser && isPaidSubscriber(clientUser)
+                          ? `Active Plan: ${clientUser.subscription.planName} (Ad-Free)`
+                          : "100% Free Paper Generation • Unlimited PDF & Word (.docx)"
+                        : clientUser
                         ? isPaidSubscriber(clientUser)
                           ? `Active Plan: ${clientUser.subscription.planName}`
                           : `Current: ${clientUser.subscription.planName} (Paid subscription required to generate)`
@@ -408,28 +420,26 @@ export default function Home() {
                     </span>
                   </div>
 
-                  {clientUser ? (
-                    isPaidSubscriber(clientUser) ? (
-                      <Link
-                        href="/select-questions"
-                        id="hero-generate-paper-btn"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-700/25 transition-all"
-                      >
-                        <Zap className="w-4 h-4 fill-white" />
-                        <span>Open Paper Generator</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                    ) : (
-                      <Link
-                        href="/pricing"
-                        id="hero-upgrade-plan-btn"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-700/25 transition-all"
-                      >
-                        <Crown className="w-4 h-4 fill-white" />
-                        <span>Subscribe (From Rs. 500/mo)</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                    )
+                  {!paywallEnabled || (clientUser && isPaidSubscriber(clientUser)) ? (
+                    <Link
+                      href="/select-questions"
+                      id="hero-generate-paper-btn"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-700/25 transition-all"
+                    >
+                      <Zap className="w-4 h-4 fill-white" />
+                      <span>Open Paper Generator</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  ) : clientUser ? (
+                    <Link
+                      href="/pricing"
+                      id="hero-upgrade-plan-btn"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-700/25 transition-all"
+                    >
+                      <Crown className="w-4 h-4 fill-white" />
+                      <span>Subscribe (From Rs. 500/mo)</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                   ) : (
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <Link

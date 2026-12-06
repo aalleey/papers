@@ -26,6 +26,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ClassItem, Course, Subject } from "@/lib/types";
 import { captureAttributionFromWindow, getStoredAttribution } from "@/lib/attribution";
 import { invalidateClientMeCache } from "@/lib/client-auth-cache";
+import { useMonetizationMode } from "@/lib/monetization-client";
 import {
   PaymentQr,
   OFFICIAL_WHATSAPP,
@@ -34,6 +35,8 @@ import {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { mode: monetizationMode, paywallEnabled } = useMonetizationMode();
+  const isAdsFreeMode = monetizationMode === "ads" || !paywallEnabled;
 
   // Step 1: Registration Form State
   const [step, setStep] = useState<"register" | "payment">("register");
@@ -157,7 +160,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
 
-    if (selectedPlan === "per_subject" && selectedSubjectIds.length === 0) {
+    if (monetizationMode !== "ads" && selectedPlan === "per_subject" && selectedSubjectIds.length === 0) {
       setError("Please select at least 1 subject for the Per Subject Unlimited plan (Rs. 500/subject).");
       return;
     }
@@ -165,7 +168,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const isTrial = selectedPlan === "trial";
+      const isTrial = monetizationMode === "ads" || selectedPlan === "trial";
       const res = await fetch("/api/auth/client/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -304,7 +307,7 @@ export default function RegisterPage() {
 
         {/* Multi-step Progress Indicator in Liquid Glass Capsule */}
         <div className="pt-2 sm:pt-3 flex items-center justify-center">
-          {selectedPlan === "trial" ? (
+          {selectedPlan === "trial" || isAdsFreeMode ? (
             <div className="inline-flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] max-w-full">
               <div className="flex items-center gap-1.5">
                 <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-black bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]">
@@ -322,7 +325,7 @@ export default function RegisterPage() {
                   2
                 </div>
                 <span className="text-[11px] sm:text-xs font-bold text-emerald-800">
-                  1 Free Sample Paper
+                  {isAdsFreeMode ? "Unlimited Free Papers" : "1 Free Sample Paper"}
                 </span>
               </div>
             </div>
@@ -403,17 +406,39 @@ export default function RegisterPage() {
             <>
               <div className="relative">
                 <h2 className="text-xl font-black text-slate-900 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
-                  {selectedPlan === "trial" ? "Start Your Free Demo Trial" : "Educator Registration"}
+                  {isAdsFreeMode
+                    ? "Create Your Free Educator Account"
+                    : selectedPlan === "trial"
+                    ? "Start Your Free Demo Trial"
+                    : "Educator Registration"}
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5 font-medium">
-                  {selectedPlan === "trial"
+                  {isAdsFreeMode
+                    ? "100% Free Unlimited Access — All classes, subjects, PDF print, and Word (.docx) export unlocked."
+                    : selectedPlan === "trial"
                     ? "Create 1 free sample paper across any class & subject with your own school header — no payment required now."
                     : `Register your account, then get payment details & instant activation via WhatsApp (${OFFICIAL_WHATSAPP}).`}
                 </p>
               </div>
 
               {/* Liquid Glass Plan Picker */}
-              <div className="relative p-3.5 rounded-2xl bg-slate-900/[0.04] backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_5px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] space-y-2.5">
+              {isAdsFreeMode ? (
+                <div className="relative p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 shadow-2xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-black text-xs text-emerald-950">
+                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>100% Free Unlimited Paper Maker</span>
+                    </span>
+                    <span className="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                      Rs. 0 • Unlocked
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-emerald-800 leading-snug">
+                    No subscription or payment required. Generate unlimited papers across all classes &amp; subjects with custom school branding, PDF, and Word (.docx) export.
+                  </p>
+                </div>
+              ) : (
+                <div className="relative p-3.5 rounded-2xl bg-slate-900/[0.04] backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_5px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] space-y-2.5">
                 <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
                   Choose How to Start:
                 </label>
@@ -534,6 +559,7 @@ export default function RegisterPage() {
                   </div>
                 )}
               </div>
+              )}
 
               <form onSubmit={handleRegister} className="relative space-y-4 text-xs sm:text-sm">
                 <div>
@@ -632,6 +658,8 @@ export default function RegisterPage() {
                     <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(6,95,70,0.6)]">
                       {loading
                         ? "Processing..."
+                        : isAdsFreeMode
+                        ? "Create Free Account & Start Making Papers"
                         : selectedPlan === "trial"
                         ? "Start Free Demo & Create Paper"
                         : "Continue to QR Payment"}

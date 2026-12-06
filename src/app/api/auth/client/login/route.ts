@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearAdminSession, createClientSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { isServerPaywallEnabled } from "@/lib/site-settings";
 
 export async function POST(req: NextRequest) {
   try {
@@ -116,10 +117,13 @@ export async function POST(req: NextRequest) {
       isVerified: existing.isVerified,
     });
 
+    const paywallEnabled = await isServerPaywallEnabled();
+
     return NextResponse.json({
       success: true,
       client,
       isPendingVerification:
+        paywallEnabled &&
         existing.subscription.status !== "trial" &&
         (existing.subscription.status === "pending_verification" || existing.isVerified === false),
     });

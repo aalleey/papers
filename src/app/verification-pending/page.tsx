@@ -17,6 +17,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ClientUser } from "@/lib/types";
+import { isPaywallEnabled } from "@/lib/monetization";
+import { fetchLiveMonetizationMode } from "@/lib/monetization-client";
 import {
   PaymentQr,
   OFFICIAL_WHATSAPP,
@@ -35,7 +37,15 @@ export default function VerificationPendingPage() {
     else setChecking(true);
 
     try {
-      const res = await fetch("/api/auth/client/me");
+      const [res, liveMode] = await Promise.all([
+        fetch("/api/auth/client/me"),
+        fetchLiveMonetizationMode(),
+      ]);
+      if (!isPaywallEnabled(liveMode)) {
+        router.push("/select-questions");
+        router.refresh();
+        return;
+      }
       const data = await res.json();
       if (data.client) {
         setClient(data.client);

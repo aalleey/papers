@@ -596,7 +596,7 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-4 pb-8 min-w-0">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -659,8 +659,8 @@ export default function AdminUsersPage() {
         </div>
 
         <div className="relative flex flex-wrap items-center gap-2 shrink-0 w-full xl:w-auto pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
-          {/* View Mode Toggle (Desktop) */}
-          <div className="hidden lg:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+          {/* View Mode Toggle (md+) */}
+          <div className="hidden md:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
             <button
               type="button"
               onClick={() => setViewMode("table")}
@@ -669,10 +669,10 @@ export default function AdminUsersPage() {
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
-              title="High-Density Table View"
+              title="Zero-Scroll Full-Data Rows View"
             >
               <Table2 className="w-3.5 h-3.5" />
-              <span>Table</span>
+              <span>Rows</span>
             </button>
             <button
               type="button"
@@ -980,9 +980,33 @@ export default function AdminUsersPage() {
       </div>
 
       {/* =====================================================================
-          4. RICH USER PROFILES DIRECTORY (CARDS & ENTERPRISE GLASS TABLE)
+          4. RICH USER PROFILES DIRECTORY (ZERO-SCROLL ROWS & CARDS)
           ===================================================================== */}
-      <div className="bg-gradient-to-b from-white/85 via-white/80 to-white/90 backdrop-blur-2xl rounded-3xl border border-white/95 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12),0_4px_0_0_rgba(203,213,225,0.65),inset_0_1px_1px_#ffffff] overflow-hidden">
+      <div className="bg-gradient-to-b from-white/85 via-white/80 to-white/90 backdrop-blur-2xl rounded-3xl border border-white/95 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12),0_4px_0_0_rgba(203,213,225,0.65),inset_0_1px_1px_#ffffff] overflow-hidden min-w-0">
+        {/* Directory Header Strip */}
+        <div className="px-4 sm:px-5 py-3 bg-slate-900/[0.03] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <Users className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Showing <strong className="font-black text-slate-900 tabular-nums">{clients.length}</strong> of{" "}
+              <strong className="font-black text-slate-900 tabular-nums">{stats.total}</strong> educators
+            </span>
+          </div>
+          {(searchTerm || filterPlan !== "all" || filterStatus !== "all") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm("");
+                setFilterPlan("all");
+                setFilterStatus("all");
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition-colors cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+              <span>Reset Filters</span>
+            </button>
+          )}
+        </div>
         {loading ? (
           <div className="py-24 text-center text-slate-400 space-y-3">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto text-emerald-600" />
@@ -1015,736 +1039,755 @@ export default function AdminUsersPage() {
         ) : (
           <>
             {/* ===============================================================
-                A. RICH GLASS PROFILE CARDS (< lg OR when viewMode === 'cards')
+                A. RICH GLASS PROFILE CARDS (when viewMode === 'cards')
                 =============================================================== */}
-            <div
-              className={`${
-                viewMode === "cards" ? "grid" : "lg:hidden grid"
-              } grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4 p-3.5 sm:p-5 bg-gradient-to-b from-slate-50/40 to-white/40`}
-            >
-              {clients.map((c) => {
-                const planMeta = PLAN_METADATA[c.subscription.planId] || {
-                  name: c.subscription.planName || c.subscription.planId,
-                  priceFormatted: "Custom",
-                };
-                const isPending =
-                  c.subscription.status !== "trial" &&
-                  (c.subscription.status === "pending_verification" || c.isVerified === false);
-                const isSuspended = c.subscription.status === "suspended";
-                const isExpired = c.subscription.status === "expired";
-                const ps = c.paperStats || {
-                  totalPapers: 0,
-                  papersThisMonth: 0,
-                  papersThisWeek: 0,
-                  totalQuestions: 0,
-                  totalMarks: 0,
-                  withAnswerKey: 0,
-                  lastPaperAt: null,
-                  topSubjects: [],
-                };
-                const expProg = getExpiryProgress(c);
+            {viewMode === "cards" && (
+              <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4 p-4 sm:p-5 bg-gradient-to-b from-slate-50/40 to-white/40">
+                {clients.map((c) => {
+                  const planMeta = PLAN_METADATA[c.subscription.planId] || {
+                    name: c.subscription.planName || c.subscription.planId,
+                    priceFormatted: "Custom",
+                  };
+                  const isTrial = c.subscription.status === "trial";
+                  const isPending =
+                    !isTrial &&
+                    (c.subscription.status === "pending_verification" ||
+                      c.isVerified === false);
+                  const isSuspended = c.subscription.status === "suspended";
+                  const isExpired = c.subscription.status === "expired";
+                  const ps = c.paperStats || {
+                    totalPapers: 0,
+                    papersThisMonth: 0,
+                    papersThisWeek: 0,
+                    totalQuestions: 0,
+                    totalMarks: 0,
+                    withAnswerKey: 0,
+                    lastPaperAt: null,
+                    topSubjects: [],
+                  };
+                  const expProg = getExpiryProgress(c);
+                  const scopeBadge = formatAccessScopeBadge(
+                    c.subscription,
+                    curriculumClasses,
+                    curriculumSubjects
+                  );
 
-                return (
-                  <div
-                    key={c.id}
-                    className={`group relative overflow-hidden rounded-3xl border p-5 space-y-4 transition-all duration-200 ${
-                      isPending
-                        ? "bg-gradient-to-b from-amber-50/90 via-white/95 to-white border-amber-400 ring-2 ring-amber-400/20 shadow-[0_14px_30px_-10px_rgba(245,158,11,0.2),0_4px_0_0_#fbbf24]"
-                        : isSuspended
-                        ? "bg-gradient-to-b from-rose-50/60 via-white/95 to-white border-rose-200 shadow-[0_10px_25px_-10px_rgba(244,63,94,0.12),0_3px_0_0_#fecdd3]"
-                        : "bg-gradient-to-b from-white/95 via-white/90 to-slate-50/70 backdrop-blur-xl border-white/95 shadow-[0_16px_35px_-12px_rgba(15,23,42,0.1),0_4px_0_0_rgba(203,213,225,0.65),inset_0_1px_1px_#ffffff] hover:-translate-y-1 hover:shadow-[0_22px_45px_-12px_rgba(16,185,129,0.18),0_4px_0_0_#6ee7b7]"
-                    }`}
-                  >
-                    {/* Top Specular Highlight */}
+                  return (
                     <div
-                      className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/80 to-transparent"
-                      aria-hidden="true"
-                    />
+                      key={c.id}
+                      className={`group relative overflow-hidden rounded-3xl border p-5 space-y-4 transition-all duration-200 min-w-0 ${
+                        isPending
+                          ? "bg-gradient-to-b from-amber-50/90 via-white/95 to-white border-amber-400 ring-2 ring-amber-400/20 shadow-[0_14px_30px_-10px_rgba(245,158,11,0.2),0_4px_0_0_#fbbf24]"
+                          : isSuspended
+                          ? "bg-gradient-to-b from-rose-50/60 via-white/95 to-white border-rose-200 shadow-[0_10px_25px_-10px_rgba(244,63,94,0.12),0_3px_0_0_#fecdd3]"
+                          : "bg-gradient-to-b from-white/95 via-white/90 to-slate-50/70 backdrop-blur-xl border-white/95 shadow-[0_16px_35px_-12px_rgba(15,23,42,0.1),0_4px_0_0_rgba(203,213,225,0.65),inset_0_1px_1px_#ffffff] hover:-translate-y-1 hover:shadow-[0_22px_45px_-12px_rgba(16,185,129,0.18),0_4px_0_0_#6ee7b7]"
+                      }`}
+                    >
+                      {/* Top Specular Highlight */}
+                      <div
+                        className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/80 to-transparent"
+                        aria-hidden="true"
+                      />
 
-                    {/* Card Header: Avatar, Name, Academy, Status */}
-                    <div className="relative flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDossier(c.id)}
-                          className={`w-12 h-12 rounded-2xl text-white font-black flex items-center justify-center text-base shrink-0 shadow-[0_4px_10px_-2px_rgba(16,185,129,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)] cursor-pointer transition-transform group-hover:scale-105 ${
-                            isPending
-                              ? "bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600"
-                              : c.subscription.planId === "annual"
-                              ? "bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700"
-                              : "bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600"
-                          }`}
-                          title="Open 360° Rich Profile Dossier"
-                        >
-                          {c.fullName.charAt(0).toUpperCase()}
-                        </button>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenDossier(c.id)}
-                              className="font-black text-slate-900 text-sm hover:text-emerald-700 truncate text-left cursor-pointer"
-                            >
-                              {c.fullName}
-                            </button>
-                            {c.subscription.planId === "annual" && (
-                              <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                            )}
-                          </div>
-                          <div className="text-[11px] text-slate-600 font-semibold flex items-center gap-1 truncate mt-0.5">
-                            <School className="w-3 h-3 text-emerald-600 shrink-0" />
-                            <span className="truncate">
-                              {c.academyName || "Independent Educator Academy"}
-                            </span>
-                          </div>
-                          <div className="text-[10px] text-slate-400 font-medium flex items-center gap-2 mt-0.5">
-                            <span>
-                              Joined{" "}
-                              {new Date(c.createdAt).toLocaleDateString("en-PK", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              })}
-                            </span>
-                            <span>&bull;</span>
-                            <span className="text-emerald-700 font-bold">
-                              {formatRelativeTime(ps.lastPaperAt)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Status Badge */}
-                      <div className="shrink-0">
-                        {isPending ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
-                            <Clock className="w-3 h-3 text-amber-700" />
-                            <span>HOLD</span>
-                          </span>
-                        ) : isSuspended ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
-                            <span>SUSPENDED</span>
-                          </span>
-                        ) : isExpired ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
-                            <span>EXPIRED</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 border border-emerald-500/30">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            <span>ACTIVE</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Raast TID Notice if present */}
-                    {c.paymentSubmission && (
-                      <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 text-amber-950 text-xs flex items-center justify-between gap-2 font-mono shadow-2xs">
-                        <span>
-                          ⚡ Raast TID: <strong>{c.paymentSubmission.transactionRef}</strong>
-                        </span>
-                        {c.paymentSubmission.amount && (
-                          <span className="font-black bg-amber-200/80 px-2 py-0.5 rounded-lg text-[10px]">
-                            Rs. {c.paymentSubmission.amount}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Rich Paper Generation & Subject Telemetry Strip */}
-                    <div className="p-3 rounded-2xl bg-slate-900/[0.03] border border-slate-200/80 space-y-2.5">
-                      <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-400">
-                            Papers
-                          </div>
-                          <div className="text-base font-black text-slate-900 tabular-nums">
-                            {ps.totalPapers}
-                          </div>
-                          <div className="text-[9px] font-bold text-emerald-600">
-                            +{ps.papersThisMonth} this mo
-                          </div>
-                        </div>
-                        <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-400">
-                            Questions
-                          </div>
-                          <div className="text-base font-black text-indigo-700 tabular-nums">
-                            {ps.totalQuestions}
-                          </div>
-                          <div className="text-[9px] font-bold text-slate-500">
-                            {ps.totalMarks} marks
-                          </div>
-                        </div>
-                        <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
-                          <div className="text-[10px] font-extrabold uppercase text-slate-400">
-                            Ans Keys
-                          </div>
-                          <div className="text-base font-black text-teal-700 tabular-nums">
-                            {ps.withAnswerKey}
-                          </div>
-                          <div className="text-[9px] font-bold text-slate-500">
-                            OMR ready
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Top Subjects Taught */}
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className="text-[10px] font-extrabold text-slate-400 uppercase mr-1 flex items-center gap-1">
-                          <BookOpen className="w-3 h-3 text-indigo-500" />
-                          Subjects:
-                        </span>
-                        {ps.topSubjects && ps.topSubjects.length > 0 ? (
-                          ps.topSubjects.map((sub) => (
-                            <span
-                              key={sub.subject}
-                              className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-800 border border-indigo-500/20 text-[10px] font-extrabold"
-                            >
-                              {sub.subject} ({sub.count})
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-[10px] text-slate-400 italic">
-                            No papers generated yet
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Contact & Credentials with 1-Click Copy */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-1 min-w-0">
-                          <a
-                            href={`mailto:${c.email}`}
-                            className="flex items-center gap-1.5 text-slate-700 hover:text-emerald-600 font-semibold truncate"
-                          >
-                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{c.email}</span>
-                          </a>
+                      {/* Card Header: Avatar, Name, Academy, Status */}
+                      <div className="relative flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 min-w-0">
                           <button
                             type="button"
-                            onClick={() => handleCopy(c.email, `email-${c.id}`, "Email")}
-                            className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
-                            title="Copy Email"
+                            onClick={() => handleOpenDossier(c.id)}
+                            className={`w-12 h-12 rounded-2xl text-white font-black flex items-center justify-center text-base shrink-0 shadow-[0_4px_10px_-2px_rgba(16,185,129,0.4),inset_0_1px_1px_rgba(255,255,255,0.6)] cursor-pointer transition-transform group-hover:scale-105 ${
+                              isPending
+                                ? "bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600"
+                                : c.subscription.planId === "annual"
+                                ? "bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700"
+                                : "bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600"
+                            }`}
+                            title="Open 360° Rich Profile Dossier"
                           >
-                            {copiedKey === `email-${c.id}` ? (
-                              <Check className="w-3 h-3 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
+                            {c.fullName.charAt(0).toUpperCase()}
                           </button>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDossier(c.id)}
+                                className="font-black text-slate-900 text-sm hover:text-emerald-700 break-words text-left cursor-pointer"
+                              >
+                                {c.fullName}
+                              </button>
+                              {c.subscription.planId === "annual" && (
+                                <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-600 font-semibold flex items-start gap-1 mt-0.5">
+                              <School className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
+                              <span className="break-words">
+                                {c.academyName || "Independent Educator Academy"}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-slate-400 font-medium flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                              <span>
+                                Joined{" "}
+                                {new Date(c.createdAt).toLocaleDateString("en-PK", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                              <span>&bull;</span>
+                              <span className="text-emerald-700 font-bold">
+                                {formatRelativeTime(ps.lastPaperAt)}
+                              </span>
+                            </div>
+                          </div>
                         </div>
 
-                        {c.phone ? (
-                          <div className="flex items-center gap-1">
+                        {/* Status Badge */}
+                        <div className="shrink-0">
+                          {isPending ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
+                              <Clock className="w-3 h-3 text-amber-700" />
+                              <span>HOLD</span>
+                            </span>
+                          ) : isTrial ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">
+                              <Sparkles className="w-3 h-3 text-sky-600" />
+                              <span>TRIAL</span>
+                            </span>
+                          ) : isSuspended ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                              <span>SUSPENDED</span>
+                            </span>
+                          ) : isExpired ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                              <span>EXPIRED</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 border border-emerald-500/30">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              <span>ACTIVE</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Notes if present */}
+                      {c.notes && (
+                        <div className="text-[11px] text-slate-600 bg-slate-100/80 px-2.5 py-1.5 rounded-xl italic break-words">
+                          “{c.notes}”
+                        </div>
+                      )}
+
+                      {/* Raast TID Notice if present */}
+                      {c.paymentSubmission && (
+                        <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2 font-mono shadow-2xs">
+                          <span className="break-all">
+                            ⚡ Raast TID: <strong>{c.paymentSubmission.transactionRef}</strong>
+                          </span>
+                          {c.paymentSubmission.amount && (
+                            <span className="font-black bg-amber-200/80 px-2 py-0.5 rounded-lg text-[10px] shrink-0">
+                              Rs. {c.paymentSubmission.amount}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Rich Paper Generation & Subject Telemetry Strip */}
+                      <div className="p-3 rounded-2xl bg-slate-900/[0.03] border border-slate-200/80 space-y-2.5">
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                              Papers
+                            </div>
+                            <div className="text-base font-black text-slate-900 tabular-nums">
+                              {ps.totalPapers}
+                            </div>
+                            <div className="text-[9px] font-bold text-emerald-600">
+                              +{ps.papersThisMonth} this mo
+                            </div>
+                          </div>
+                          <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                              Questions
+                            </div>
+                            <div className="text-base font-black text-indigo-700 tabular-nums">
+                              {ps.totalQuestions}
+                            </div>
+                            <div className="text-[9px] font-bold text-slate-500">
+                              {ps.totalMarks} marks
+                            </div>
+                          </div>
+                          <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
+                            <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                              Ans Keys
+                            </div>
+                            <div className="text-base font-black text-teal-700 tabular-nums">
+                              {ps.withAnswerKey}
+                            </div>
+                            <div className="text-[9px] font-bold text-slate-500">
+                              OMR ready
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Top Subjects Taught */}
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="text-[10px] font-extrabold text-slate-400 uppercase mr-1 flex items-center gap-1">
+                            <BookOpen className="w-3 h-3 text-indigo-500" />
+                            Subjects:
+                          </span>
+                          {ps.topSubjects && ps.topSubjects.length > 0 ? (
+                            ps.topSubjects.map((sub) => (
+                              <span
+                                key={sub.subject}
+                                className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-800 border border-indigo-500/20 text-[10px] font-extrabold"
+                              >
+                                {sub.subject} ({sub.count})
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-[10px] text-slate-400 italic">
+                              No papers generated yet
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Contact & Credentials with 1-Click Copy */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex items-start gap-1 min-w-0">
                             <a
-                              href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center gap-1.5 text-emerald-700 font-bold tabular-nums"
+                              href={`mailto:${c.email}`}
+                              className="flex items-start gap-1.5 text-slate-700 hover:text-emerald-600 font-semibold break-all min-w-0"
                             >
-                              <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                              <span>{c.phone}</span>
+                              <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                              <span className="break-all">{c.email}</span>
                             </a>
                             <button
                               type="button"
-                              onClick={() => handleCopy(c.phone || "", `phone-${c.id}`, "Phone")}
+                              onClick={() => handleCopy(c.email, `email-${c.id}`, "Email")}
                               className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
-                              title="Copy Phone"
+                              title="Copy Email"
                             >
-                              {copiedKey === `phone-${c.id}` ? (
+                              {copiedKey === `email-${c.id}` ? (
                                 <Check className="w-3 h-3 text-emerald-600" />
                               ) : (
                                 <Copy className="w-3 h-3" />
                               )}
                             </button>
                           </div>
-                        ) : (
-                          <span className="text-[11px] text-slate-400 italic block">
-                            No WhatsApp number
-                          </span>
-                        )}
-                      </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-1">
-                        <div className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-100/90 border border-slate-200 text-slate-800 flex items-center gap-1.5">
-                          <Lock className="w-3 h-3 text-slate-400" />
-                          <span>
-                            {c.password
-                              ? revealedPasswords.has(c.id)
-                                ? c.password
-                                : "••••••••"
-                              : "default123"}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleRevealPassword(c.id)}
-                          className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
-                          title="Show/Hide Password"
-                        >
-                          {revealedPasswords.has(c.id) ? (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          ) : (
-                            <Eye className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopy(c.password || "default123", `pass-${c.id}`, "Password")
-                          }
-                          className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
-                          title="Copy Password"
-                        >
-                          {copiedKey === `pass-${c.id}` ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Subscription Progress Bar if applicable */}
-                    {expProg && (
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-bold">
-                          <span className="text-slate-500">Subscription Validity</span>
-                          <span
-                            className={
-                              expProg.daysLeft <= 7
-                                ? "text-rose-600 font-black"
-                                : "text-emerald-700"
-                            }
-                          >
-                            {expProg.daysLeft > 0
-                              ? `${expProg.daysLeft} days remaining`
-                              : "Expired"}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              expProg.daysLeft <= 7
-                                ? "bg-rose-500"
-                                : "bg-gradient-to-r from-emerald-500 to-teal-500"
-                            }`}
-                            style={{ width: `${expProg.pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Card Footer: Plan Badge & Actions */}
-                    <div className="pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-white border border-slate-200/90 text-slate-800 shadow-2xs">
-                        <Crown className="w-3.5 h-3.5 text-amber-500" />
-                        <span>{planMeta.name}</span>
-                      </span>
-
-                      <div className="flex items-center gap-1.5">
-                        {isPending && (
-                          <button
-                            onClick={() => handleApproveClient(c)}
-                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 shadow-xs cursor-pointer"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Approve</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDossier(c.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-800 text-[11px] font-extrabold transition-colors cursor-pointer"
-                          title="Quick 360° Profile Dossier"
-                        >
-                          <Sparkles className="w-3 h-3 text-indigo-600" />
-                          <span>Profile</span>
-                        </button>
-                        <Link
-                          href={`/admin/users/${c.id}`}
-                          className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700"
-                          title="Open Full Profile Page"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </Link>
-                        <button
-                          onClick={() => handleOpenEdit(c)}
-                          className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-emerald-50 text-slate-700 cursor-pointer"
-                          title="Edit Profile & Plan"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setEmailPreviewClient(c)}
-                          className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
-                          title="Welcome Email"
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setDeletingClient(c)}
-                          className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-rose-50 text-rose-600 cursor-pointer"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* ===============================================================
-                B. DESKTOP HIGH-DENSITY ENTERPRISE GLASS TABLE (lg+)
-                =============================================================== */}
-            {viewMode === "table" && (
-              <div className="hidden lg:block overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-slate-200 uppercase tracking-wider font-extrabold border-b border-slate-800 text-[10px]">
-                    <tr>
-                      <th className="py-4 px-4">Educator Profile &amp; Academy</th>
-                      <th className="py-4 px-4">Contact &amp; Credentials</th>
-                      <th className="py-4 px-4">Paper Activity &amp; Subjects</th>
-                      <th className="py-4 px-4">Subscription &amp; Validity</th>
-                      <th className="py-4 px-4">Entitlements Matrix</th>
-                      <th className="py-4 px-4 text-right">Executive Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/70">
-                    {clients.map((c) => {
-                      const planMeta = PLAN_METADATA[c.subscription.planId] || {
-                        name: c.subscription.planName || c.subscription.planId,
-                        priceFormatted: "Custom",
-                      };
-                      const isPending =
-                        c.subscription.status === "pending_verification" ||
-                        c.isVerified === false;
-                      const isSuspended = c.subscription.status === "suspended";
-                      const isExpired = c.subscription.status === "expired";
-                      const ps = c.paperStats || {
-                        totalPapers: 0,
-                        papersThisMonth: 0,
-                        papersThisWeek: 0,
-                        totalQuestions: 0,
-                        totalMarks: 0,
-                        withAnswerKey: 0,
-                        lastPaperAt: null,
-                        topSubjects: [],
-                      };
-                      const expProg = getExpiryProgress(c);
-
-                      return (
-                        <tr
-                          key={c.id}
-                          className={`group transition-colors ${
-                            isPending
-                              ? "bg-amber-50/55 hover:bg-amber-50/80 border-l-4 border-l-amber-500"
-                              : isSuspended
-                              ? "bg-rose-50/30 hover:bg-rose-50/50"
-                              : "hover:bg-emerald-50/35"
-                          }`}
-                        >
-                          {/* 1. Educator Profile & Academy */}
-                          <td className="py-4 px-4 align-top">
-                            <div className="flex items-start gap-3">
+                          {c.phone ? (
+                            <div className="flex items-center gap-1">
+                              <a
+                                href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-1.5 text-emerald-700 font-bold tabular-nums"
+                              >
+                                <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span>{c.phone}</span>
+                              </a>
                               <button
                                 type="button"
-                                onClick={() => handleOpenDossier(c.id)}
-                                className={`w-11 h-11 rounded-2xl text-white font-black flex items-center justify-center text-sm shrink-0 shadow-[0_4px_10px_-2px_rgba(16,185,129,0.35),inset_0_1px_1px_rgba(255,255,255,0.6)] cursor-pointer transition-transform group-hover:scale-105 ${
-                                  isPending
-                                    ? "bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600"
-                                    : c.subscription.planId === "annual"
-                                    ? "bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700"
-                                    : "bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600"
-                                }`}
-                                title="Click to open 360° Rich Profile Dossier"
+                                onClick={() => handleCopy(c.phone || "", `phone-${c.id}`, "Phone")}
+                                className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
+                                title="Copy Phone"
                               >
-                                {c.fullName.charAt(0).toUpperCase()}
-                              </button>
-                              <div className="min-w-0 space-y-1">
-                                <div className="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenDossier(c.id)}
-                                    className="hover:text-emerald-700 hover:underline text-left cursor-pointer"
-                                  >
-                                    {c.fullName}
-                                  </button>
-                                  {c.subscription.planId === "annual" && (
-                                    <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                                  )}
-                                  {isPending && (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500 text-white tracking-wider">
-                                      HOLD
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="text-[11px] text-slate-600 font-semibold flex items-center gap-1.5">
-                                  <School className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                  <span className="truncate max-w-[200px]">
-                                    {c.academyName || "Independent Educator Academy"}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 font-medium">
-                                  <span>
-                                    Joined{" "}
-                                    {new Date(c.createdAt).toLocaleDateString("en-PK", {
-                                      day: "numeric",
-                                      month: "short",
-                                      year: "numeric",
-                                    })}
-                                  </span>
-                                  {c.updatedAt && (
-                                    <>
-                                      <span>&bull;</span>
-                                      <span className="text-slate-500">
-                                        Updated: {formatRelativeTime(c.updatedAt)}
-                                      </span>
-                                    </>
-                                  )}
-                                </div>
-
-                                {c.paymentSubmission && (
-                                  <div className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-amber-950 bg-amber-100/90 px-2.5 py-0.5 rounded-lg border border-amber-300 font-mono">
-                                    <span>⚡ Raast TID:</span>
-                                    <strong className="font-black">
-                                      {c.paymentSubmission.transactionRef}
-                                    </strong>
-                                    {c.paymentSubmission.amount && (
-                                      <span>(Rs. {c.paymentSubmission.amount})</span>
-                                    )}
-                                  </div>
+                                {copiedKey === `phone-${c.id}` ? (
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
                                 )}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-slate-400 italic block">
+                              No WhatsApp number
+                            </span>
+                          )}
+                        </div>
 
-                                {c.notes && (
-                                  <div className="text-[10px] text-slate-500 bg-slate-100/80 px-2 py-0.5 rounded-md italic max-w-[220px] truncate">
-                                    “{c.notes}”
-                                  </div>
+                        <div className="flex items-center justify-between sm:justify-end gap-1 self-start">
+                          <div className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-100/90 border border-slate-200 text-slate-800 flex items-center gap-1.5">
+                            <Lock className="w-3 h-3 text-slate-400" />
+                            <span>
+                              {c.password
+                                ? revealedPasswords.has(c.id)
+                                  ? c.password
+                                  : "••••••••"
+                                : "default123"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleRevealPassword(c.id)}
+                            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                            title="Show/Hide Password"
+                          >
+                            {revealedPasswords.has(c.id) ? (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopy(c.password || "default123", `pass-${c.id}`, "Password")
+                            }
+                            className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                            title="Copy Password"
+                          >
+                            {copiedKey === `pass-${c.id}` ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Entitlements Strip */}
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {c.subscription.canAutoBoardPattern ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-800 border border-emerald-500/20">
+                            Board Scheme
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
+                            No Scheme
+                          </span>
+                        )}
+                        {c.subscription.canCustomBranding ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-800 border border-blue-500/20">
+                            Branding
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
+                            No Brand
+                          </span>
+                        )}
+                        {c.subscription.canExportAnswerKey && (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-800 border border-indigo-500/20">
+                            OMR Key
+                          </span>
+                        )}
+                        {c.subscription.canUnlimitedExport && (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/10 text-teal-800 border border-teal-500/20">
+                            Unlimited PDF
+                          </span>
+                        )}
+                        <span
+                          title={scopeBadge.detail || scopeBadge.label}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${
+                            scopeBadge.mode === "all"
+                              ? "bg-emerald-500/10 text-emerald-800 border-emerald-500/20"
+                              : scopeBadge.mode === "classes"
+                              ? "bg-blue-500/10 text-blue-800 border-blue-500/20"
+                              : "bg-violet-500/10 text-violet-800 border-violet-500/20"
+                          }`}
+                        >
+                          {scopeBadge.label}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200/80 tabular-nums">
+                          Max {c.subscription.maxQuestionsPerPaper} Qs
+                        </span>
+                      </div>
+
+                      {/* Subscription Progress Bar if applicable */}
+                      {expProg && (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-bold">
+                            <span className="text-slate-500">Subscription Validity</span>
+                            <span
+                              className={
+                                expProg.daysLeft <= 7
+                                  ? "text-rose-600 font-black"
+                                  : "text-emerald-700"
+                              }
+                            >
+                              {expProg.daysLeft > 0
+                                ? `${expProg.daysLeft} days remaining`
+                                : "Expired"}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                expProg.daysLeft <= 7
+                                  ? "bg-rose-500"
+                                  : "bg-gradient-to-r from-emerald-500 to-teal-500"
+                              }`}
+                              style={{ width: `${expProg.pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Card Footer: Plan Badge & Actions */}
+                      <div className="pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-white border border-slate-200/90 text-slate-800 shadow-2xs">
+                          <Crown className="w-3.5 h-3.5 text-amber-500" />
+                          <span>{planMeta.name}</span>
+                        </span>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {isPending && (
+                            <button
+                              onClick={() => handleApproveClient(c)}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 shadow-xs cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDossier(c.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-800 text-[11px] font-extrabold transition-colors cursor-pointer"
+                            title="Quick 360° Profile Dossier"
+                          >
+                            <Sparkles className="w-3 h-3 text-indigo-600" />
+                            <span>Profile</span>
+                          </button>
+                          <Link
+                            href={`/admin/users/${c.id}`}
+                            className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700"
+                            title="Open Full Profile Page"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Link>
+                          <button
+                            onClick={() => handleOpenEdit(c)}
+                            className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-emerald-50 text-slate-700 cursor-pointer"
+                            title="Edit Profile & Plan"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setEmailPreviewClient(c)}
+                            className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
+                            title="Welcome Email"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setDeletingClient(c)}
+                            className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-rose-50 text-rose-600 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ===============================================================
+                B. ZERO-SCROLL FULL-DATA RESPONSIVE ROWS VIEW (DEFAULT)
+                =============================================================== */}
+            {viewMode === "table" && (
+              <div className="w-full min-w-0">
+                {/* Desktop Column Header Bar */}
+                <div className="hidden lg:grid lg:grid-cols-12 gap-3.5 px-5 py-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-slate-200 uppercase tracking-wider font-extrabold border-b border-slate-800 text-[10px]">
+                  <div className="lg:col-span-4">Educator Profile &amp; Academy</div>
+                  <div className="lg:col-span-3">Contact &amp; Credentials</div>
+                  <div className="lg:col-span-3">Subscription &amp; Paper Activity</div>
+                  <div className="lg:col-span-2 text-right">Actions</div>
+                </div>
+
+                <div className="divide-y divide-slate-200/80">
+                  {clients.map((c) => {
+                    const planMeta = PLAN_METADATA[c.subscription.planId] || {
+                      name: c.subscription.planName || c.subscription.planId,
+                      priceFormatted: "Custom",
+                    };
+                    const isTrial = c.subscription.status === "trial";
+                    const isPending =
+                      !isTrial &&
+                      (c.subscription.status === "pending_verification" ||
+                        c.isVerified === false);
+                    const isSuspended = c.subscription.status === "suspended";
+                    const isExpired = c.subscription.status === "expired";
+                    const ps = c.paperStats || {
+                      totalPapers: 0,
+                      papersThisMonth: 0,
+                      papersThisWeek: 0,
+                      totalQuestions: 0,
+                      totalMarks: 0,
+                      withAnswerKey: 0,
+                      lastPaperAt: null,
+                      topSubjects: [],
+                    };
+                    const expProg = getExpiryProgress(c);
+                    const scopeBadge = formatAccessScopeBadge(
+                      c.subscription,
+                      curriculumClasses,
+                      curriculumSubjects
+                    );
+
+                    return (
+                      <div
+                        key={c.id}
+                        className={`group px-4 sm:px-5 py-4 transition-colors min-w-0 ${
+                          isPending
+                            ? "bg-amber-50/55 hover:bg-amber-50/80 border-l-4 border-l-amber-500"
+                            : isSuspended
+                            ? "bg-rose-50/30 hover:bg-rose-50/50"
+                            : "hover:bg-emerald-50/35"
+                        }`}
+                      >
+                        {/* Band 1: 12-Column Zero-Scroll Grid */}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+                          {/* Col 1: Educator Identity (4 cols) */}
+                          <div className="lg:col-span-4 min-w-0 flex items-start gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDossier(c.id)}
+                              className={`w-11 h-11 rounded-2xl text-white font-black flex items-center justify-center text-sm shrink-0 shadow-[0_4px_10px_-2px_rgba(16,185,129,0.35),inset_0_1px_1px_rgba(255,255,255,0.6)] cursor-pointer transition-transform group-hover:scale-105 ${
+                                isPending
+                                  ? "bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600"
+                                  : c.subscription.planId === "annual"
+                                  ? "bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700"
+                                  : "bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600"
+                              }`}
+                              title="Click to open 360° Rich Profile Dossier"
+                            >
+                              {c.fullName.charAt(0).toUpperCase()}
+                            </button>
+
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenDossier(c.id)}
+                                  className="font-black text-slate-900 text-sm hover:text-emerald-700 hover:underline text-left break-words cursor-pointer"
+                                >
+                                  {c.fullName}
+                                </button>
+                                {c.subscription.planId === "annual" && (
+                                  <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                )}
+                                {isPending ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-500 text-white tracking-wider">
+                                    HOLD
+                                  </span>
+                                ) : isTrial ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-sky-100 text-sky-800 border border-sky-200 tracking-wider">
+                                    TRIAL
+                                  </span>
+                                ) : isSuspended ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200 tracking-wider">
+                                    SUSPENDED
+                                  </span>
+                                ) : isExpired ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-100 text-amber-700 border border-amber-200 tracking-wider">
+                                    EXPIRED
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 tracking-wider">
+                                    ACTIVE
+                                  </span>
                                 )}
                               </div>
-                            </div>
-                          </td>
 
-                          {/* 2. Contact & Credentials */}
-                          <td className="py-4 px-4 align-top">
-                            <div className="space-y-1.5">
-                              <div className="flex items-center gap-1.5">
+                              <div className="text-[11px] text-slate-600 font-semibold flex items-start gap-1.5">
+                                <School className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                <span className="break-words">
+                                  {c.academyName || "Independent Educator Academy"}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-400 font-medium">
+                                <span>
+                                  Joined{" "}
+                                  {new Date(c.createdAt).toLocaleDateString("en-PK", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  })}
+                                </span>
+                                {c.updatedAt && (
+                                  <>
+                                    <span>&bull;</span>
+                                    <span className="text-slate-500">
+                                      Updated: {formatRelativeTime(c.updatedAt)}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                              {c.paymentSubmission && (
+                                <div className="inline-flex flex-wrap items-center gap-1.5 text-[10px] text-amber-950 bg-amber-100/90 px-2.5 py-0.5 rounded-lg border border-amber-300 font-mono">
+                                  <span>⚡ Raast TID:</span>
+                                  <strong className="font-black break-all">
+                                    {c.paymentSubmission.transactionRef}
+                                  </strong>
+                                  {c.paymentSubmission.amount && (
+                                    <span>(Rs. {c.paymentSubmission.amount})</span>
+                                  )}
+                                </div>
+                              )}
+
+                              {c.notes && (
+                                <div className="text-[10px] text-slate-600 bg-slate-100/80 px-2 py-1 rounded-md italic break-words">
+                                  “{c.notes}”
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Col 2: Contact & Credentials (3 cols) */}
+                          <div className="lg:col-span-3 min-w-0 space-y-1.5 text-xs">
+                            <div className="flex items-start gap-1.5 min-w-0">
+                              <a
+                                href={`mailto:${c.email}`}
+                                className="flex items-start gap-1.5 text-slate-700 hover:text-emerald-600 font-semibold transition-colors break-all min-w-0"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                                <span className="break-all">{c.email}</span>
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(c.email, `email-${c.id}`, "Email")}
+                                className="p-1 rounded-md hover:bg-slate-200/60 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer shrink-0"
+                                title="Copy Email"
+                              >
+                                {copiedKey === `email-${c.id}` ? (
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                              </button>
+                            </div>
+
+                            {c.phone ? (
+                              <div className="flex items-center gap-1.5 flex-wrap">
                                 <a
-                                  href={`mailto:${c.email}`}
-                                  className="flex items-center gap-1.5 text-slate-700 hover:text-emerald-600 font-semibold transition-colors truncate max-w-[190px]"
+                                  href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-600 font-bold transition-colors tabular-nums"
                                 >
-                                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                  <span className="truncate">{c.email}</span>
+                                  <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                  <span>{c.phone}</span>
                                 </a>
                                 <button
                                   type="button"
-                                  onClick={() => handleCopy(c.email, `email-${c.id}`, "Email")}
-                                  className="p-1 rounded-md hover:bg-slate-200/60 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                                  title="Copy Email"
-                                >
-                                  {copiedKey === `email-${c.id}` ? (
-                                    <Check className="w-3 h-3 text-emerald-600" />
-                                  ) : (
-                                    <Copy className="w-3 h-3" />
-                                  )}
-                                </button>
-                              </div>
-
-                              {c.phone ? (
-                                <div className="flex items-center gap-1.5">
-                                  <a
-                                    href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-600 font-bold transition-colors tabular-nums"
-                                  >
-                                    <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                    <span>{c.phone}</span>
-                                  </a>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleCopy(c.phone || "", `phone-${c.id}`, "Phone")
-                                    }
-                                    className="p-1 rounded-md hover:bg-slate-200/60 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                                    title="Copy Phone"
-                                  >
-                                    {copiedKey === `phone-${c.id}` ? (
-                                      <Check className="w-3 h-3 text-emerald-600" />
-                                    ) : (
-                                      <Copy className="w-3 h-3" />
-                                    )}
-                                  </button>
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-slate-400 italic block">
-                                  No phone / WhatsApp
-                                </span>
-                              )}
-
-                              {/* Password Pill */}
-                              <div className="flex items-center gap-1 pt-0.5">
-                                <div className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100/90 border border-slate-200/90 text-slate-800 flex items-center gap-1.5">
-                                  <Lock className="w-3 h-3 text-slate-400" />
-                                  <span>
-                                    {c.password
-                                      ? revealedPasswords.has(c.id)
-                                        ? c.password
-                                        : "••••••••"
-                                      : "default123"}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleRevealPassword(c.id)}
-                                  title={
-                                    revealedPasswords.has(c.id)
-                                      ? "Hide Password"
-                                      : "Reveal Password"
-                                  }
-                                  className="p-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
-                                >
-                                  {revealedPasswords.has(c.id) ? (
-                                    <EyeOff className="w-3 h-3" />
-                                  ) : (
-                                    <Eye className="w-3 h-3" />
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
                                   onClick={() =>
-                                    handleCopy(
-                                      c.password || "default123",
-                                      `pass-${c.id}`,
-                                      "Password"
-                                    )
+                                    handleCopy(c.phone || "", `phone-${c.id}`, "Phone")
                                   }
-                                  title="Copy Password"
-                                  className="p-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                                  className="p-1 rounded-md hover:bg-slate-200/60 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                                  title="Copy Phone"
                                 >
-                                  {copiedKey === `pass-${c.id}` ? (
+                                  {copiedKey === `phone-${c.id}` ? (
                                     <Check className="w-3 h-3 text-emerald-600" />
                                   ) : (
                                     <Copy className="w-3 h-3" />
                                   )}
                                 </button>
                               </div>
-                            </div>
-                          </td>
+                            ) : (
+                              <span className="text-[11px] text-slate-400 italic block">
+                                No phone / WhatsApp
+                              </span>
+                            )}
 
-                          {/* 3. Rich Paper Activity & Subjects Telemetry */}
-                          <td className="py-4 px-4 align-top">
-                            <div className="space-y-1.5 max-w-[230px]">
-                              <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-900 font-black text-xs tabular-nums">
-                                  <FileText className="w-3 h-3 text-indigo-600" />
-                                  {ps.totalPapers} Papers
-                                </span>
-                                {ps.papersThisMonth > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 border border-emerald-500/20 text-[10px] font-extrabold tabular-nums">
-                                    +{ps.papersThisMonth} this mo
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-2 text-[11px] text-slate-600 font-semibold tabular-nums">
-                                <span>{ps.totalQuestions} Qs</span>
-                                <span>&bull;</span>
-                                <span>{ps.totalMarks} Marks</span>
-                                <span>&bull;</span>
-                                <span className="text-teal-700 font-bold">
-                                  {ps.withAnswerKey} Keys
+                            <div className="flex items-center gap-1 pt-0.5 flex-wrap">
+                              <div className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100/90 border border-slate-200/90 text-slate-800 flex items-center gap-1.5">
+                                <Lock className="w-3 h-3 text-slate-400 shrink-0" />
+                                <span className="break-all">
+                                  {c.password
+                                    ? revealedPasswords.has(c.id)
+                                      ? c.password
+                                      : "••••••••"
+                                    : "default123"}
                                 </span>
                               </div>
-
-                              {ps.topSubjects && ps.topSubjects.length > 0 ? (
-                                <div className="flex flex-wrap gap-1 pt-0.5">
-                                  {ps.topSubjects.map((subj) => (
-                                    <span
-                                      key={subj.subject}
-                                      className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-slate-700 text-[10px] font-bold"
-                                    >
-                                      {subj.subject} ({subj.count})
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <div className="text-[10px] text-slate-400 italic">
-                                  No exam papers generated yet
-                                </div>
-                              )}
-
-                              {ps.lastPaperAt && (
-                                <div className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
-                                  <Activity className="w-3 h-3" />
-                                  <span>Last paper {formatRelativeTime(ps.lastPaperAt)}</span>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-
-                          {/* 4. Subscription & Validity */}
-                          <td className="py-4 px-4 align-top">
-                            <div className="space-y-1.5 min-w-[155px]">
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-black border ${
-                                    c.subscription.planId === "annual"
-                                      ? "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                      : c.subscription.planId === "standard"
-                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                      : c.subscription.planId === "pay_as_you_go" ||
-                                        c.subscription.planId === "pay_per_paper"
-                                      ? "bg-amber-50 text-amber-700 border-amber-200"
-                                      : "bg-slate-100 text-slate-700 border-slate-200"
-                                  }`}
-                                >
-                                  {c.subscription.planId === "annual" && (
-                                    <Crown className="w-3 h-3 text-indigo-600" />
-                                  )}
-                                  {c.subscription.planId === "standard" && (
-                                    <Sparkles className="w-3 h-3 text-emerald-600" />
-                                  )}
-                                  {c.subscription.planId === "pay_as_you_go" && (
-                                    <Zap className="w-3 h-3 text-amber-600" />
-                                  )}
-                                  <span>{planMeta.name}</span>
-                                </span>
-                              </div>
-
-                              <div>
-                                {isPending ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
-                                    <Clock className="w-3 h-3 text-amber-700" />
-                                    <span>HOLD (APPROVAL)</span>
-                                  </span>
-                                ) : isSuspended ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
-                                    <XCircle className="w-3 h-3" />
-                                    <span>SUSPENDED</span>
-                                  </span>
-                                ) : isExpired ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
-                                    <Clock className="w-3 h-3" />
-                                    <span>EXPIRED</span>
-                                  </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleRevealPassword(c.id)}
+                                title={
+                                  revealedPasswords.has(c.id)
+                                    ? "Hide Password"
+                                    : "Reveal Password"
+                                }
+                                className="p-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                              >
+                                {revealedPasswords.has(c.id) ? (
+                                  <EyeOff className="w-3 h-3" />
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                    <span>ACTIVE</span>
+                                  <Eye className="w-3 h-3" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleCopy(
+                                    c.password || "default123",
+                                    `pass-${c.id}`,
+                                    "Password"
+                                  )
+                                }
+                                title="Copy Password"
+                                className="p-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                              >
+                                {copiedKey === `pass-${c.id}` ? (
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Col 3: Subscription & Paper Activity (3 cols) */}
+                          <div className="lg:col-span-3 min-w-0 space-y-2 text-xs">
+                            {/* Plan & Expiry */}
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-black border ${
+                                  c.subscription.planId === "annual"
+                                    ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                                    : c.subscription.planId === "standard" ||
+                                      c.subscription.planId === "monthly"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : c.subscription.planId === "pay_as_you_go" ||
+                                      c.subscription.planId === "pay_per_paper" ||
+                                      c.subscription.planId === "per_subject"
+                                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                                    : "bg-slate-100 text-slate-700 border-slate-200"
+                                }`}
+                              >
+                                {c.subscription.planId === "annual" && (
+                                  <Crown className="w-3 h-3 text-indigo-600" />
+                                )}
+                                {(c.subscription.planId === "standard" ||
+                                  c.subscription.planId === "monthly") && (
+                                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                                )}
+                                {(c.subscription.planId === "pay_as_you_go" ||
+                                  c.subscription.planId === "pay_per_paper") && (
+                                  <Zap className="w-3 h-3 text-amber-600" />
+                                )}
+                                <span>{planMeta.name}</span>
+                              </span>
+
+                              {c.subscription.paperCredits > 0 &&
+                                c.subscription.paperCredits < 999999 && (
+                                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold tabular-nums">
+                                    {c.subscription.paperCredits} Credits
                                   </span>
                                 )}
-                              </div>
+                            </div>
 
-                              <div className="text-[10px] text-slate-500 flex items-center gap-1 tabular-nums">
+                            <div className="text-[10px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                              <span className="inline-flex items-center gap-1">
                                 <Calendar className="w-3 h-3 text-slate-400" />
                                 {c.subscription.expiresAt ? (
                                   <span>
@@ -1754,171 +1797,200 @@ export default function AdminUsersPage() {
                                 ) : (
                                   <span>Perpetual / Free</span>
                                 )}
-                              </div>
-
+                              </span>
                               {expProg && (
-                                <div className="w-32 space-y-0.5">
-                                  <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                                    <div
-                                      className={`h-full rounded-full ${
-                                        expProg.daysLeft <= 7
-                                          ? "bg-rose-500"
-                                          : "bg-gradient-to-r from-emerald-500 to-teal-500"
-                                      }`}
-                                      style={{ width: `${expProg.pct}%` }}
-                                    />
-                                  </div>
-                                  <div className="text-[9px] font-bold text-slate-400">
-                                    {expProg.daysLeft > 0
-                                      ? `${expProg.daysLeft}d remaining`
-                                      : "Expired"}
-                                  </div>
-                                </div>
+                                <span
+                                  className={`font-bold ${
+                                    expProg.daysLeft <= 7 ? "text-rose-600" : "text-emerald-700"
+                                  }`}
+                                >
+                                  ({expProg.daysLeft > 0 ? `${expProg.daysLeft}d left` : "Expired"})
+                                </span>
                               )}
                             </div>
-                          </td>
 
-                          {/* 5. Entitlements Matrix */}
-                          <td className="py-4 px-4 align-top">
-                            <div className="flex flex-wrap gap-1 max-w-[200px]">
-                              {c.subscription.canAutoBoardPattern ? (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-800 border border-emerald-500/20">
-                                  Board Scheme
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
-                                  No Scheme
-                                </span>
-                              )}
+                            {expProg && (
+                              <div className="h-1.5 w-full max-w-[180px] rounded-full bg-slate-200 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    expProg.daysLeft <= 7
+                                      ? "bg-rose-500"
+                                      : "bg-gradient-to-r from-emerald-500 to-teal-500"
+                                  }`}
+                                  style={{ width: `${expProg.pct}%` }}
+                                />
+                              </div>
+                            )}
 
-                              {c.subscription.canCustomBranding ? (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-800 border border-blue-500/20">
-                                  Branding
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
-                                  No Brand
-                                </span>
-                              )}
-
-                              {c.subscription.canExportAnswerKey && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-800 border border-indigo-500/20">
-                                  OMR Key
+                            {/* Paper Telemetry */}
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-500/10 border border-indigo-500/20 text-indigo-900 font-black text-[11px] tabular-nums">
+                                <FileText className="w-3 h-3 text-indigo-600" />
+                                {ps.totalPapers} Papers
+                              </span>
+                              {ps.papersThisMonth > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 border border-emerald-500/20 text-[10px] font-extrabold tabular-nums">
+                                  +{ps.papersThisMonth}/mo
                                 </span>
                               )}
-
-                              {c.subscription.canUnlimitedExport && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/10 text-teal-800 border border-teal-500/20">
-                                  Unlimited PDF
-                                </span>
-                              )}
-
-                              {(() => {
-                                const scopeBadge = formatAccessScopeBadge(
-                                  c.subscription,
-                                  curriculumClasses,
-                                  curriculumSubjects
-                                );
-                                return (
-                                  <span
-                                    title={scopeBadge.detail || scopeBadge.label}
-                                    className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${
-                                      scopeBadge.mode === "all"
-                                        ? "bg-emerald-500/10 text-emerald-800 border-emerald-500/20"
-                                        : scopeBadge.mode === "classes"
-                                        ? "bg-blue-500/10 text-blue-800 border-blue-500/20"
-                                        : "bg-violet-500/10 text-violet-800 border-violet-500/20"
-                                    }`}
-                                  >
-                                    {scopeBadge.label}
-                                  </span>
-                                );
-                              })()}
-
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200/80 tabular-nums">
-                                Max {c.subscription.maxQuestionsPerPaper} Qs
+                              <span className="text-[11px] text-slate-600 font-semibold tabular-nums">
+                                {ps.totalQuestions} Qs &bull; {ps.totalMarks} Marks &bull;{" "}
+                                <span className="text-teal-700 font-bold">{ps.withAnswerKey} Keys</span>
                               </span>
                             </div>
-                          </td>
 
-                          {/* 6. Executive Actions */}
-                          <td className="py-4 px-4 text-right whitespace-nowrap align-top">
-                            <div className="inline-flex items-center gap-1.5">
-                              {isPending && (
-                                <button
-                                  onClick={() => handleApproveClient(c)}
-                                  title="Approve Raast Payment & Activate Account"
-                                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 shadow-xs transition-all active:scale-95 cursor-pointer"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>Approve</span>
-                                </button>
+                            {ps.lastPaperAt && (
+                              <div className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
+                                <Activity className="w-3 h-3" />
+                                <span>Last paper {formatRelativeTime(ps.lastPaperAt)}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Col 4: Executive Actions (2 cols, wraps cleanly) */}
+                          <div className="lg:col-span-2 flex flex-wrap lg:justify-end items-center gap-1.5">
+                            {isPending && (
+                              <button
+                                onClick={() => handleApproveClient(c)}
+                                title="Approve Raast Payment & Activate Account"
+                                className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 shadow-xs transition-all active:scale-95 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Approve</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDossier(c.id)}
+                              title="Open 360° Rich Profile Dossier Modal"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-indigo-50 to-white hover:from-indigo-100 hover:to-indigo-50 border border-indigo-200/90 text-indigo-800 font-extrabold text-[11px] shadow-[0_2px_0_0_#c7d2fe] transition-all cursor-pointer"
+                            >
+                              <Sparkles className="w-3 h-3 text-indigo-600" />
+                              <span>360° Profile</span>
+                            </button>
+
+                            <Link
+                              href={`/admin/users/${c.id}`}
+                              title="Open Dedicated Profile Page"
+                              className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </Link>
+
+                            <button
+                              onClick={() => setEmailPreviewClient(c)}
+                              title="Preview & Send Welcome Email"
+                              className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              onClick={() => handleOpenEdit(c)}
+                              title="Edit Profile & Permissions"
+                              className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              onClick={() => handleToggleSuspend(c)}
+                              title={isSuspended ? "Activate Account" : "Suspend Account"}
+                              className={`p-1.5 rounded-xl border shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer ${
+                                isSuspended
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                  : "border-slate-200/90 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
+                              }`}
+                            >
+                              {isSuspended ? (
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              ) : (
+                                <ShieldAlert className="w-3.5 h-3.5" />
                               )}
+                            </button>
 
-                              <button
-                                type="button"
-                                onClick={() => handleOpenDossier(c.id)}
-                                title="Open 360° Rich Profile Dossier Modal"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-indigo-50 to-white hover:from-indigo-100 hover:to-indigo-50 border border-indigo-200/90 text-indigo-800 font-extrabold text-[11px] shadow-[0_2px_0_0_#c7d2fe] transition-all cursor-pointer"
-                              >
-                                <Sparkles className="w-3 h-3 text-indigo-600" />
-                                <span>360° Profile</span>
-                              </button>
+                            <button
+                              onClick={() => setDeletingClient(c)}
+                              title="Delete Client"
+                              className="p-1.5 rounded-xl border border-slate-200/90 bg-white text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
 
-                              <Link
-                                href={`/admin/users/${c.id}`}
-                                title="Open Dedicated Profile Page"
-                                className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </Link>
+                        {/* Band 2: Full-Width Entitlements & Top Subjects Strip */}
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
+                            Entitlements:
+                          </span>
+                          {c.subscription.canAutoBoardPattern ? (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-800 border border-emerald-500/20">
+                              Board Scheme
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
+                              No Scheme
+                            </span>
+                          )}
+                          {c.subscription.canCustomBranding ? (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-800 border border-blue-500/20">
+                              Branding
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-400">
+                              No Brand
+                            </span>
+                          )}
+                          {c.subscription.canExportAnswerKey && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-800 border border-indigo-500/20">
+                              OMR Key
+                            </span>
+                          )}
+                          {c.subscription.canUnlimitedExport && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/10 text-teal-800 border border-teal-500/20">
+                              Unlimited PDF
+                            </span>
+                          )}
+                          <span
+                            title={scopeBadge.detail || scopeBadge.label}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${
+                              scopeBadge.mode === "all"
+                                ? "bg-emerald-500/10 text-emerald-800 border-emerald-500/20"
+                                : scopeBadge.mode === "classes"
+                                ? "bg-blue-500/10 text-blue-800 border-blue-500/20"
+                                : "bg-violet-500/10 text-violet-800 border-violet-500/20"
+                            }`}
+                          >
+                            {scopeBadge.label}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200/80 tabular-nums">
+                            Max {c.subscription.maxQuestionsPerPaper} Qs
+                          </span>
 
-                              <button
-                                onClick={() => setEmailPreviewClient(c)}
-                                title="Preview & Send Welcome Email"
-                                className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
-                              >
-                                <Mail className="w-3.5 h-3.5" />
-                              </button>
-
-                              <button
-                                onClick={() => handleOpenEdit(c)}
-                                title="Edit Profile & Permissions"
-                                className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-600 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
-                              >
-                                <Edit2 className="w-3.5 h-3.5" />
-                              </button>
-
-                              <button
-                                onClick={() => handleToggleSuspend(c)}
-                                title={isSuspended ? "Activate Account" : "Suspend Account"}
-                                className={`p-1.5 rounded-xl border shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer ${
-                                  isSuspended
-                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                    : "border-slate-200/90 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
-                                }`}
-                              >
-                                {isSuspended ? (
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                ) : (
-                                  <ShieldAlert className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-
-                              <button
-                                onClick={() => setDeletingClient(c)}
-                                title="Delete Client"
-                                className="p-1.5 rounded-xl border border-slate-200/90 bg-white text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-300 shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          {ps.topSubjects && ps.topSubjects.length > 0 && (
+                            <>
+                              <span className="text-slate-300 mx-1">|</span>
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                <BookOpen className="w-3 h-3 text-indigo-500" />
+                                Subjects:
+                              </span>
+                              {ps.topSubjects.map((subj) => (
+                                <span
+                                  key={subj.subject}
+                                  className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200/70 text-indigo-800 text-[10px] font-bold"
+                                >
+                                  {subj.subject} ({subj.count})
+                                </span>
+                              ))}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </>

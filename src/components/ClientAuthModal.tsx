@@ -15,6 +15,7 @@ import {
   Phone,
 } from "lucide-react";
 import { ClientUser } from "@/lib/types";
+import { useMonetizationMode } from "@/lib/monetization-client";
 
 interface ClientAuthModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export function ClientAuthModal({
   onClose,
   onSuccess,
 }: ClientAuthModalProps) {
+  const { paywallEnabled } = useMonetizationMode();
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -71,6 +73,7 @@ export function ClientAuthModal({
         }
 
         if (
+          paywallEnabled &&
           data.client?.subscription?.status !== "trial" &&
           (data.client?.subscription?.status === "pending_verification" ||
             data.client?.isVerified === false ||

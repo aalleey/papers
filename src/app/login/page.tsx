@@ -15,9 +15,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useMonetizationMode } from "@/lib/monetization-client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { paywallEnabled } = useMonetizationMode();
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -70,8 +72,9 @@ export default function LoginPage() {
         return;
       }
 
-      // If educator profile is pending verification (and not on Free Demo Trial), route to verification hold page
+      // If educator profile is pending verification (and paywall is enabled & not on Free Demo Trial), route to verification hold page
       if (
+        paywallEnabled &&
         data.client?.subscription?.status !== "trial" &&
         (data.client?.subscription?.status === "pending_verification" ||
           data.client?.isVerified === false ||

@@ -1857,7 +1857,7 @@ export default function SelectQuestionsPage() {
                       className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
                     />
                     <span className="font-semibold text-slate-900">Auto (10:5:2)</span>
-                    {!clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
+                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
                   </label>
 
                   <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-950 select-none">
@@ -2305,7 +2305,7 @@ export default function SelectQuestionsPage() {
                 <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-sm font-bold text-slate-600">Loading available classes, subjects &amp; chapters...</p>
               </div>
-            ) : !clientUser ? (
+            ) : paywallEnabled && !clientUser ? (
               <div className="py-12 px-4 text-center max-w-lg mx-auto space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
                   <Lock className="w-7 h-7" />
@@ -2330,7 +2330,7 @@ export default function SelectQuestionsPage() {
                   </Link>
                 </div>
               </div>
-            ) : !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser) ? (
+            ) : paywallEnabled && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser) ? (
               <div className="py-12 px-4 text-center max-w-xl mx-auto space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center mx-auto">
                   <Crown className="w-7 h-7" />

@@ -1211,7 +1211,9 @@ export const db = {
           .from("clients")
           .select("*")
           .neq("id", "__system_support_chat_store__")
-          .neq("environment", "support_store");
+          .neq("environment", "support_store")
+          .neq("id", "__system_site_settings__")
+          .neq("environment", "system_settings");
         if (isProductionEnvironment()) {
           q = q.eq("environment", "production");
         }
