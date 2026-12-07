@@ -113,7 +113,7 @@ export function AdminNav({ user }: AdminNavProps) {
   return (
     <>
       {/* Mobile & Tablet Top Command Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 min-w-0 bg-slate-950 text-white px-3 sm:px-5 h-14 border-b border-slate-800 shadow-sm">
+      <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 min-w-0 bg-slate-950 dark:bg-black text-white px-3 sm:px-5 h-14 border-b border-slate-800 dark:border-white/10 shadow-sm">
         <div className="min-w-0 truncate">
           <BrandLogo size="sm" theme="dark" subtitle="Admin Console" />
         </div>
@@ -131,7 +131,7 @@ export function AdminNav({ user }: AdminNavProps) {
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-slate-900 dark:bg-[#0a0a0a] border border-slate-800 dark:border-white/12 text-slate-200 hover:text-white hover:bg-slate-800 dark:hover:bg-[#141414] transition-colors cursor-pointer"
             aria-label="Toggle navigation"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -142,19 +142,19 @@ export function AdminNav({ user }: AdminNavProps) {
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-950/60 dark:bg-black/80 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-150"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       {/* Dark SaaS Sidebar (Desktop permanent lg+, Mobile/Tablet slide-over drawer) */}
       <aside
-        className={`fixed lg:sticky top-0 bottom-0 left-0 z-50 lg:z-20 w-72 lg:w-64 xl:w-72 bg-slate-950 border-r border-slate-800/90 text-slate-300 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 h-screen shrink-0 shadow-2xl lg:shadow-none ${
+        className={`fixed lg:sticky top-0 bottom-0 left-0 z-50 lg:z-20 w-72 lg:w-64 xl:w-72 bg-slate-950 dark:bg-black border-r border-slate-800/90 dark:border-white/10 text-slate-300 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 h-screen shrink-0 shadow-2xl lg:shadow-none ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="px-4 h-16 border-b border-slate-800/80 flex items-center justify-between shrink-0">
+        <div className="px-4 h-16 border-b border-slate-800/80 dark:border-white/10 flex items-center justify-between shrink-0">
           <BrandLogo size="sm" theme="dark" subtitle="Admin Console" />
           <button
             type="button"
@@ -167,7 +167,7 @@ export function AdminNav({ user }: AdminNavProps) {
         </div>
 
         {/* Quick Workspace Switcher */}
-        <div className="p-3 border-b border-slate-800/80 space-y-1.5 shrink-0">
+        <div className="p-3 border-b border-slate-800/80 dark:border-white/10 space-y-1.5 shrink-0">
           <NextLink
             href="/select-questions"
             onClick={() => setMobileOpen(false)}
@@ -183,7 +183,7 @@ export function AdminNav({ user }: AdminNavProps) {
           <NextLink
             href="/quick-paper"
             onClick={() => setMobileOpen(false)}
-            className="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:text-white font-semibold text-xs transition-colors flex items-center justify-between"
+            className="w-full py-2 px-3 rounded-lg bg-slate-900 dark:bg-[#0a0a0a] hover:bg-slate-800 dark:hover:bg-[#141414] border border-slate-800 dark:border-white/12 text-slate-200 hover:text-white font-semibold text-xs transition-colors flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
               <FileText className="w-3.5 h-3.5 text-emerald-400" />
@@ -211,7 +211,7 @@ export function AdminNav({ user }: AdminNavProps) {
                   className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
                     isActive
                       ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold"
-                      : "text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent"
+                      : "text-slate-300 hover:text-white hover:bg-slate-900 dark:hover:bg-[#111111] border border-transparent"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -226,8 +226,8 @@ export function AdminNav({ user }: AdminNavProps) {
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
                         isActive
-                          ? "bg-emerald-500 text-slate-950"
-                          : "bg-slate-900 text-slate-400 border border-slate-800"
+                          ? "bg-emerald-500 text-slate-950 dark:bg-emerald-500/25 dark:text-emerald-300 dark:border dark:border-emerald-500/40"
+                          : "bg-slate-900 dark:bg-[#111111] text-slate-400 border border-slate-800 dark:border-white/10"
                       }`}
                     >
                       {item.badge}
@@ -255,7 +255,7 @@ export function AdminNav({ user }: AdminNavProps) {
                     className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
                       isActive
                         ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold"
-                        : "text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent"
+                        : "text-slate-300 hover:text-white hover:bg-slate-900 dark:hover:bg-[#111111] border border-transparent"
                     }`}
                   >
                     <Icon
@@ -272,9 +272,9 @@ export function AdminNav({ user }: AdminNavProps) {
         </nav>
 
         {/* User Profile & Logout Footer */}
-        <div className="p-3 border-t border-slate-800/80 bg-slate-950 shrink-0 space-y-2">
+        <div className="p-3 border-t border-slate-800/80 dark:border-white/10 bg-slate-950 dark:bg-black shrink-0 space-y-2">
           <ThemeToggle variant="full" className="w-full" />
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900 dark:bg-[#0a0a0a] border border-slate-800 dark:border-white/12">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                 {(user?.email || "A").charAt(0).toUpperCase()}

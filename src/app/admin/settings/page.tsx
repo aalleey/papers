@@ -46,8 +46,8 @@ const MODE_CARDS: ModeCardConfig[] = [
       "Zero billing overhead — maximum viral & SEO growth",
     ],
     accentBorder: "border-emerald-500 ring-4 ring-emerald-500/15",
-    accentBg: "bg-emerald-50/40",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    accentBg: "bg-emerald-50/40 dark:bg-emerald-500/10",
+    badgeClass: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
     icon: Megaphone,
   },
   {
@@ -63,8 +63,8 @@ const MODE_CARDS: ModeCardConfig[] = [
       "Active paid subscribers get a 100% Ad-Free workspace",
     ],
     accentBorder: "border-indigo-500 ring-4 ring-indigo-500/15",
-    accentBg: "bg-indigo-50/40",
-    badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    accentBg: "bg-indigo-50/40 dark:bg-indigo-500/10",
+    badgeClass: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30",
     icon: Sparkles,
   },
   {
@@ -80,8 +80,8 @@ const MODE_CARDS: ModeCardConfig[] = [
       "Full control via Educators CRM & Payment Verification",
     ],
     accentBorder: "border-amber-500 ring-4 ring-amber-500/15",
-    accentBg: "bg-amber-50/40",
-    badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+    accentBg: "bg-amber-50/40 dark:bg-amber-500/10",
+    badgeClass: "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
     icon: Crown,
   },
 ];
@@ -150,7 +150,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-900 text-white mb-2">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-900 dark:bg-white/10 dark:border dark:border-white/15 text-white mb-2">
             <Coins className="w-3.5 h-3.5 text-emerald-400" />
             <span>Live Business Model Control</span>
           </div>
@@ -217,7 +217,7 @@ export default function AdminSettingsPage() {
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="p-2.5 rounded-2xl bg-slate-900 text-white">
+                    <div className="p-2.5 rounded-2xl bg-slate-900 dark:bg-white/10 text-white">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex flex-col items-end gap-1">
@@ -264,8 +264,8 @@ export default function AdminSettingsPage() {
                     }}
                     className={`w-full py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${
                       isLive
-                        ? "bg-slate-200 text-slate-600 cursor-default"
-                        : "bg-slate-900 hover:bg-slate-800 text-white shadow-sm cursor-pointer active:scale-95"
+                        ? "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 cursor-default"
+                        : "bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white shadow-sm cursor-pointer active:scale-95"
                     }`}
                   >
                     {saving && selectedMode === card.id ? (

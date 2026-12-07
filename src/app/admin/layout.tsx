@@ -21,7 +21,7 @@ export default async function AdminLayout({
   const user = await getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row overflow-x-clip">
+    <div className="min-h-screen bg-slate-50 dark:bg-black text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row overflow-x-clip">
       <AdminNav user={user} />
       <main className="flex-1 min-w-0 p-3 sm:p-5 lg:p-8 max-w-[1600px] mx-auto w-full">
         {children}

@@ -492,22 +492,22 @@ export function HtmlQuestionImporter() {
                 in the Question Bank.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 text-xs font-bold">
                   {importResult.mcqCount} MCQs
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 text-xs font-bold">
                   {importResult.shortCount} Short Questions
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 text-xs font-bold">
                   {importResult.longCount} Long Questions
                 </span>
                 {Boolean(importResult.enrichedUrduCount && importResult.enrichedUrduCount > 0) && (
-                  <span className="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-800 text-xs font-bold border border-teal-200">
+                  <span className="px-2.5 py-1 rounded-lg bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 text-xs font-bold border border-teal-200 dark:border-teal-500/30">
                     {importResult.enrichedUrduCount} Enriched with Urdu
                   </span>
                 )}
                 {importResult.skippedDuplicates > 0 && (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-transparent dark:border-amber-500/30 text-xs font-bold">
                     {importResult.skippedDuplicates} Duplicates Skipped
                   </span>
                 )}
@@ -523,7 +523,7 @@ export function HtmlQuestionImporter() {
                 </Link>
                 <Link
                   href={`/select-questions?chapter=${importResult.chapterNumber}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white/15 text-white text-xs font-bold hover:bg-slate-800 dark:hover:bg-white/25 transition-colors shadow-sm"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>Generate Paper (Ch {importResult.chapterNumber})</span>
@@ -531,7 +531,7 @@ export function HtmlQuestionImporter() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100/50 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100/50 dark:hover:bg-emerald-500/15 transition-colors cursor-pointer"
                 >
                   Import Another HTML File
                 </button>
@@ -589,7 +589,7 @@ export function HtmlQuestionImporter() {
                 className="hidden"
               />
 
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-transparent dark:border-indigo-500/30 flex items-center justify-center mx-auto mb-4 shadow-sm">
                 <FileCode className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
 
@@ -643,7 +643,7 @@ export function HtmlQuestionImporter() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-transparent dark:border-indigo-500/30 flex items-center justify-center font-bold shrink-0">
                   <FileCode className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -883,7 +883,7 @@ export function HtmlQuestionImporter() {
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    { id: "all", label: `All (${parsedQuestions.length})`, activeCls: "bg-slate-900 text-white" },
+                    { id: "all", label: `All (${parsedQuestions.length})`, activeCls: "bg-slate-900 dark:bg-white/20 text-white" },
                     { id: "mcq", label: `MCQs (${stats.mcq})`, activeCls: "bg-indigo-600 text-white" },
                     { id: "short", label: `Short (${stats.short})`, activeCls: "bg-emerald-600 text-white" },
                     { id: "long", label: `Long (${stats.long})`, activeCls: "bg-purple-600 text-white" },
@@ -978,10 +978,10 @@ export function HtmlQuestionImporter() {
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase ${
                                   q.type === "mcq"
-                                    ? "bg-indigo-100 text-indigo-700"
+                                    ? "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"
                                     : q.type === "short"
-                                    ? "bg-emerald-100 text-emerald-700"
-                                    : "bg-purple-100 text-purple-700"
+                                    ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                                    : "bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300"
                                 }`}
                               >
                                 {q.type} ({q.marks}m)
@@ -994,27 +994,27 @@ export function HtmlQuestionImporter() {
                               )}
 
                               {q.concept_tag && (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-amber-100 text-amber-800 max-w-full truncate">
+                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 max-w-full truncate">
                                   💡 {q.concept_tag}
                                 </span>
                               )}
 
                               {q.source_ref && (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                                   🏷️ {q.source_ref}
                                 </span>
                               )}
 
                               {q.willEnrichUrdu ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200">
+                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-500/30">
                                   ✨ Adds Urdu
                                 </span>
                               ) : q.isDuplicate ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800">
+                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
                                   {q.hasExistingUrdu ? "✓ In Bank" : "⚠️ In Bank (EN only)"}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                                   ✨ New
                                 </span>
                               )}
@@ -1088,7 +1088,7 @@ export function HtmlQuestionImporter() {
                       <button
                         type="button"
                         onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#141414] hover:bg-slate-200 dark:hover:bg-[#1f1f1f] text-slate-800 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
                       >
                         <ChevronDown className="w-4 h-4" />
                         <span>

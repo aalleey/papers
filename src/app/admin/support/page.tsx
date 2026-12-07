@@ -285,8 +285,8 @@ export default function AdminSupportPage() {
                   onClick={() => setStatusFilter(tab)}
                   className={`py-1.5 rounded-xl capitalize transition-colors cursor-pointer ${
                     statusFilter === tab
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-slate-900 dark:bg-emerald-600 text-white"
+                      : "bg-slate-100 dark:bg-[#141414] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1f1f1f]"
                   }`}
                 >
                   {tab}
@@ -333,7 +333,7 @@ export default function AdminSupportPage() {
                         </span>
                         {conv.userId && (
                           <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[9px] font-extrabold shrink-0"
                             title={`Linked Account ID: ${conv.userId}`}
                           >
                             <ShieldCheck className="w-2.5 h-2.5" />
@@ -350,8 +350,8 @@ export default function AdminSupportPage() {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                             conv.status === "resolved"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-amber-100 text-amber-800"
+                              ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                              : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"
                           }`}
                         >
                           {conv.status}
@@ -429,8 +429,8 @@ export default function AdminSupportPage() {
                         <span
                           className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${
                             activeConv.subscriptionStatus === "active"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-amber-100 text-amber-800"
+                              ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                              : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"
                           }`}
                         >
                           {activeConv.subscriptionStatus.replace("_", " ")}
@@ -491,7 +491,7 @@ export default function AdminSupportPage() {
                     disabled={updatingStatus}
                     className={`inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer shrink-0 ${
                       activeConv.status === "resolved"
-                        ? "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+                        ? "bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25"
                         : "bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-500 shadow-xs"
                     }`}
                   >
@@ -544,8 +544,8 @@ export default function AdminSupportPage() {
                         <div
                           className={`px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed max-w-[88%] sm:max-w-[80%] whitespace-pre-wrap break-words shadow-2xs ${
                             isAdmin
-                              ? "bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-br-sm"
-                              : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
+                              ? "bg-gradient-to-br from-slate-900 to-slate-800 dark:from-emerald-700 dark:to-emerald-800 text-white rounded-br-sm"
+                              : "bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-slate-100 rounded-bl-sm"
                           }`}
                         >
                           {msg.content}
@@ -568,7 +568,7 @@ export default function AdminSupportPage() {
                       key={idx}
                       type="button"
                       onClick={() => setReplyText(qr)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#141414] hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-emerald-800 dark:hover:text-emerald-300 text-[11px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     >
                       {qr.slice(0, 32)}...
                     </button>

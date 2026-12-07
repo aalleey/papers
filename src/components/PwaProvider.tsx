@@ -424,7 +424,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleApplyUpdate}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Reload</span>

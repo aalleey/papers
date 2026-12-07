@@ -440,10 +440,10 @@ export function ClientProfileView({
               <div
                 className={`absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl flex items-center justify-center border-2 border-slate-900 shadow-md ${
                   isPending
-                    ? "bg-amber-400 text-slate-950"
+                    ? "bg-amber-400 text-black"
                     : isSuspended
                     ? "bg-rose-500 text-white"
-                    : "bg-emerald-400 text-slate-950"
+                    : "bg-emerald-400 text-black"
                 }`}
                 title={isPending ? "Pending Verification" : isSuspended ? "Suspended" : "Verified Educator"}
               >

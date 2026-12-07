@@ -90,11 +90,11 @@ export default function AdminClientProfilePage({
   return (
     <div className="space-y-5 relative">
       {/* Top 3D Frosted Glass Navigation Bar */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white/85 via-white/75 to-white/90 backdrop-blur-2xl border border-white/90 px-4 py-3 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.08),0_3px_0_0_rgba(203,213,225,0.6),inset_0_1px_0_#ffffff] flex flex-wrap items-center justify-between gap-3">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white/85 via-white/75 to-white/90 dark:bg-[#0a0a0a] dark:bg-none backdrop-blur-2xl border border-white/90 dark:border-white/12 px-4 py-3 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.08),0_3px_0_0_rgba(203,213,225,0.6),inset_0_1px_0_#ffffff] dark:shadow-none flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
             href="/admin/users"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/90 text-xs font-extrabold text-slate-700 hover:text-emerald-700 shadow-[0_2px_0_0_#cbd5e1] hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-[#141414] hover:bg-white dark:hover:bg-[#1c1c1c] border border-slate-200/90 dark:border-white/15 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 shadow-[0_2px_0_0_#cbd5e1] dark:shadow-none hover:-translate-y-0.5 transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Educators Directory</span>
@@ -117,7 +117,7 @@ export default function AdminClientProfilePage({
             type="button"
             onClick={loadClientProfile}
             title="Refresh Profile Data"
-            className="p-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/90 text-slate-600 hover:text-emerald-700 shadow-[0_2px_0_0_#cbd5e1] transition-all cursor-pointer"
+            className="p-2 rounded-xl bg-white/90 dark:bg-[#141414] hover:bg-white dark:hover:bg-[#1c1c1c] border border-slate-200/90 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 shadow-[0_2px_0_0_#cbd5e1] dark:shadow-none transition-all cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-600" : ""}`}
@@ -142,7 +142,7 @@ export default function AdminClientProfilePage({
           <button
             type="button"
             onClick={handleQuickApprove}
-            className="px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 hover:text-emerald-800 font-black text-xs shadow-md transition-colors shrink-0 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-[#0a0a0a] text-slate-900 dark:text-white border border-transparent dark:border-white/20 hover:bg-emerald-50 dark:hover:bg-[#141414] hover:text-emerald-800 dark:hover:text-emerald-300 font-black text-xs shadow-md transition-colors shrink-0 cursor-pointer"
           >
             ✓ Approve &amp; Activate Now
           </button>

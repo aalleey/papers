@@ -1743,9 +1743,9 @@ export default function PaperEditorPage() {
               </div>
               <Link
                 href="/pricing?plan=monthly"
-                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
-                <Crown className="w-4 h-4 fill-slate-950" />
+                <Crown className="w-4 h-4 fill-black" />
                 <span>All Papers (Rs. 1,000)</span>
               </Link>
             </div>
@@ -2214,7 +2214,7 @@ export default function PaperEditorPage() {
                     <Languages className="w-3.5 h-3.5" />
                     <span>✨ AI EN↔UR</span>
                     {!languageCoverage.isCompleteBilingual && (
-                      <span className="px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 text-[9px] font-black">
+                      <span className="px-1.5 py-0.2 rounded-full bg-amber-300 text-black text-[9px] font-black">
                         Convert
                       </span>
                     )}
@@ -4833,7 +4833,7 @@ export default function PaperEditorPage() {
                     type="button"
                     disabled={isAiTranslating}
                     onClick={() => handleAiConvertLanguage("auto_both", "Bilingual", false)}
-                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isAiTranslating ? (
                       <>
@@ -4842,7 +4842,7 @@ export default function PaperEditorPage() {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
+                        <Sparkles className="w-3.5 h-3.5 fill-black" />
                         <span>Generate Both (EN + UR)</span>
                       </>
                     )}

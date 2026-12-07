@@ -552,7 +552,7 @@ export default function Home() {
                 <button
                   onClick={() => handleHomeAiSearch()}
                   disabled={homeAiLoading || !homeTopicQuery.trim()}
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-black text-xs sm:text-sm shadow-[0_4px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-black font-black text-xs sm:text-sm shadow-[0_4px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
                   {homeAiLoading ? (
                     <>

@@ -209,7 +209,7 @@ export default function VerificationPendingPage() {
                     setCopiedWhatsapp(true);
                     setTimeout(() => setCopiedWhatsapp(false), 2500);
                   }}
-                  className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {copiedWhatsapp ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedWhatsapp ? "Copied" : "Copy Number"}</span>

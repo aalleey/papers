@@ -316,14 +316,14 @@ export default function TopicsAdminPage() {
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleStartEdit(t)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 dark:bg-transparent dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300"
                         title="Edit Topic"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(t.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:bg-transparent dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                         title="Delete Topic"
                       >
                         <Trash2 className="w-4 h-4" />

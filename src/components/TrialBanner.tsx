@@ -130,7 +130,7 @@ export function TrialBanner({
             <button
               type="button"
               onClick={onUpgradeClick}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-[11px] inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5" />
               <span>Unlock Unlimited</span>
@@ -138,7 +138,7 @@ export function TrialBanner({
           ) : (
             <Link
               href="/pricing"
-              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1.5 shadow-sm transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-[11px] inline-flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Crown className="w-3.5 h-3.5" />
               <span>Unlock Unlimited</span>

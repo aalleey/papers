@@ -117,9 +117,9 @@ export function SiteNavbar({
   const faqHref = isHome ? "#faq" : "/#faq";
 
   const navItemBase =
-    "rounded-xl hover:bg-gradient-to-b hover:from-white/95 hover:to-white/75 hover:text-slate-950 hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.12),0_2px_0_0_rgba(203,213,225,0.85),inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 whitespace-nowrap shrink-0";
+    "rounded-xl hover:bg-gradient-to-b hover:from-white/95 hover:to-white/75 hover:text-slate-950 hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.12),0_2px_0_0_rgba(203,213,225,0.85),inset_0_1px_1px_#ffffff] dark:hover:bg-none dark:hover:bg-white/10 dark:hover:text-white dark:hover:shadow-none hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 whitespace-nowrap shrink-0";
   const activeNavItem =
-    "text-emerald-800 bg-gradient-to-b from-white/95 to-white/70 shadow-[0_3px_8px_-1px_rgba(16,185,129,0.18),0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] font-bold whitespace-nowrap shrink-0 rounded-xl";
+    "text-emerald-800 bg-gradient-to-b from-white/95 to-white/70 shadow-[0_3px_8px_-1px_rgba(16,185,129,0.18),0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-emerald-500/15 dark:text-emerald-300 dark:shadow-none dark:ring-1 dark:ring-emerald-500/30 font-bold whitespace-nowrap shrink-0 rounded-xl";
 
   return (
     <>
@@ -192,7 +192,7 @@ export function SiteNavbar({
                 className={`px-2.5 2xl:px-3 py-1.5 ${
                   isPricing
                     ? activeNavItem
-                    : "rounded-xl text-emerald-800 bg-gradient-to-b from-white/85 to-white/55 hover:from-white hover:to-white/80 shadow-[0_3px_8px_-1px_rgba(16,185,129,0.16),0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 whitespace-nowrap shrink-0"
+                    : "rounded-xl text-emerald-800 bg-gradient-to-b from-white/85 to-white/55 hover:from-white hover:to-white/80 shadow-[0_3px_8px_-1px_rgba(16,185,129,0.16),0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:text-emerald-300 dark:shadow-none dark:ring-1 dark:ring-emerald-500/25 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 whitespace-nowrap shrink-0"
                 }`}
               >
                 Pricing
@@ -214,7 +214,7 @@ export function SiteNavbar({
                   onClick={promptInstall}
                   id="nav-install-app-btn"
                   title="Install PaperWala App"
-                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 text-emerald-900 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-600" />
                   <span className="hidden 2xl:inline">Install App</span>
@@ -237,7 +237,7 @@ export function SiteNavbar({
                   <Link
                     href="/quick-paper"
                     id="nav-quick-paper-btn"
-                    className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 hover:from-white/95 hover:to-white/80 backdrop-blur-2xl border border-white/90 text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff,inset_0_-2px_4px_0_rgba(16,185,129,0.1)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 hover:from-white/95 hover:to-white/80 backdrop-blur-2xl border border-white/90 text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff,inset_0_-2px_4px_0_rgba(16,185,129,0.1)] dark:bg-none dark:bg-white/[0.06] dark:hover:bg-white/10 dark:border-white/15 dark:shadow-none hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
                     title="Create or Paste Instant Paper"
                   >
                     <FileText className="w-3.5 h-3.5 text-emerald-600" />
@@ -248,7 +248,7 @@ export function SiteNavbar({
                     <Link
                       href="/admin/users"
                       id="nav-admin-panel-btn"
-                      className="hidden md:inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-2 rounded-xl bg-gradient-to-b from-indigo-50/85 via-white/50 to-indigo-100/65 hover:from-indigo-50 hover:to-indigo-100/90 backdrop-blur-2xl border border-white/90 text-indigo-800 text-xs font-bold shadow-[0_4px_0_0_#c7d2fe,0_8px_20px_-4px_rgba(79,70,229,0.15),inset_0_2px_2px_0_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
+                      className="hidden md:inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-2 rounded-xl bg-gradient-to-b from-indigo-50/85 via-white/50 to-indigo-100/65 hover:from-indigo-50 hover:to-indigo-100/90 backdrop-blur-2xl border border-white/90 text-indigo-800 text-xs font-bold shadow-[0_4px_0_0_#c7d2fe,0_8px_20px_-4px_rgba(79,70,229,0.15),inset_0_2px_2px_0_#ffffff] dark:bg-none dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:border-indigo-500/30 dark:shadow-none hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
                       title="Open Admin Panel"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
@@ -266,7 +266,7 @@ export function SiteNavbar({
                     <User className="w-4 h-4" />
                   </Link>
 
-                  <div className="hidden md:inline-flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 backdrop-blur-2xl border border-white/90 text-xs font-medium shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff] whitespace-nowrap shrink-0">
+                  <div className="hidden md:inline-flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-white/80 via-white/45 to-white/65 backdrop-blur-2xl border border-white/90 text-xs font-medium shadow-[0_4px_0_0_rgba(203,213,225,0.8),0_8px_20px_-4px_rgba(15,23,42,0.12),inset_0_2px_2px_0_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none whitespace-nowrap shrink-0">
                     <Link
                       href="/profile"
                       id="nav-my-profile-link"
@@ -310,7 +310,7 @@ export function SiteNavbar({
                   <button
                     onClick={handleOpenAuth}
                     id="nav-client-login-btn"
-                    className="inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-white/85 via-white/45 to-white/70 hover:from-white hover:via-white/70 hover:to-emerald-50/75 backdrop-blur-2xl border border-white/95 ring-1 ring-slate-900/[0.04] text-slate-800 hover:text-emerald-900 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_10px_22px_-4px_rgba(15,23,42,0.14),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.12)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(167,243,208,0.9),0_14px_26px_-4px_rgba(16,185,129,0.22),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(203,213,225,0.9)] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-white/85 via-white/45 to-white/70 hover:from-white hover:via-white/70 hover:to-emerald-50/75 backdrop-blur-2xl border border-white/95 ring-1 ring-slate-900/[0.04] text-slate-800 hover:text-emerald-900 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_10px_22px_-4px_rgba(15,23,42,0.14),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.12)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(167,243,208,0.9),0_14px_26px_-4px_rgba(16,185,129,0.22),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(203,213,225,0.9)] dark:bg-none dark:bg-white/[0.07] dark:hover:bg-white/12 dark:border-white/15 dark:ring-white/10 dark:shadow-none dark:hover:shadow-none transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <LogIn className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Sign In</span>
@@ -318,7 +318,7 @@ export function SiteNavbar({
                   <Link
                     href="/register"
                     id="nav-client-signup-btn"
-                    className="hidden md:inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-50/85 via-white/45 to-teal-50/75 hover:from-white hover:via-emerald-50/65 hover:to-teal-100/80 backdrop-blur-2xl border border-white/95 ring-1 ring-emerald-500/15 text-emerald-900 hover:text-emerald-950 text-xs font-extrabold shadow-[0_4px_0_0_rgba(167,243,208,0.95),0_10px_22px_-4px_rgba(16,185,129,0.18),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.18)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(110,231,183,1),0_14px_28px_-4px_rgba(16,185,129,0.28),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(167,243,208,1)] transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="hidden md:inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-50/85 via-white/45 to-teal-50/75 hover:from-white hover:via-emerald-50/65 hover:to-teal-100/80 backdrop-blur-2xl border border-white/95 ring-1 ring-emerald-500/15 text-emerald-900 hover:text-emerald-950 text-xs font-extrabold shadow-[0_4px_0_0_rgba(167,243,208,0.95),0_10px_22px_-4px_rgba(16,185,129,0.18),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.18)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(110,231,183,1),0_14px_28px_-4px_rgba(16,185,129,0.28),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(167,243,208,1)] dark:bg-none dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/30 dark:ring-emerald-500/20 dark:shadow-none dark:hover:shadow-none transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     <User className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Register</span>
@@ -366,7 +366,7 @@ export function SiteNavbar({
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-expanded={mobileMenuOpen}
-                className="xl:hidden p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-gradient-to-b from-white/85 to-white/60 border border-white text-slate-700 hover:text-slate-950 shadow-[0_3px_0_0_#cbd5e1,inset_0_2px_2px_#ffffff] active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
+                className="xl:hidden p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-gradient-to-b from-white/85 to-white/60 border border-white text-slate-700 hover:text-slate-950 shadow-[0_3px_0_0_#cbd5e1,inset_0_2px_2px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none active:translate-y-0.5 transition-all shrink-0 cursor-pointer"
                 aria-label="Toggle Menu"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -382,7 +382,7 @@ export function SiteNavbar({
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="xl:hidden overflow-hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 backdrop-blur-3xl rounded-b-[22px]"
+                className="xl:hidden overflow-hidden border-t border-white/70 bg-gradient-to-b from-white/75 to-white/60 dark:bg-none dark:bg-[#0a0a0a] dark:border-white/10 backdrop-blur-3xl rounded-b-[22px]"
               >
                 <div className="px-3.5 sm:px-4 py-4 space-y-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
               {clientUser && isPaidSubscriber(clientUser) && (
@@ -401,56 +401,56 @@ export function SiteNavbar({
                 <Link
                   href={howItWorksHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all"
                 >
                   How It Works
                 </Link>
                 <Link
                   href={questionBankHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all"
                 >
                   Question Bank
                 </Link>
                 <Link
                   href="/notes"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all"
                 >
                   Study Notes
                 </Link>
                 <Link
                   href="/smart-syllabus"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none transition-all"
                 >
                   Smart Syllabus 2026–27
                 </Link>
                 <Link
                   href={samplePaperHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all"
                 >
                   Sample Paper
                 </Link>
                 <Link
                   href="/pricing"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none transition-all"
                 >
                   Pricing (Monthly)
                 </Link>
                 <Link
                   href={faqHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all"
                 >
                   FAQs
                 </Link>
                 <Link
                   href="/quick-paper"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-700 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] transition-all"
+                  className="px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-700 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none transition-all"
                 >
                   Quick Paper
                 </Link>
@@ -460,7 +460,7 @@ export function SiteNavbar({
                     setMobileMenuOpen(false);
                     window.dispatchEvent(new CustomEvent("paperwala:toggle-support-chat"));
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-800 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:text-emerald-700 transition-all text-left cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/80 border border-white text-emerald-800 shadow-[0_2px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] dark:bg-none dark:bg-white/[0.06] dark:border-white/15 dark:shadow-none hover:text-emerald-700 transition-all text-left cursor-pointer"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Chat Support</span>
@@ -469,7 +469,7 @@ export function SiteNavbar({
                   <Link
                     href="/admin/users"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-2 rounded-xl bg-indigo-50/90 border border-indigo-200 text-indigo-800 shadow-[0_2px_0_0_#c7d2fe,inset_0_1px_1px_#ffffff] transition-all"
+                    className="px-3 py-2 rounded-xl bg-indigo-50/90 border border-indigo-200 text-indigo-800 shadow-[0_2px_0_0_#c7d2fe,inset_0_1px_1px_#ffffff] dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:shadow-none transition-all"
                   >
                     Admin Panel
                   </Link>
@@ -481,7 +481,7 @@ export function SiteNavbar({
                       setMobileMenuOpen(false);
                       promptInstall();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50/95 border border-emerald-200 text-emerald-900 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] transition-all text-left cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50/95 border border-emerald-200 text-emerald-900 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none transition-all text-left cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span>Install App</span>
@@ -513,7 +513,7 @@ export function SiteNavbar({
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold shadow-[0_2px_0_0_#fecdd3] shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold shadow-[0_2px_0_0_#fecdd3] dark:bg-rose-500/15 dark:border-rose-500/30 dark:shadow-none shrink-0 cursor-pointer"
                     >
                       Sign Out
                     </button>
@@ -522,14 +522,14 @@ export function SiteNavbar({
                   <div className="grid grid-cols-2 gap-2.5 w-full">
                     <button
                       onClick={handleOpenAuth}
-                      className="py-2.5 px-3 rounded-xl bg-gradient-to-b from-white/90 via-white/55 to-white/75 backdrop-blur-2xl border border-white text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.85),inset_0_2px_2px_#ffffff] text-center cursor-pointer"
+                      className="py-2.5 px-3 rounded-xl bg-gradient-to-b from-white/90 via-white/55 to-white/75 backdrop-blur-2xl border border-white text-slate-800 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.85),inset_0_2px_2px_#ffffff] dark:bg-none dark:bg-white/[0.07] dark:border-white/15 dark:shadow-none text-center cursor-pointer"
                     >
                       Sign In
                     </button>
                     <Link
                       href="/register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="py-2.5 px-3 rounded-xl bg-gradient-to-b from-emerald-50/90 via-white/55 to-teal-50/85 backdrop-blur-2xl border border-white text-emerald-900 text-xs font-extrabold shadow-[0_4px_0_0_rgba(167,243,208,0.95),inset_0_2px_2px_#ffffff] text-center"
+                      className="py-2.5 px-3 rounded-xl bg-gradient-to-b from-emerald-50/90 via-white/55 to-teal-50/85 backdrop-blur-2xl border border-white text-emerald-900 text-xs font-extrabold shadow-[0_4px_0_0_rgba(167,243,208,0.95),inset_0_2px_2px_#ffffff] dark:bg-none dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none text-center"
                     >
                       Register Account
                     </Link>

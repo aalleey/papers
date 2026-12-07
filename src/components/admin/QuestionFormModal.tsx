@@ -268,12 +268,12 @@ export function QuestionFormModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 dark:bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+      <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/15 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#111111]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 flex items-center justify-center font-bold">
               {mode === "edit" ? <Edit3 className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
             </div>
             <div>
@@ -296,8 +296,8 @@ export function QuestionFormModal({
               onClick={() => setShowLivePreview(!showLivePreview)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 showLivePreview
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                  ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40"
+                  : "bg-white dark:bg-[#141414] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/12 hover:bg-slate-100 dark:hover:bg-[#1c1c1c]"
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -458,15 +458,15 @@ export function QuestionFormModal({
               </div>
 
               {/* Bilingual Tabs */}
-              <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                <div className="flex border-b border-slate-200 bg-slate-100">
+              <div className="border border-slate-200 dark:border-white/12 rounded-2xl overflow-hidden shadow-sm">
+                <div className="flex border-b border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#121212]">
                   <button
                     type="button"
                     onClick={() => setActiveTab("en")}
                     className={`flex-1 py-2.5 px-4 text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
                       activeTab === "en"
-                        ? "bg-white text-emerald-800 border-b-2 border-emerald-600"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-white dark:bg-[#0a0a0a] text-emerald-800 dark:text-emerald-300 border-b-2 border-emerald-600 dark:border-emerald-400"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     <Languages className="w-4 h-4" />
@@ -477,8 +477,8 @@ export function QuestionFormModal({
                     onClick={() => setActiveTab("ur")}
                     className={`flex-1 py-2.5 px-4 text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
                       activeTab === "ur"
-                        ? "bg-white text-emerald-800 border-b-2 border-emerald-600"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-white dark:bg-[#0a0a0a] text-emerald-800 dark:text-emerald-300 border-b-2 border-emerald-600 dark:border-emerald-400"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     <span className="font-urdu text-sm">اردو ورژن</span>
@@ -520,7 +520,7 @@ export function QuestionFormModal({
                                     className={`flex items-center justify-center w-8 h-8 rounded-lg border font-bold text-xs cursor-pointer transition-colors ${
                                       isChecked
                                         ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                                        : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+                                        : "bg-slate-100 dark:bg-[#141414] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:bg-slate-200 dark:hover:bg-[#1f1f1f]"
                                     }`}
                                     title="Mark as correct answer"
                                   >
@@ -563,7 +563,7 @@ export function QuestionFormModal({
                               type="button"
                               onClick={handleAiGenerateAnswer}
                               disabled={aiGenerating}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold transition-colors disabled:opacity-60 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold transition-colors disabled:opacity-60 cursor-pointer"
                             >
                               <Sparkles className="w-3 h-3 text-emerald-600" />
                               <span>
@@ -620,7 +620,7 @@ export function QuestionFormModal({
                                     className={`flex items-center justify-center w-8 h-8 rounded-lg border font-bold text-xs cursor-pointer transition-colors ${
                                       isChecked
                                         ? "bg-emerald-600 text-white border-emerald-600"
-                                        : "bg-slate-100 text-slate-700 border-slate-300"
+                                        : "bg-slate-100 dark:bg-[#141414] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15"
                                     }`}
                                   >
                                     <input
@@ -654,7 +654,7 @@ export function QuestionFormModal({
                               type="button"
                               onClick={handleAiGenerateAnswer}
                               disabled={aiGenerating}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold transition-colors disabled:opacity-60 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold transition-colors disabled:opacity-60 cursor-pointer"
                             >
                               <Sparkles className="w-3 h-3 text-emerald-600" />
                               <span>
@@ -707,7 +707,7 @@ export function QuestionFormModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-[#161616] transition-colors cursor-pointer"
             >
               Cancel
             </button>

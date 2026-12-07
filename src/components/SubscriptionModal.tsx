@@ -198,7 +198,7 @@ export function SubscriptionModal({
             )}`}
             target="_blank"
             rel="noreferrer"
-            className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center gap-2 shadow-md transition-colors"
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs inline-flex items-center gap-2 shadow-md transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span>Buy on WhatsApp ({OFFICIAL_WHATSAPP})</span>

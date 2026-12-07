@@ -207,7 +207,7 @@ export default function ImportPage() {
               className={`hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
                 activeTab === "html"
                   ? "bg-indigo-500/40 text-indigo-100"
-                  : "bg-indigo-100 text-indigo-700"
+                  : "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"
               }`}
             >
               New
@@ -232,7 +232,7 @@ export default function ImportPage() {
           <a
             href="/api/template/csv"
             download="paper_maker_questions_template.csv"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold text-xs shadow-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 font-bold text-xs shadow-sm transition-colors"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Download CSV Template</span>
@@ -306,7 +306,7 @@ export default function ImportPage() {
             className="hidden"
           />
           <label htmlFor="csv-file-input" className="cursor-pointer block space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto shadow-sm">
               <Upload className="w-6 h-6" />
             </div>
             <div>
@@ -461,17 +461,17 @@ export default function ImportPage() {
 
                       <td className="py-3.5 px-4 align-top whitespace-nowrap">
                         {row.isValid ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Valid</span>
                           </span>
                         ) : row.isDuplicate ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
                             <AlertTriangle className="w-3.5 h-3.5" />
                             <span>Duplicate</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300">
                             <AlertCircle className="w-3.5 h-3.5" />
                             <span>Invalid</span>
                           </span>

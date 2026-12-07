@@ -384,7 +384,7 @@ export function PaperTemplateSettings({ client, onSaved }: Props) {
           <div className="xl:sticky xl:top-24 space-y-3">
             <Card title="Header preview">
               <div
-                className="bg-white text-black border-2 border-black p-3 text-center space-y-1.5 overflow-hidden"
+                className="paper-sheet bg-white text-black border-2 border-black p-3 text-center space-y-1.5 overflow-hidden"
                 style={tpl.includePaperBorder ? { outline: "2px solid #000", outlineOffset: 3 } : undefined}
               >
                 {tpl.includeHeaderSection ? (

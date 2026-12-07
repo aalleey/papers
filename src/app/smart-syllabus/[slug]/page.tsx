@@ -411,7 +411,7 @@ export default async function SmartSyllabusSubjectPage({
           </div>
           <Link
             href="/select-questions"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shrink-0 shadow-lg"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs sm:text-sm shrink-0 shadow-lg"
           >
             <span>Generate {sub.subjectName} Paper</span>
             <ArrowRight className="w-4 h-4" />

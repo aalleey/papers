@@ -48,32 +48,32 @@ const CATEGORY_META: Record<
 > = {
   wrong_answer: {
     label: "Wrong Answer Key",
-    badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
+    badgeClass: "bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-500/35",
     icon: KeyRound,
   },
   typo: {
     label: "Typo / Spelling",
-    badgeClass: "bg-amber-100 text-amber-900 border-amber-300",
+    badgeClass: "bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-500/35",
     icon: FileWarning,
   },
   urdu_translation: {
     label: "Urdu Translation",
-    badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-300",
+    badgeClass: "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/35",
     icon: Languages,
   },
   math_formula: {
     label: "Broken Math / KaTeX",
-    badgeClass: "bg-purple-100 text-purple-800 border-purple-300",
+    badgeClass: "bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border-purple-300 dark:border-purple-500/35",
     icon: Sparkles,
   },
   wrong_marks: {
     label: "Marks / Syllabus",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
+    badgeClass: "bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-500/35",
     icon: BookOpen,
   },
   other: {
     label: "General Issue",
-    badgeClass: "bg-slate-100 text-slate-800 border-slate-300",
+    badgeClass: "bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-white/20",
     icon: MessageSquareWarning,
   },
 };
@@ -566,12 +566,12 @@ export default function AdminReportsPage() {
             return (
               <div
                 key={rep.id}
-                className={`bg-white/95 backdrop-blur-xl rounded-3xl border-2 p-5 sm:p-6 shadow-md transition-all ${
+                className={`bg-white/95 dark:bg-[#0a0a0a] backdrop-blur-xl rounded-3xl border-2 p-5 sm:p-6 shadow-md transition-all ${
                   rep.status === "open"
-                    ? "border-amber-200/90 hover:border-amber-300"
+                    ? "border-amber-200/90 dark:border-amber-500/35 hover:border-amber-300 dark:hover:border-amber-400/50"
                     : rep.status === "resolved"
-                    ? "border-emerald-200/80 bg-emerald-50/10"
-                    : "border-slate-200 opacity-75"
+                    ? "border-emerald-200/80 dark:border-emerald-500/35 bg-emerald-50/10 dark:bg-emerald-500/5"
+                    : "border-slate-200 dark:border-white/12 opacity-75"
                 }`}
               >
                 {/* Top Metadata Bar */}
@@ -590,7 +590,7 @@ export default function AdminReportsPage() {
                           ? "bg-amber-500 text-white border-amber-600 shadow-2xs"
                           : rep.status === "resolved"
                           ? "bg-emerald-600 text-white border-emerald-700"
-                          : "bg-slate-200 text-slate-700 border-slate-300"
+                          : "bg-slate-200 dark:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/20"
                       }`}
                     >
                       {rep.status}
@@ -662,10 +662,10 @@ export default function AdminReportsPage() {
                               key={idx}
                               className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
                                 isCurrentCorrect
-                                  ? "bg-emerald-100/90 border-emerald-400 text-emerald-950 font-black"
+                                  ? "bg-emerald-100/90 dark:bg-emerald-500/20 border-emerald-400 dark:border-emerald-500/50 text-emerald-950 dark:text-emerald-200 font-black"
                                   : isSuggestedCorrect
-                                  ? "bg-amber-100/90 border-amber-400 text-amber-950 font-black ring-2 ring-amber-400/40"
-                                  : "bg-white border-slate-200 text-slate-700"
+                                  ? "bg-amber-100/90 dark:bg-amber-500/20 border-amber-400 dark:border-amber-500/50 text-amber-950 dark:text-amber-200 font-black ring-2 ring-amber-400/40"
+                                  : "bg-white dark:bg-[#111111] border-slate-200 dark:border-white/12 text-slate-700 dark:text-slate-200"
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
@@ -777,7 +777,7 @@ export default function AdminReportsPage() {
                             type="button"
                             disabled={processingId === rep.id}
                             onClick={() => handleStatusChange(rep, "resolved")}
-                            className="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
+                            className="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
                             title="Mark Resolved without changing question"
                           >
                             <Check className="w-3.5 h-3.5" />
@@ -787,7 +787,7 @@ export default function AdminReportsPage() {
                             type="button"
                             disabled={processingId === rep.id}
                             onClick={() => handleStatusChange(rep, "dismissed")}
-                            className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
+                            className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-[#161616] hover:bg-slate-200 dark:hover:bg-[#222222] text-slate-700 dark:text-slate-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
                             title="Dismiss report"
                           >
                             <XCircle className="w-3.5 h-3.5" />
@@ -799,7 +799,7 @@ export default function AdminReportsPage() {
                           type="button"
                           disabled={processingId === rep.id}
                           onClick={() => handleStatusChange(rep, "open")}
-                          className="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
+                          className="py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Reopen</span>
@@ -810,7 +810,7 @@ export default function AdminReportsPage() {
                         type="button"
                         disabled={processingId === rep.id}
                         onClick={() => handleDelete(rep.id)}
-                        className="p-2.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors ml-auto cursor-pointer"
+                        className="p-2.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:bg-transparent dark:hover:bg-rose-500/15 transition-colors ml-auto cursor-pointer"
                         title="Delete report"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -828,9 +828,9 @@ export default function AdminReportsPage() {
           1-CLICK LIVE QUESTION EDITOR & RESOLUTION MODAL
           ========================================================================= */}
       {editingReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-emerald-950 text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 dark:bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-[#0a0a0a] rounded-3xl shadow-2xl border border-slate-200 dark:border-white/15 w-full max-w-3xl my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-emerald-950 dark:border-b dark:border-white/10 text-white">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
                   <Wrench className="w-5 h-5" />

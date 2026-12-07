@@ -383,7 +383,7 @@ export default function RegisterPage() {
           step === "payment" ? "max-w-lg" : "max-w-md"
         }`}
       >
-        <div className="relative overflow-hidden bg-gradient-to-b from-white/75 via-white/55 to-white/70 backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-5 sm:space-y-6">
+        <div className="relative overflow-hidden bg-gradient-to-b from-white/75 via-white/55 to-white/70 dark:bg-none dark:bg-[#0a0a0a] backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] dark:shadow-none space-y-5 sm:space-y-6">
           {/* Top Liquid Glass Specular Highlights */}
           <div
             className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
@@ -452,7 +452,7 @@ export default function RegisterPage() {
                   }}
                   className={`relative w-full overflow-hidden p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                     selectedPlan === "trial"
-                      ? "border-emerald-500 bg-gradient-to-r from-emerald-50/95 via-white to-teal-50/90 ring-2 ring-emerald-500/25 shadow-[0_4px_0_0_#34d399,0_8px_16px_-4px_rgba(16,185,129,0.22),inset_0_1px_0_#ffffff] -translate-y-0.5"
+                      ? "border-emerald-500 bg-gradient-to-r from-emerald-50/95 via-white to-teal-50/90 dark:bg-none dark:bg-emerald-950/40 ring-2 ring-emerald-500/25 shadow-[0_4px_0_0_#34d399,0_8px_16px_-4px_rgba(16,185,129,0.22),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
                       : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/85 shadow-[0_2px_0_0_#cbd5e1]"
                   }`}
                 >
@@ -485,7 +485,7 @@ export default function RegisterPage() {
                     }}
                     className={`relative overflow-hidden p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                       selectedPlan === "per_subject"
-                        ? "border-indigo-400 bg-gradient-to-b from-white/95 to-indigo-50/80 ring-2 ring-indigo-500/20 shadow-[0_4px_0_0_#a5b4fc,0_8px_16px_-4px_rgba(79,70,229,0.2),inset_0_1px_0_#ffffff] -translate-y-0.5"
+                        ? "border-indigo-400 bg-gradient-to-b from-white/95 to-indigo-50/80 dark:bg-none dark:bg-indigo-950/40 ring-2 ring-indigo-500/20 shadow-[0_4px_0_0_#a5b4fc,0_8px_16px_-4px_rgba(79,70,229,0.2),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
                         : "border-white/80 bg-white/50 text-slate-600 hover:bg-white/80 shadow-[0_2px_0_0_#cbd5e1]"
                     }`}
                   >
@@ -506,7 +506,7 @@ export default function RegisterPage() {
                     }}
                     className={`relative p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                       selectedPlan === "monthly"
-                        ? "border-emerald-400 bg-gradient-to-b from-white/95 to-emerald-50/80 ring-2 ring-emerald-500/20 shadow-[0_4px_0_0_#6ee7b7,0_8px_16px_-4px_rgba(16,185,129,0.2),inset_0_1px_0_#ffffff] -translate-y-0.5"
+                        ? "border-emerald-400 bg-gradient-to-b from-white/95 to-emerald-50/80 dark:bg-none dark:bg-emerald-950/40 ring-2 ring-emerald-500/20 shadow-[0_4px_0_0_#6ee7b7,0_8px_16px_-4px_rgba(16,185,129,0.2),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
                         : "border-white/80 bg-white/50 text-slate-600 hover:bg-white/80 shadow-[0_2px_0_0_#cbd5e1]"
                     }`}
                   >
@@ -831,7 +831,7 @@ export default function RegisterPage() {
             </p>
             <Link
               href="/login"
-              className="relative overflow-hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/65 to-slate-100/70 hover:from-white/95 hover:to-white/85 backdrop-blur-xl border border-white/90 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_8px_18px_-4px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 inline-flex items-center justify-center gap-1.5"
+              className="relative overflow-hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/65 to-slate-100/70 hover:from-white/95 hover:to-white/85 dark:bg-none dark:bg-white/[0.06] dark:hover:bg-white/10 backdrop-blur-xl border border-white/90 dark:border-white/15 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_8px_18px_-4px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] dark:shadow-none hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 inline-flex items-center justify-center gap-1.5"
             >
               <span
                 className="pointer-events-none absolute inset-x-2 top-0.5 h-3 rounded-t-full bg-gradient-to-b from-white/80 to-transparent"

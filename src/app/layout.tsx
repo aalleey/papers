@@ -32,11 +32,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#059669" },
-    { media: "(prefers-color-scheme: dark)", color: "#064e3b" },
-  ],
-  colorScheme: "light",
+  themeColor: "#059669",
+  colorScheme: "light dark",
 };
 
 export const metadata: Metadata = {
@@ -424,7 +421,7 @@ export default function RootLayout({
         )}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('pw-theme');if(t==='amoled'){var r=document.documentElement;r.setAttribute('data-theme','amoled');r.classList.add('dark','amoled');r.style.colorScheme='dark';}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('pw-theme');var r=document.documentElement;var isA=t==='amoled';r.setAttribute('data-theme',isA?'amoled':'light');if(isA){r.classList.add('dark','amoled');r.style.colorScheme='dark';}else{r.classList.remove('dark','amoled');r.style.colorScheme='light';}var c=isA?'#000000':'#059669';var ms=document.querySelectorAll('meta[name="theme-color"]');if(ms.length){ms.forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}else{var m=document.createElement('meta');m.name='theme-color';m.content=c;document.head.appendChild(m);}}catch(e){}})();`,
           }}
         />
         <script
@@ -451,7 +448,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900"
+        className="min-h-full flex flex-col bg-slate-50 dark:bg-black text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-500/35 dark:selection:text-emerald-50"
       >
         <MotionProvider>
           <ThemeProvider>

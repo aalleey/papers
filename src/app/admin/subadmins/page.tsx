@@ -307,7 +307,7 @@ export default function AdminSubAdminsPage() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm sm:text-base font-black">Ali Khaliq</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500 text-slate-950">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500 text-slate-950 dark:text-black">
                 Super Admin
               </span>
             </div>
@@ -365,8 +365,8 @@ export default function AdminSubAdminsPage() {
           {subadmins.map((sub) => (
             <div
               key={sub.id}
-              className={`rounded-3xl border p-5 bg-white shadow-2xs flex flex-col justify-between gap-4 ${
-                sub.isActive ? "border-slate-200/90" : "border-rose-200 bg-rose-50/30 opacity-85"
+              className={`rounded-3xl border p-5 bg-white dark:bg-[#0a0a0a] shadow-2xs flex flex-col justify-between gap-4 ${
+                sub.isActive ? "border-slate-200/90 dark:border-white/12" : "border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/10 opacity-85"
               }`}
             >
               <div className="space-y-3">
@@ -379,8 +379,8 @@ export default function AdminSubAdminsPage() {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
                           sub.isActive
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-rose-100 text-rose-800"
+                            ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                            : "bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300"
                         }`}
                       >
                         {sub.isActive ? "Active" : "Disabled"}
@@ -405,7 +405,7 @@ export default function AdminSubAdminsPage() {
                       return (
                         <span
                           key={perm}
-                          className="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold"
+                          className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 text-[10px] font-bold"
                         >
                           {meta?.shortLabel || perm}
                         </span>
@@ -427,8 +427,8 @@ export default function AdminSubAdminsPage() {
                   onClick={() => handleToggleActive(sub)}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border inline-flex items-center gap-1 cursor-pointer transition-colors ${
                     sub.isActive
-                      ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
-                      : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
+                      ? "bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30"
+                      : "bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
                   }`}
                 >
                   <Power className="w-3.5 h-3.5" />
@@ -439,7 +439,7 @@ export default function AdminSubAdminsPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(sub)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#141414] hover:bg-slate-200 dark:hover:bg-[#1f1f1f] text-slate-800 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -447,7 +447,7 @@ export default function AdminSubAdminsPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(sub)}
-                    className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                    className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 cursor-pointer"
                     title="Delete Sub-Admin"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -462,14 +462,14 @@ export default function AdminSubAdminsPage() {
       {/* Create / Edit Sub-Admin Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
           onClick={() => setModalOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden my-6"
+            className="bg-white dark:bg-[#0a0a0a] rounded-3xl border border-slate-200 dark:border-white/15 shadow-2xl max-w-2xl w-full overflow-hidden my-6"
           >
-            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-slate-900 dark:bg-[#111111] dark:border-b dark:border-white/10 text-white flex items-center justify-between">
               <div>
                 <h2 className="text-base sm:text-lg font-black">
                   {editing ? `Edit Sub-Admin: ${editing.fullName}` : "Create New Sub-Admin"}
@@ -615,15 +615,15 @@ export default function AdminSubAdminsPage() {
                         onClick={() => togglePermission(item.key)}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
                           checked
-                            ? "bg-emerald-50/80 border-emerald-400 ring-1 ring-emerald-400/40"
-                            : "bg-white border-slate-200 hover:bg-slate-50"
+                            ? "bg-emerald-50/80 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/50 ring-1 ring-emerald-400/40"
+                            : "bg-white dark:bg-[#111111] border-slate-200 dark:border-white/12 hover:bg-slate-50 dark:hover:bg-[#181818]"
                         }`}
                       >
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
                             checked
                               ? "bg-emerald-600 border-emerald-600 text-white"
-                              : "bg-white border-slate-300"
+                              : "bg-white dark:bg-[#0a0a0a] border-slate-300 dark:border-white/25"
                           }`}
                         >
                           {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -655,7 +655,7 @@ export default function AdminSubAdminsPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#141414] hover:bg-slate-200 dark:hover:bg-[#1f1f1f] text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
                   >
                     Cancel
                   </button>

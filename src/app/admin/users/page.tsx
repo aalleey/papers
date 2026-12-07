@@ -834,7 +834,7 @@ export default function AdminUsersPage() {
             <span className="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider">
               Pending Approval
             </span>
-            <div className="p-1.5 rounded-xl bg-amber-100 text-amber-700 border border-amber-200">
+            <div className="p-1.5 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -887,7 +887,7 @@ export default function AdminUsersPage() {
             <span className="text-[10px] font-extrabold text-indigo-800 uppercase tracking-wider">
               Papers Generated
             </span>
-            <div className="p-1.5 rounded-xl bg-indigo-100/80 text-indigo-700 border border-indigo-200">
+            <div className="p-1.5 rounded-xl bg-indigo-100/80 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
               <FileText className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -1261,21 +1261,21 @@ export default function AdminUsersPage() {
                         {/* Status Badge */}
                         <div className="shrink-0">
                           {isPending ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
-                              <Clock className="w-3 h-3 text-amber-700" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/35 animate-pulse">
+                              <Clock className="w-3 h-3 text-amber-700 dark:text-amber-300" />
                               <span>HOLD</span>
                             </span>
                           ) : isTrial ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">
-                              <Sparkles className="w-3 h-3 text-sky-600" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                              <Sparkles className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                               <span>TRIAL</span>
                             </span>
                           ) : isSuspended ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
                               <span>SUSPENDED</span>
                             </span>
                           ) : isExpired ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                               <span>EXPIRED</span>
                             </span>
                           ) : (
@@ -1296,12 +1296,12 @@ export default function AdminUsersPage() {
 
                       {/* Raast TID Notice if present */}
                       {c.paymentSubmission && (
-                        <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2 font-mono shadow-2xs">
+                        <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:bg-amber-500/15 dark:bg-none border border-amber-200/90 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2 font-mono shadow-2xs">
                           <span className="break-all">
                             ⚡ Raast TID: <strong>{c.paymentSubmission.transactionRef}</strong>
                           </span>
                           {c.paymentSubmission.amount && (
-                            <span className="font-black bg-amber-200/80 px-2 py-0.5 rounded-lg text-[10px] shrink-0">
+                            <span className="font-black bg-amber-200/80 dark:bg-amber-500/25 px-2 py-0.5 rounded-lg text-[10px] shrink-0">
                               Rs. {c.paymentSubmission.amount}
                             </span>
                           )}
@@ -1309,7 +1309,7 @@ export default function AdminUsersPage() {
                       )}
 
                       {/* Rich Paper Generation & Subject Telemetry Strip */}
-                      <div className="p-3 rounded-2xl bg-slate-900/[0.03] border border-slate-200/80 space-y-2.5">
+                      <div className="p-3 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-2.5">
                         <div className="grid grid-cols-3 gap-2 text-center">
                           <div className="p-2 rounded-xl bg-white/90 border border-white shadow-2xs">
                             <div className="text-[10px] font-extrabold uppercase text-slate-400">
@@ -1705,19 +1705,19 @@ export default function AdminUsersPage() {
                                     HOLD
                                   </span>
                                 ) : isTrial ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-sky-100 text-sky-800 border border-sky-200 tracking-wider">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 tracking-wider">
                                     TRIAL
                                   </span>
                                 ) : isSuspended ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200 tracking-wider">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 tracking-wider">
                                     SUSPENDED
                                   </span>
                                 ) : isExpired ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-100 text-amber-700 border border-amber-200 tracking-wider">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 tracking-wider">
                                     EXPIRED
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 tracking-wider">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 tracking-wider">
                                     ACTIVE
                                   </span>
                                 )}
@@ -1750,7 +1750,7 @@ export default function AdminUsersPage() {
                               </div>
 
                               {c.paymentSubmission && (
-                                <div className="inline-flex flex-wrap items-center gap-1.5 text-[10px] text-amber-950 bg-amber-100/90 px-2.5 py-0.5 rounded-lg border border-amber-300 font-mono">
+                                <div className="inline-flex flex-wrap items-center gap-1.5 text-[10px] text-amber-950 dark:text-amber-200 bg-amber-100/90 dark:bg-amber-500/20 px-2.5 py-0.5 rounded-lg border border-amber-300 dark:border-amber-500/35 font-mono">
                                   <span>⚡ Raast TID:</span>
                                   <strong className="font-black break-all">
                                     {c.paymentSubmission.transactionRef}
@@ -1907,7 +1907,7 @@ export default function AdminUsersPage() {
 
                               {c.subscription.paperCredits > 0 &&
                                 c.subscription.paperCredits < 999999 && (
-                                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold tabular-nums">
+                                  <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-[10px] font-extrabold tabular-nums">
                                     {c.subscription.paperCredits} Credits
                                   </span>
                                 )}
@@ -2024,10 +2024,10 @@ export default function AdminUsersPage() {
                             <button
                               onClick={() => handleToggleSuspend(c)}
                               title={isSuspended ? "Activate Account" : "Suspend Account"}
-                              className={`p-1.5 rounded-xl border shadow-[0_2px_0_0_#e2e8f0] transition-colors cursor-pointer ${
+                              className={`p-1.5 rounded-xl border shadow-[0_2px_0_0_#e2e8f0] dark:shadow-none transition-colors cursor-pointer ${
                                 isSuspended
-                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                  : "border-slate-200/90 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
+                                  ? "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+                                  : "border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#141414] text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/35"
                               }`}
                             >
                               {isSuspended ? (
@@ -2661,9 +2661,9 @@ export default function AdminUsersPage() {
           MODAL: REGISTER NEW EDUCATOR MANUALLY
           ========================================================================= */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md overflow-y-auto">
-          <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-white shadow-2xl max-w-lg w-full overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/85 backdrop-blur-md overflow-y-auto">
+          <div className="bg-white/95 dark:bg-[#0a0a0a] backdrop-blur-2xl rounded-3xl border border-white dark:border-white/15 shadow-2xl max-w-lg w-full overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-6 bg-slate-900 dark:bg-[#111111] dark:border-b dark:border-white/10 text-white flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-black text-white">Register New Educator</h2>
                 <p className="text-xs text-slate-400">
@@ -2812,7 +2812,7 @@ export default function AdminUsersPage() {
       {showBulkDeleteModal && selectedIds.size > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
           <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-white shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
@@ -2869,7 +2869,7 @@ export default function AdminUsersPage() {
       {deletingClient && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
           <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-white shadow-2xl max-w-sm w-full p-6 text-center space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1">

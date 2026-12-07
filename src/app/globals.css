@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="amoled"], [data-theme="amoled"] *));
+
 @layer utilities {
   .font-urdu {
     font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
@@ -108,7 +110,8 @@ body {
 
   /* Standalone PaperForge print sheet */
   #printable-paper,
-  .printable-paper-sheet {
+  .printable-paper-sheet,
+  .paper-sheet {
     width: 100% !important;
     max-width: 100% !important;
     min-height: 0 !important;
@@ -119,10 +122,12 @@ body {
     box-sizing: border-box !important;
     overflow: visible !important;
     background: #ffffff !important;
+    color: #000000 !important;
   }
 
   #printable-paper *,
-  .printable-paper-sheet * {
+  .printable-paper-sheet *,
+  .paper-sheet * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -770,166 +775,308 @@ body {
 
 
 /* ============================================================================
-   FULL-FLEDGE AMOLED TRUE BLACK THEME (html[data-theme="amoled"])
+   FULL-FLEDGE AMOLED TRUE BLACK THEME (html[data-theme="amoled"] / html.dark.amoled)
    Excludes printable exam paper sheets (#printable-paper, .printable-paper-sheet, .paper-sheet)
    ============================================================================ */
 @media screen {
+  html[data-theme="amoled"] {
+    color-scheme: dark;
+    scrollbar-color: #2e2e2e #000000;
+  }
+
   html[data-theme="amoled"],
   html[data-theme="amoled"] body {
     background-color: #000000 !important;
     color: #f1f5f9 !important;
   }
 
+  /* AMOLED Scrollbars */
+  html[data-theme="amoled"] ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  html[data-theme="amoled"] ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+
+  html[data-theme="amoled"] ::-webkit-scrollbar-thumb {
+    background: #262626;
+    border-radius: 9999px;
+    border: 2px solid #000000;
+  }
+
+  html[data-theme="amoled"] ::-webkit-scrollbar-thumb:hover {
+    background: #404040;
+  }
+
+  /* AMOLED Text Selection */
+  html[data-theme="amoled"] ::selection {
+    background-color: rgba(16, 185, 129, 0.35) !important;
+    color: #ecfdf5 !important;
+  }
+
+  /* High-contrast focus rings */
+  html[data-theme="amoled"] :is(a, button, input, select, textarea, [tabindex]):focus-visible:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+  }
+
   /* Pure black page & layout wrappers */
-  html[data-theme="amoled"] .min-h-screen,
-  html[data-theme="amoled"] .bg-slate-50,
-  html[data-theme="amoled"] .bg-slate-100,
-  html[data-theme="amoled"] .bg-\[\#f4f7fb\],
-  html[data-theme="amoled"] .bg-\[\#f3f6fb\],
-  html[data-theme="amoled"] .bg-\[\#eef2f7\],
-  html[data-theme="amoled"] [class*="from-slate-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-slate-100"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-\[\#eef2ff\]"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .min-h-screen:not([class*="dark:bg-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-slate-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-slate-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-gray-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-gray-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-\[\#f4f7fb\]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-\[\#f3f6fb\]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-\[\#eef2f7\]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-slate-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-slate-100:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-\[\#eef2ff\]:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     background-color: #000000 !important;
     background-image: none !important;
   }
 
   /* Elevated AMOLED cards, panels, modals, navbars, glass surfaces & footers */
-  html[data-theme="amoled"] [class*="bg-white"]:not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-white"]:not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .bg-white:not([class*="dark:bg-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class^="bg-white/"]:not([class*="dark:bg-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-white/"]:not([class*="dark:bg-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-white:not([class*="dark:from-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class^="from-white/"]:not([class*="dark:from-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" from-white/"]:not([class*="dark:from-"]):not(#printable-paper):not(.printable-paper-sheet):not(.paper-sheet):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     background-color: #0a0a0a !important;
     background-image: none !important;
     border-color: rgba(255, 255, 255, 0.12) !important;
   }
 
   /* Subtle secondary surfaces */
-  html[data-theme="amoled"] [class*="bg-slate-50/"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-slate-100/"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .bg-slate-200:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-slate-200/"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] [class^="bg-slate-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-slate-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class^="bg-slate-100/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-slate-100/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-slate-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class^="bg-slate-200/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-slate-200/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-gray-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     background-color: #121212 !important;
     background-image: none !important;
     border-color: rgba(255, 255, 255, 0.1) !important;
   }
 
-  /* Tinted light-mode surfaces -> deep AMOLED tinted surfaces */
-  html[data-theme="amoled"] [class*="bg-emerald-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-emerald-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-teal-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
-    background-color: rgba(16, 185, 129, 0.12) !important;
+  /* Tinted light-mode surfaces (50, 100 & 200) -> deep AMOLED tinted surfaces */
+  html[data-theme="amoled"] .bg-emerald-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-emerald-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-emerald-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-emerald-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-emerald-100/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-emerald-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-teal-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-teal-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-green-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-green-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(16, 185, 129, 0.14) !important;
     background-image: none !important;
     border-color: rgba(16, 185, 129, 0.3) !important;
   }
 
-  html[data-theme="amoled"] [class*="bg-indigo-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-indigo-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-violet-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-purple-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
-    background-color: rgba(99, 102, 241, 0.12) !important;
+  html[data-theme="amoled"] .bg-indigo-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-indigo-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-indigo-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-indigo-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-indigo-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-violet-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-violet-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-violet-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-purple-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-purple-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-purple-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-purple-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(99, 102, 241, 0.14) !important;
     background-image: none !important;
     border-color: rgba(99, 102, 241, 0.3) !important;
   }
 
-  html[data-theme="amoled"] [class*="bg-blue-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-sky-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="bg-cyan-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
-    background-color: rgba(59, 130, 246, 0.12) !important;
+  html[data-theme="amoled"] .bg-blue-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-blue-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-blue-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-blue-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-blue-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-sky-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-sky-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-cyan-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-cyan-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(59, 130, 246, 0.14) !important;
     background-image: none !important;
     border-color: rgba(59, 130, 246, 0.3) !important;
   }
 
-  html[data-theme="amoled"] [class*="bg-amber-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="from-amber-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
-    background-color: rgba(245, 158, 11, 0.12) !important;
+  html[data-theme="amoled"] .bg-amber-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-amber-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-amber-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*=" bg-amber-50/"]:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-amber-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-yellow-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-yellow-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-orange-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-orange-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(245, 158, 11, 0.14) !important;
     background-image: none !important;
     border-color: rgba(245, 158, 11, 0.3) !important;
   }
 
-  html[data-theme="amoled"] [class*="bg-rose-50"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
-    background-color: rgba(244, 63, 94, 0.12) !important;
+  html[data-theme="amoled"] .bg-rose-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-rose-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-rose-200:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .from-rose-50:not([class*="dark:from-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-red-50:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .bg-red-100:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(244, 63, 94, 0.14) !important;
     background-image: none !important;
     border-color: rgba(244, 63, 94, 0.3) !important;
   }
 
   /* Hover states in AMOLED mode */
-  html[data-theme="amoled"] [class*="hover:bg-white"]:hover:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="hover:bg-slate-50"]:hover:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="hover:bg-slate-100"]:hover:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] [class*="hover:bg-white"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-slate-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-slate-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-gray-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-gray-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     background-color: #171717 !important;
   }
 
-  /* High-contrast text overrides */
-  html[data-theme="amoled"] .text-slate-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-slate-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-slate-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] [class*="hover:bg-emerald-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-emerald-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(16, 185, 129, 0.22) !important;
+  }
+
+  html[data-theme="amoled"] [class*="hover:bg-indigo-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-indigo-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-purple-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-purple-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(99, 102, 241, 0.22) !important;
+  }
+
+  html[data-theme="amoled"] [class*="hover:bg-blue-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-blue-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(59, 130, 246, 0.22) !important;
+  }
+
+  html[data-theme="amoled"] [class*="hover:bg-amber-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-amber-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(245, 158, 11, 0.22) !important;
+  }
+
+  html[data-theme="amoled"] [class*="hover:bg-rose-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-rose-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-red-50"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="hover:bg-red-100"]:hover:not([class*="dark:hover:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+    background-color: rgba(244, 63, 94, 0.22) !important;
+  }
+
+  /* High-contrast text overrides (skip bright accent buttons like bg-emerald-400/500 or bg-amber-300/400) */
+  html[data-theme="amoled"] .text-slate-950:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not([class*="bg-yellow-3"]):not([class*="bg-yellow-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-slate-900:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not([class*="bg-yellow-3"]):not([class*="bg-yellow-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-slate-800:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not([class*="bg-yellow-3"]):not([class*="bg-yellow-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-950:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-500"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-900:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-800:not([class*="dark:text-"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #f8fafc !important;
   }
 
-  html[data-theme="amoled"] .text-slate-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-slate-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #e2e8f0 !important;
   }
 
-  html[data-theme="amoled"] .text-slate-600:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-slate-500:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-slate-600:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-slate-500:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-600:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-gray-500:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #94a3b8 !important;
   }
 
-  html[data-theme="amoled"] .text-emerald-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-emerald-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-emerald-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-emerald-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-teal-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-teal-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-emerald-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-emerald-900:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-emerald-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-emerald-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-teal-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-teal-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-green-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-green-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #34d399 !important;
   }
 
-  html[data-theme="amoled"] .text-indigo-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-indigo-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-indigo-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-indigo-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-purple-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-purple-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-purple-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-indigo-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-indigo-900:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-indigo-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-indigo-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-purple-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-purple-900:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-purple-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #a5b4fc !important;
   }
 
-  html[data-theme="amoled"] .text-blue-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-blue-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-blue-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-blue-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-blue-900:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-blue-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-blue-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #93c5fd !important;
   }
 
-  html[data-theme="amoled"] .text-amber-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-amber-900:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-amber-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-amber-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-amber-900:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-amber-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-amber-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-orange-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-orange-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #fcd34d !important;
   }
 
-  html[data-theme="amoled"] .text-rose-950:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-rose-800:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] .text-rose-700:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] .text-rose-950:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-rose-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-rose-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-red-800:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] .text-red-700:not([class*="dark:text-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     color: #fda4af !important;
   }
 
-  /* Borders & dividers */
-  html[data-theme="amoled"] [class*="border-slate-"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] [class*="border-white"]:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  /* Crisp borders & dividers */
+  html[data-theme="amoled"] [class*="border-slate-"]:not([class*="dark:border-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="border-gray-"]:not([class*="dark:border-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] [class*="border-white"]:not([class*="dark:border-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     border-color: rgba(255, 255, 255, 0.13) !important;
   }
 
   html[data-theme="amoled"] .divide-slate-100 > :not(:last-child),
   html[data-theme="amoled"] .divide-slate-200\/70 > :not(:last-child),
-  html[data-theme="amoled"] .divide-slate-200 > :not(:last-child) {
+  html[data-theme="amoled"] .divide-slate-200 > :not(:last-child),
+  html[data-theme="amoled"] .divide-gray-100 > :not(:last-child),
+  html[data-theme="amoled"] .divide-gray-200 > :not(:last-child) {
     border-color: rgba(255, 255, 255, 0.1) !important;
   }
 
   /* Form inputs, textareas & selects */
-  html[data-theme="amoled"] input:not([type="checkbox"]):not([type="radio"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] textarea:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
-  html[data-theme="amoled"] select:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
+  html[data-theme="amoled"] input:not([type="checkbox"]):not([type="radio"]):not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] textarea:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *),
+  html[data-theme="amoled"] select:not([class*="dark:bg-"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *) {
     background-color: #0d0d0d !important;
     color: #f8fafc !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+  }
+
+  html[data-theme="amoled"] input:not([type="checkbox"]):not([type="radio"]):not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *):focus,
+  html[data-theme="amoled"] textarea:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *):focus,
+  html[data-theme="amoled"] select:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *):focus {
+    border-color: rgba(16, 185, 129, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+    outline: none;
+  }
+
+  html[data-theme="amoled"] input:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *)::placeholder,
+  html[data-theme="amoled"] textarea:not(#printable-paper *):not(.printable-paper-sheet *):not(.paper-sheet *)::placeholder {
+    color: #64748b !important;
+    opacity: 1;
   }
 
   html[data-theme="amoled"] select option {
@@ -943,6 +1090,7 @@ body {
   html[data-theme="amoled"] .paper-sheet {
     background-color: #ffffff !important;
     color: #000000 !important;
+    color-scheme: light !important;
   }
 }
 

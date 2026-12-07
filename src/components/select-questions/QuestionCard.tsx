@@ -71,9 +71,9 @@ export function QuestionCard({
     if (question.type === "mcq")
       return {
         border: isSelected ? "border-blue-400" : "border-l-blue-500 border-slate-200/90",
-        selectedBg: "bg-gradient-to-br from-blue-50 via-indigo-50/70 to-violet-50/40",
+        selectedBg: "bg-gradient-to-br from-blue-50 via-indigo-50/70 to-violet-50/40 dark:bg-none dark:bg-blue-950/35",
         ring: "ring-blue-500/40",
-        shadow: "shadow-blue-200/50",
+        shadow: "shadow-blue-200/50 dark:shadow-none",
         checkBg: "bg-gradient-to-r from-blue-600 to-indigo-600",
         indexColor: "text-blue-700",
         accentDot: "bg-blue-500",
@@ -81,18 +81,18 @@ export function QuestionCard({
     if (question.type === "short")
       return {
         border: isSelected ? "border-emerald-400" : "border-l-emerald-500 border-slate-200/90",
-        selectedBg: "bg-gradient-to-br from-emerald-50 via-teal-50/70 to-cyan-50/40",
+        selectedBg: "bg-gradient-to-br from-emerald-50 via-teal-50/70 to-cyan-50/40 dark:bg-none dark:bg-emerald-950/35",
         ring: "ring-emerald-500/40",
-        shadow: "shadow-emerald-200/50",
+        shadow: "shadow-emerald-200/50 dark:shadow-none",
         checkBg: "bg-gradient-to-r from-emerald-600 to-teal-600",
         indexColor: "text-emerald-700",
         accentDot: "bg-emerald-500",
       };
     return {
       border: isSelected ? "border-purple-400" : "border-l-purple-500 border-slate-200/90",
-      selectedBg: "bg-gradient-to-br from-purple-50 via-fuchsia-50/70 to-pink-50/40",
+      selectedBg: "bg-gradient-to-br from-purple-50 via-fuchsia-50/70 to-pink-50/40 dark:bg-none dark:bg-purple-950/35",
       ring: "ring-purple-500/40",
-      shadow: "shadow-purple-200/50",
+      shadow: "shadow-purple-200/50 dark:shadow-none",
       checkBg: "bg-gradient-to-r from-purple-600 to-fuchsia-600",
       indexColor: "text-purple-700",
       accentDot: "bg-purple-500",
@@ -108,7 +108,7 @@ export function QuestionCard({
       className={`group relative min-w-0 overflow-hidden rounded-2xl border-2 border-l-4 p-4 text-xs transition-colors duration-200 cursor-pointer select-none flex flex-col justify-between ${typeColors.border} ${
         isSelected
           ? `${typeColors.selectedBg} ring-2 ${typeColors.ring} shadow-lg ${typeColors.shadow}`
-          : "bg-white hover:shadow-md hover:shadow-slate-200/60"
+          : "bg-white hover:shadow-md hover:shadow-slate-200/60 dark:hover:shadow-none dark:hover:border-white/25"
       }`}
     >
       <div>
@@ -144,7 +144,7 @@ export function QuestionCard({
             )}
 
             {question.marks && (
-              <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 text-amber-900 font-black border border-amber-300 text-[10px] shadow-sm">
+              <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-500/20 dark:to-orange-500/15 text-amber-900 font-black border border-amber-300 dark:border-amber-500/35 text-[10px] shadow-sm dark:shadow-none">
                 {question.marks} {question.marks === 1 ? "mark" : "marks"}
               </span>
             )}
@@ -178,7 +178,7 @@ export function QuestionCard({
                 title="Report typo or wrong answer key to Admin"
                 className={`px-2 py-0.5 rounded-full font-bold text-[10px] border inline-flex items-center gap-1 transition-all cursor-pointer ${
                   isReported
-                    ? "bg-rose-100 text-rose-800 border-rose-300"
+                    ? "bg-rose-100 dark:bg-rose-500/20 text-rose-800 border-rose-300 dark:border-rose-500/35"
                     : "bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-700 border-slate-200 hover:border-rose-200"
                 }`}
               >
@@ -241,7 +241,7 @@ export function QuestionCard({
                 key={optIdx}
                 className={`p-2.5 rounded-xl flex items-start justify-between gap-2 text-[11px] transition-all ${
                   isCorrect
-                    ? "bg-gradient-to-r from-emerald-100/90 via-teal-50 to-emerald-50 text-emerald-950 font-extrabold border-2 border-emerald-400 shadow-xs ring-1 ring-emerald-300"
+                    ? "bg-gradient-to-r from-emerald-100/90 via-teal-50 to-emerald-50 dark:from-emerald-500/20 dark:via-teal-500/15 dark:to-emerald-500/15 text-emerald-950 font-extrabold border-2 border-emerald-400 dark:border-emerald-500/50 shadow-xs ring-1 ring-emerald-300 dark:ring-emerald-500/25"
                     : "text-slate-700 bg-white/80 border border-slate-200/90 hover:border-indigo-200 hover:bg-slate-50/90"
                 }`}
               >
@@ -250,7 +250,7 @@ export function QuestionCard({
                     className={`w-5.5 h-5.5 rounded-lg flex items-center justify-center font-black text-[11px] shrink-0 shadow-2xs ${
                       isCorrect
                         ? "bg-gradient-to-br from-emerald-500 to-teal-600 text-white"
-                        : "bg-slate-100 text-slate-700 border border-slate-200"
+                        : "bg-slate-100 dark:bg-white/10 text-slate-700 border border-slate-200"
                     }`}
                   >
                     {letter}
@@ -278,7 +278,7 @@ export function QuestionCard({
               e.stopPropagation();
               setShowAnswer(!showAnswer);
             }}
-            className="text-[11px] font-black text-indigo-700 hover:text-indigo-900 bg-indigo-50/80 hover:bg-indigo-100/80 px-2.5 py-1 rounded-lg border border-indigo-200/70 inline-flex items-center gap-1.5 cursor-pointer transition-all"
+            className="text-[11px] font-black text-indigo-700 hover:text-indigo-900 bg-indigo-50/80 hover:bg-indigo-100/80 dark:hover:bg-indigo-500/25 px-2.5 py-1 rounded-lg border border-indigo-200/70 inline-flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Eye className="w-3.5 h-3.5 text-indigo-600" />
             <span>{showAnswer ? "Hide Model Answer" : "View Model Answer / Key"}</span>
@@ -290,7 +290,7 @@ export function QuestionCard({
             >
               {enTrans?.answer && (
                 <div className="font-semibold leading-relaxed">
-                  <span className="font-black text-indigo-800 mr-1.5 bg-indigo-100/80 px-1.5 py-0.5 rounded text-[10px] uppercase">Answer Key:</span>
+                  <span className="font-black text-indigo-800 mr-1.5 bg-indigo-100/80 dark:bg-indigo-500/25 px-1.5 py-0.5 rounded text-[10px] uppercase">Answer Key:</span>
                   <MathRenderer content={enTrans.answer} />
                 </div>
               )}

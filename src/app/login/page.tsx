@@ -131,7 +131,7 @@ export default function LoginPage() {
         <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl w-full max-w-[320px] sm:w-auto sm:max-w-none bg-white/45 backdrop-blur-2xl saturate-200 border border-white/85 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.12),0_3px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_rgba(255,255,255,0.95)]">
           <Link
             href="/login"
-            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl bg-gradient-to-b from-white/95 via-white/80 to-slate-100/75 border border-white text-slate-900 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,0_6px_14px_-2px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] flex items-center justify-center gap-1.5 whitespace-nowrap"
+            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl bg-gradient-to-b from-white/95 via-white/80 to-slate-100/75 dark:bg-none dark:bg-white/[0.06] border border-white dark:border-white/15 text-slate-900 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,0_6px_14px_-2px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] dark:shadow-none flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
             <span
               className="pointer-events-none absolute inset-x-1 top-0.5 h-2 rounded-t-full bg-gradient-to-b from-white/90 to-transparent"
@@ -166,7 +166,7 @@ export default function LoginPage() {
 
       <div className="relative z-10 mt-5 sm:mt-7 w-full max-w-md mx-auto">
         {adminLoggedIn ? (
-          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-5 sm:space-y-6 text-center animate-in zoom-in-95 duration-200">
+          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 dark:bg-none dark:bg-[#0a0a0a] backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] dark:shadow-none space-y-5 sm:space-y-6 text-center animate-in zoom-in-95 duration-200">
             {/* Top Liquid Glass Specular Sheen */}
             <div
               className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
@@ -242,7 +242,7 @@ export default function LoginPage() {
             </div>
           </div>
         ) : (
-          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] space-y-5 sm:space-y-6">
+          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 dark:bg-none dark:bg-[#0a0a0a] backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] dark:shadow-none space-y-5 sm:space-y-6">
             {/* Top Liquid Glass Specular Highlights */}
             <div
               className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
@@ -329,7 +329,7 @@ export default function LoginPage() {
               </p>
               <Link
                 href="/register"
-                className="relative overflow-hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/65 to-slate-100/70 hover:from-white/95 hover:to-white/85 backdrop-blur-xl border border-white/90 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_8px_18px_-4px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 inline-flex items-center justify-center gap-1.5"
+                className="relative overflow-hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/65 to-slate-100/70 hover:from-white/95 hover:to-white/85 dark:bg-none dark:bg-white/[0.06] dark:hover:bg-white/10 backdrop-blur-xl border border-white/90 dark:border-white/15 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_8px_18px_-4px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] dark:shadow-none hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 inline-flex items-center justify-center gap-1.5"
               >
                 <span
                   className="pointer-events-none absolute inset-x-2 top-0.5 h-3 rounded-t-full bg-gradient-to-b from-white/80 to-transparent"

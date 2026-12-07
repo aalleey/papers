@@ -1331,9 +1331,9 @@ export default function SelectQuestionsPage() {
               </div>
               <Link
                 href="/pricing?plan=monthly"
-                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
-                <Crown className="w-4 h-4 fill-slate-950" />
+                <Crown className="w-4 h-4 fill-black" />
                 <span>Subscribe All Papers (Rs. 1,000)</span>
               </Link>
             </div>
@@ -1605,7 +1605,7 @@ export default function SelectQuestionsPage() {
                         setSubModalHighlight("standard");
                         setShowSubModal(true);
                       }}
-                      className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-bold transition-colors cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-black text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       Upgrade
                     </button>
@@ -1911,7 +1911,7 @@ export default function SelectQuestionsPage() {
                   <select
                     value={selectedClassId}
                     onChange={(e) => handleClassChange(e.target.value)}
-                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-blue-50/90 to-indigo-50/70 hover:bg-blue-100/70 px-2.5 py-2 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs sm:min-w-[110px] truncate"
+                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-blue-50/90 to-indigo-50/70 hover:bg-blue-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2.5 py-2 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs sm:min-w-[110px] truncate"
                     id="select-class-dropdown"
                   >
                     {classesList.map((cls) => (
@@ -1931,7 +1931,7 @@ export default function SelectQuestionsPage() {
                   <select
                     value={currentSubject?.id || ""}
                     onChange={(e) => handleSubjectChange(e.target.value)}
-                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-indigo-50/80 to-blue-50/60 hover:bg-indigo-100/70 px-2.5 py-2 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs sm:min-w-[150px] truncate"
+                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-indigo-50/80 to-blue-50/60 hover:bg-indigo-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2.5 py-2 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs sm:min-w-[150px] truncate"
                     id="select-subject-dropdown"
                   >
                     {subjects.length === 0 ? (
@@ -2107,7 +2107,7 @@ export default function SelectQuestionsPage() {
                         }}
                         className={`px-2.5 py-0.5 rounded-lg font-bold transition-all shrink-0 cursor-pointer ${
                           isActiveChip
-                            ? "bg-emerald-400 text-slate-950 shadow-xs"
+                            ? "bg-emerald-400 text-black shadow-xs"
                             : "bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15"
                         }`}
                       >
@@ -2393,9 +2393,9 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
+                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 dark:from-emerald-950/50 dark:via-[#0d0d0d] dark:to-teal-950/40 border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
                                   : isHighSchool
-                                  ? "bg-gradient-to-br from-white via-slate-50/60 to-indigo-50/40 border-indigo-200/90 hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5"
+                                  ? "bg-gradient-to-br from-white via-slate-50/60 to-indigo-50/40 dark:from-[#0d0d0d] dark:via-[#0a0a0a] dark:to-indigo-950/30 border-indigo-200/90 hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5"
                                   : "bg-white border-slate-200 hover:border-emerald-400 hover:shadow-sm hover:-translate-y-0.5"
                               }`}
                             >
@@ -2491,7 +2491,7 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-indigo-50/90 via-white to-emerald-50/60 border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
+                                  ? "bg-gradient-to-br from-indigo-50/90 via-white to-emerald-50/60 dark:from-indigo-950/50 dark:via-[#0d0d0d] dark:to-emerald-950/40 border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
                                   : "bg-white border-slate-200 hover:border-indigo-500 hover:shadow-md hover:-translate-y-0.5"
                               }`}
                             >
@@ -2591,7 +2591,7 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border-emerald-500 shadow-md"
+                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 dark:from-emerald-950/50 dark:via-[#0d0d0d] dark:to-teal-950/40 border-emerald-500 shadow-md"
                                   : "bg-white border-slate-200 hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5"
                               }`}
                             >
@@ -2651,7 +2651,7 @@ export default function SelectQuestionsPage() {
               <Filter className="w-4 h-4 text-indigo-200" />
               <span>Filter by Topic ({topics.length} Topics Available)</span>
               {!selectedTopicFilters.has("ALL") && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-400 text-black text-[10px] font-black">
                   Filtered
                 </span>
               )}
@@ -3179,7 +3179,7 @@ export default function SelectQuestionsPage() {
       {/* =========================================================================
           STICKY BOTTOM BAR (3D LIQUID GLASS DOCK & 100% RESPONSIVE)
           ========================================================================= */}
-      <footer className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-white/90 via-indigo-50/40 to-white/90 backdrop-blur-2xl saturate-150 border-t-2 border-indigo-100/80 shadow-[0_-12px_35px_-8px_rgba(15,23,42,0.18),inset_0_2px_2px_0_#ffffff] py-2.5 sm:py-3 px-3 sm:px-8">
+      <footer className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-white/90 via-indigo-50/40 to-white/90 dark:from-[#0a0a0a]/95 dark:via-[#0d0d0d]/95 dark:to-[#0a0a0a]/95 backdrop-blur-2xl saturate-150 border-t-2 border-indigo-100/80 dark:border-white/15 shadow-[0_-12px_35px_-8px_rgba(15,23,42,0.18),inset_0_2px_2px_0_#ffffff] dark:shadow-none py-2.5 sm:py-3 px-3 sm:px-8">
         <div className="max-w-[1700px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
           {/* Counters row */}
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 text-xs font-bold text-slate-800 w-full sm:w-auto">
