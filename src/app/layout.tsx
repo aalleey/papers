@@ -436,6 +436,12 @@ export default function RootLayout({
             __html: `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwDeferredInstallPrompt=e;},{once:true});`,
           }}
         />
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="321889"
+          async
+          data-cfasync="false"
+        />
       </head>
       <body
         suppressHydrationWarning
