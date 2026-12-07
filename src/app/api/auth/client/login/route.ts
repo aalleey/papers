@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { clearAdminSession, createClientSession } from "@/lib/auth";
+import { clearAdminSession, clearClientSession, createAdminSession, createClientSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isServerPaywallEnabled } from "@/lib/site-settings";
+import {
+  SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_PHONE,
+  getFirstAllowedAdminRoute,
+  isSuperAdminIdentifier,
+} from "@/lib/admin-permissions";
+import { verifySubAdminCredentials } from "@/lib/subadmins";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,8 +24,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Password is required." }, { status: 400 });
     }
 
-    // 1. Check if user is the default admin
-    const isDefaultAdmin = rawIdentifier.toLowerCase() === "ali.khaliq50@gmail.com";
+    // 1. Check if user is the Super Admin (email ali.khaliq50@gmail.com OR mobile 03092770207)
+    const isDefaultAdmin = isSuperAdminIdentifier(rawIdentifier);
     if (isDefaultAdmin) {
       if (password !== "laptop321") {
         return NextResponse.json(
@@ -27,17 +34,22 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const { createAdminSession } = await import("@/lib/auth");
-      await createAdminSession("ali.khaliq50@gmail.com");
+      await createAdminSession({
+        id: "admin-client-ali",
+        email: SUPER_ADMIN_EMAIL,
+        phone: SUPER_ADMIN_PHONE,
+        fullName: "Ali Khaliq",
+        isSuperAdmin: true,
+      });
 
-      let existing = await db.getClientByEmail("ali.khaliq50@gmail.com");
+      let existing = await db.getClientByEmail(SUPER_ADMIN_EMAIL);
       if (!existing) {
         existing = await db.saveClient({
           id: "admin-client-ali",
-          email: "ali.khaliq50@gmail.com",
+          email: SUPER_ADMIN_EMAIL,
           fullName: "Ali Khaliq",
           academyName: "PaperWala Administration",
-          phone: "0300-1234567",
+          phone: SUPER_ADMIN_PHONE,
           password: "laptop321",
           planId: "annual",
           subscription: {
@@ -56,6 +68,8 @@ export async function POST(req: NextRequest) {
           },
           isVerified: true,
         });
+      } else if (existing.phone !== SUPER_ADMIN_PHONE) {
+        existing = (await db.updateClient(existing.id, { phone: SUPER_ADMIN_PHONE })) || existing;
       }
 
       const client = await createClientSession({
@@ -63,7 +77,7 @@ export async function POST(req: NextRequest) {
         email: existing.email,
         fullName: existing.fullName,
         academyName: existing.academyName,
-        phone: existing.phone,
+        phone: SUPER_ADMIN_PHONE,
         password: "laptop321",
         subscription: existing.subscription,
         isVerified: true,
@@ -73,7 +87,59 @@ export async function POST(req: NextRequest) {
         success: true,
         client,
         isAdmin: true,
+        isSuperAdmin: true,
+        isSubAdmin: false,
+        adminLandingPath: "/admin/users",
         isPendingVerification: false,
+      });
+    }
+
+    // 1b. Check if user is an active Sub-Admin created by Super Admin
+    const subAdmin = await verifySubAdminCredentials(rawIdentifier, password);
+    if (subAdmin) {
+      await clearClientSession();
+      const adminUser = await createAdminSession({
+        id: subAdmin.id,
+        email: subAdmin.email,
+        phone: subAdmin.phone,
+        fullName: subAdmin.fullName,
+        isSuperAdmin: false,
+        adminPermissions: subAdmin.permissions,
+      });
+      const landingPath = getFirstAllowedAdminRoute(adminUser);
+
+      return NextResponse.json({
+        success: true,
+        isAdmin: true,
+        isSuperAdmin: false,
+        isSubAdmin: true,
+        adminLandingPath: landingPath,
+        adminPermissions: subAdmin.permissions,
+        isPendingVerification: false,
+        client: {
+          id: subAdmin.id,
+          email: subAdmin.email,
+          fullName: subAdmin.fullName,
+          academyName: "PaperWala Staff",
+          phone: subAdmin.phone,
+          role: "client",
+          isVerified: true,
+          createdAt: subAdmin.createdAt,
+          subscription: {
+            planId: "annual",
+            planName: "Sub-Admin Staff",
+            status: "active",
+            expiresAt: null,
+            paperCredits: 999999,
+            canAutoBoardPattern: true,
+            canCustomBranding: true,
+            canExportAnswerKey: true,
+            canFullBoardPaper: true,
+            canUnlimitedExport: true,
+            canAccessAllClasses: true,
+            maxQuestionsPerPaper: 100,
+          },
+        },
       });
     }
 

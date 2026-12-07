@@ -1,6 +1,6 @@
 // src/app/api/admin/import-html/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { isCurrentUserAdmin } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { parseQuestionsHtml, ParsedQuestionItem } from "@/lib/html-question-parser";
@@ -14,9 +14,9 @@ const uuid = (key: string) => {
 };
 
 export async function POST(req: NextRequest) {
-  const isAdmin = await isCurrentUserAdmin();
-  if (!isAdmin) {
-    return NextResponse.json({ error: "Forbidden. Admin role required." }, { status: 403 });
+  const admin = await requireAdminPermission("import");
+  if (!admin) {
+    return NextResponse.json({ error: "Forbidden. Bulk Import permission required." }, { status: 403 });
   }
 
   try {

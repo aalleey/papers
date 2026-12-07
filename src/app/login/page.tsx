@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useMonetizationMode } from "@/lib/monetization-client";
+import { isSuperAdminIdentifier } from "@/lib/admin-permissions";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,6 +37,15 @@ export default function LoginPage() {
     return null;
   });
   const [adminLoggedIn, setAdminLoggedIn] = useState(false);
+  const [adminMeta, setAdminMeta] = useState<{
+    name: string;
+    isSubAdmin: boolean;
+    landingPath: string;
+  }>({
+    name: "Ali Khaliq",
+    isSubAdmin: false,
+    landingPath: "/admin/users",
+  });
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -62,12 +72,18 @@ export default function LoginPage() {
         window.dispatchEvent(new Event("pw-auth-changed"));
       }
 
-      // If default admin, show choice options
+      // If Super Admin or Sub-Admin, show admin console choice
       if (
         data.isAdmin ||
-        data.client?.email?.toLowerCase() === "ali.khaliq50@gmail.com" ||
-        emailOrPhone.trim().toLowerCase() === "ali.khaliq50@gmail.com"
+        isSuperAdminIdentifier(data.client?.email) ||
+        isSuperAdminIdentifier(data.client?.phone) ||
+        isSuperAdminIdentifier(emailOrPhone)
       ) {
+        setAdminMeta({
+          name: data.client?.fullName || "Ali Khaliq",
+          isSubAdmin: Boolean(data.isSubAdmin),
+          landingPath: data.adminLandingPath || "/admin/users",
+        });
         setAdminLoggedIn(true);
         return;
       }
@@ -171,11 +187,15 @@ export default function LoginPage() {
 
             <div className="relative space-y-1.5">
               <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                Welcome, Ali Khaliq!
+                Welcome, {adminMeta.name}!
               </h2>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50/80 backdrop-blur-md text-indigo-700 border border-indigo-200/90 shadow-[inset_0_1px_0_#ffffff]">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Authenticated as Administrator</span>
+                <span>
+                  {adminMeta.isSubAdmin
+                    ? "Authenticated as Sub-Admin (Limited Access)"
+                    : "Authenticated as Super Admin"}
+                </span>
               </div>
               <p className="text-xs text-slate-600 pt-1 font-medium">
                 Choose an option below to proceed:
@@ -184,7 +204,7 @@ export default function LoginPage() {
 
             <div className="relative space-y-3.5 pt-2">
               <Link
-                href="/admin/users"
+                href={adminMeta.landingPath}
                 id="btn-goto-admin-panel"
                 className="relative overflow-hidden w-full py-3.5 px-5 bg-gradient-to-b from-indigo-500 via-indigo-600 to-purple-700 text-white font-black text-sm rounded-2xl border border-indigo-300/70 shadow-[0_5px_0_0_#312e81,0_12px_24px_-4px_rgba(79,70,229,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 flex items-center justify-center gap-2 group cursor-pointer"
               >

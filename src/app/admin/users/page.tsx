@@ -172,6 +172,11 @@ export default function AdminUsersPage() {
   const [deletingClient, setDeletingClient] = useState<ClientUser | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Multi-Select & Bulk Delete State
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+
   // Email Preview & Send State
   const [emailPreviewClient, setEmailPreviewClient] = useState<ClientUser | null>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
@@ -205,7 +210,17 @@ export default function AdminUsersPage() {
       const res = await fetch(`/api/admin/clients?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to load clients");
       const data = await res.json();
-      setClients(data.clients || []);
+      const nextClients: ClientUser[] = data.clients || [];
+      setClients(nextClients);
+      setSelectedIds((prev) => {
+        if (prev.size === 0) return prev;
+        const valid = new Set(nextClients.map((c) => c.id));
+        const pruned = new Set<string>();
+        prev.forEach((id) => {
+          if (valid.has(id)) pruned.add(id);
+        });
+        return pruned;
+      });
       if (data.stats) setStats(data.stats);
     } catch (err: unknown) {
       console.error(err);
@@ -519,6 +534,54 @@ export default function AdminUsersPage() {
       showToast("Failed to delete client", "error");
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const toggleSelectClient = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectAllVisible = () => {
+    if (clients.length === 0) return;
+    setSelectedIds((prev) => {
+      if (prev.size === clients.length) {
+        return new Set();
+      }
+      return new Set(clients.map((c) => c.id));
+    });
+  };
+
+  const handleBulkDeleteClients = async () => {
+    if (selectedIds.size === 0) return;
+    try {
+      setBulkDeleting(true);
+      const res = await fetch("/api/admin/clients", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: Array.from(selectedIds) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete selected accounts");
+      const count = Number(data.deletedCount ?? selectedIds.size);
+      showToast(
+        `Deleted ${count} educator account${count === 1 ? "" : "s"} successfully.`
+      );
+      setSelectedIds(new Set());
+      setShowBulkDeleteModal(false);
+      await loadClients();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to bulk delete accounts";
+      showToast(msg, "error");
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -984,28 +1047,70 @@ export default function AdminUsersPage() {
           ===================================================================== */}
       <div className="bg-gradient-to-b from-white/85 via-white/80 to-white/90 backdrop-blur-2xl rounded-3xl border border-white/95 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12),0_4px_0_0_rgba(203,213,225,0.65),inset_0_1px_1px_#ffffff] overflow-hidden min-w-0">
         {/* Directory Header Strip */}
-        <div className="px-4 sm:px-5 py-3 bg-slate-900/[0.03] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <Users className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>
-              Showing <strong className="font-black text-slate-900 tabular-nums">{clients.length}</strong> of{" "}
-              <strong className="font-black text-slate-900 tabular-nums">{stats.total}</strong> educators
-            </span>
+        <div className="px-4 sm:px-5 py-3 bg-slate-900/[0.03] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-200/50 transition-colors">
+              <input
+                type="checkbox"
+                checked={clients.length > 0 && selectedIds.size === clients.length}
+                onChange={toggleSelectAllVisible}
+                disabled={clients.length === 0}
+                aria-label="Select all visible educators"
+                className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+              />
+              <span className="text-[11px] font-extrabold text-slate-700">
+                Select All
+              </span>
+            </label>
+            <span className="text-slate-300">|</span>
+            <div className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                Showing <strong className="font-black text-slate-900 tabular-nums">{clients.length}</strong> of{" "}
+                <strong className="font-black text-slate-900 tabular-nums">{stats.total}</strong> educators
+              </span>
+            </div>
           </div>
-          {(searchTerm || filterPlan !== "all" || filterStatus !== "all") && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm("");
-                setFilterPlan("all");
-                setFilterStatus("all");
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition-colors cursor-pointer"
-            >
-              <X className="w-3 h-3" />
-              <span>Reset Filters</span>
-            </button>
-          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedIds.size > 0 && (
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200">
+                <span className="text-[11px] font-black text-rose-900 tabular-nums">
+                  {selectedIds.size} selected
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="text-[11px] font-bold text-slate-600 hover:text-slate-900 px-1.5 py-0.5 rounded hover:bg-white cursor-pointer"
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBulkDeleteModal(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black shadow-2xs transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Delete Selected ({selectedIds.size})</span>
+                </button>
+              </div>
+            )}
+
+            {(searchTerm || filterPlan !== "all" || filterStatus !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setFilterPlan("all");
+                  setFilterStatus("all");
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition-colors cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+                <span>Reset Filters</span>
+              </button>
+            )}
+          </div>
         </div>
         {loading ? (
           <div className="py-24 text-center text-slate-400 space-y-3">
@@ -1072,11 +1177,15 @@ export default function AdminUsersPage() {
                     curriculumSubjects
                   );
 
+                  const isSelected = selectedIds.has(c.id);
+
                   return (
                     <div
                       key={c.id}
                       className={`group relative overflow-hidden rounded-3xl border p-5 space-y-4 transition-all duration-200 min-w-0 ${
-                        isPending
+                        isSelected
+                          ? "bg-emerald-50/50 border-emerald-500 ring-2 ring-emerald-500/35 shadow-md"
+                          : isPending
                           ? "bg-gradient-to-b from-amber-50/90 via-white/95 to-white border-amber-400 ring-2 ring-amber-400/20 shadow-[0_14px_30px_-10px_rgba(245,158,11,0.2),0_4px_0_0_#fbbf24]"
                           : isSuspended
                           ? "bg-gradient-to-b from-rose-50/60 via-white/95 to-white border-rose-200 shadow-[0_10px_25px_-10px_rgba(244,63,94,0.12),0_3px_0_0_#fecdd3]"
@@ -1089,9 +1198,16 @@ export default function AdminUsersPage() {
                         aria-hidden="true"
                       />
 
-                      {/* Card Header: Avatar, Name, Academy, Status */}
+                      {/* Card Header: Checkbox, Avatar, Name, Academy, Status */}
                       <div className="relative flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3 min-w-0">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSelectClient(c.id)}
+                            aria-label={`Select ${c.fullName}`}
+                            className="mt-3.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+                          />
                           <button
                             type="button"
                             onClick={() => handleOpenDossier(c.id)}
@@ -1531,11 +1647,15 @@ export default function AdminUsersPage() {
                       curriculumSubjects
                     );
 
+                    const isSelected = selectedIds.has(c.id);
+
                     return (
                       <div
                         key={c.id}
                         className={`group px-4 sm:px-5 py-4 transition-colors min-w-0 ${
-                          isPending
+                          isSelected
+                            ? "bg-emerald-50/60 ring-1 ring-inset ring-emerald-500/35"
+                            : isPending
                             ? "bg-amber-50/55 hover:bg-amber-50/80 border-l-4 border-l-amber-500"
                             : isSuspended
                             ? "bg-rose-50/30 hover:bg-rose-50/50"
@@ -1546,6 +1666,13 @@ export default function AdminUsersPage() {
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
                           {/* Col 1: Educator Identity (4 cols) */}
                           <div className="lg:col-span-4 min-w-0 flex items-start gap-3">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleSelectClient(c.id)}
+                              aria-label={`Select ${c.fullName}`}
+                              className="mt-3.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0"
+                            />
                             <button
                               type="button"
                               onClick={() => handleOpenDossier(c.id)}
@@ -2675,6 +2802,63 @@ export default function AdminUsersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL: BULK DELETE CONFIRMATION
+          ========================================================================= */}
+      {showBulkDeleteModal && selectedIds.size > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
+          <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-white shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-7 h-7" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-black text-slate-900">
+                Delete {selectedIds.size} Educator Account{selectedIds.size === 1 ? "" : "s"}?
+              </h3>
+              <p className="text-xs text-slate-500">
+                This will permanently remove all selected accounts, their subscriptions, and saved settings.
+              </p>
+              <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-left space-y-1 max-h-36 overflow-y-auto">
+                {clients
+                  .filter((c) => selectedIds.has(c.id))
+                  .slice(0, 5)
+                  .map((c) => (
+                    <div key={c.id} className="text-[11px] font-bold text-slate-700 truncate">
+                      &bull; {c.fullName}{" "}
+                      <span className="font-normal text-slate-400">({c.email})</span>
+                    </div>
+                  ))}
+                {selectedIds.size > 5 && (
+                  <div className="text-[11px] font-extrabold text-rose-600">
+                    + {selectedIds.size - 5} more selected
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowBulkDeleteModal(false)}
+                disabled={bulkDeleting}
+                className="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDeleteClients}
+                disabled={bulkDeleting}
+                className="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-rose-950/20 disabled:opacity-50 cursor-pointer"
+              >
+                {bulkDeleting
+                  ? "Deleting..."
+                  : `Delete ${selectedIds.size} Account${selectedIds.size === 1 ? "" : "s"}`}
+              </button>
+            </div>
           </div>
         </div>
       )}

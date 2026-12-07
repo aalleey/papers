@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import type { MonetizationMode } from "@/lib/monetization";
 import { getMonetizationSettings, setMonetizationSettings } from "@/lib/site-settings";
 
@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 const VALID_MODES = new Set<MonetizationMode>(["ads", "hybrid", "subscription"]);
 
 export async function GET() {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdminPermission("settings");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
   const monetization = await getMonetizationSettings();
@@ -18,9 +18,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdminPermission("settings");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
   let body: { mode?: unknown };

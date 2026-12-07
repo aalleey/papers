@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { SubscriptionPlanId } from "@/lib/types";
 import { sendWelcomeEmail } from "@/lib/email";
@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 
 // GET /api/admin/clients - Fetch registered clients with filtering & stats
 export async function GET(req: NextRequest) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   const { searchParams } = new URL(req.url);
@@ -72,9 +72,9 @@ export async function GET(req: NextRequest) {
 
 // POST /api/admin/clients - Register / Create a client manually from Admin Panel
 export async function POST(req: NextRequest) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   try {
@@ -170,6 +170,70 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, client }, { status: 201 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to create client";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+// DELETE /api/admin/clients - Bulk delete multiple client profiles
+export async function DELETE(req: NextRequest) {
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Unauthorized. Educators CRM permission required." },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const body = await req.json();
+    const rawIds: unknown = body?.ids;
+    if (!Array.isArray(rawIds)) {
+      return NextResponse.json(
+        { error: "ids must be a non-empty array of client IDs." },
+        { status: 400 }
+      );
+    }
+
+    const ids = Array.from(
+      new Set(
+        rawIds
+          .map((v) => String(v || "").trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (ids.length === 0) {
+      return NextResponse.json(
+        { error: "At least one valid client ID is required." },
+        { status: 400 }
+      );
+    }
+
+    const deletedIds: string[] = [];
+    const failedIds: string[] = [];
+
+    for (const id of ids) {
+      try {
+        const ok = await db.deleteClient(id);
+        if (ok) {
+          deletedIds.push(id);
+        } else {
+          failedIds.push(id);
+        }
+      } catch {
+        failedIds.push(id);
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      deletedCount: deletedIds.length,
+      failedCount: failedIds.length,
+      deletedIds,
+      failedIds,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to bulk delete clients";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

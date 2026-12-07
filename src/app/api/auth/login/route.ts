@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { AdminLoginSchema } from "@/lib/validations";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSession } from "@/lib/auth";
+import {
+  SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_PHONE,
+  isSuperAdminIdentifier,
+} from "@/lib/admin-permissions";
+import { verifySubAdminCredentials } from "@/lib/subadmins";
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,9 +63,32 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. Default Admin verification
+    // 2. Super Admin or Sub-Admin verification
+    if (isSuperAdminIdentifier(email) && password === "laptop321") {
+      const user = await createAdminSession({
+        id: "admin-client-ali",
+        email: SUPER_ADMIN_EMAIL,
+        phone: SUPER_ADMIN_PHONE,
+        fullName: "Ali Khaliq",
+        isSuperAdmin: true,
+      });
+      return NextResponse.json({ success: true, user });
+    }
+
+    const subAdmin = await verifySubAdminCredentials(email, password);
+    if (subAdmin) {
+      const user = await createAdminSession({
+        id: subAdmin.id,
+        email: subAdmin.email,
+        phone: subAdmin.phone,
+        fullName: subAdmin.fullName,
+        isSuperAdmin: false,
+        adminPermissions: subAdmin.permissions,
+      });
+      return NextResponse.json({ success: true, user });
+    }
+
     if (
-      (email.toLowerCase() === "ali.khaliq50@gmail.com" && password === "laptop321") ||
       (email === "admin@papermaker.pk" || email === "admin@example.com" || email.startsWith("admin")) &&
       (password === "admin123" || password.length >= 6)
     ) {

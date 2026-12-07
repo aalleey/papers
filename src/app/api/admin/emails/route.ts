@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/email";
 
@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 
 // GET /api/admin/emails - Retrieve outgoing email records
 export async function GET() {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   try {
@@ -23,9 +23,9 @@ export async function GET() {
 
 // POST /api/admin/emails - Resend welcome email on demand to a client
 export async function POST(req: NextRequest) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   try {

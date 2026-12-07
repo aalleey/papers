@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   getPlanPermissions,
@@ -16,9 +16,9 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   const { id } = await params;
@@ -36,9 +36,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   const { id } = await params;
@@ -227,9 +227,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   const { id } = await params;
@@ -297,9 +297,9 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+  const admin = await requireAdminPermission("users");
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized. Educators CRM permission required." }, { status: 403 });
   }
 
   const { id } = await params;

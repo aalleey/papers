@@ -23,30 +23,50 @@ import {
   Flag,
   MessageCircle,
   SlidersHorizontal,
+  ShieldCheck,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  type AdminPermissionKey,
+  getFirstAllowedAdminRoute,
+  getRequiredPermissionForAdminPath,
+  hasAdminPermission,
+  isSuperAdminIdentifier,
+} from "@/lib/admin-permissions";
 
 interface AdminNavProps {
   user: AuthUser | null;
 }
 
-const primaryNavItems = [
-  { href: "/admin/users", label: "Educators", badge: "CRM", icon: Users },
-  { href: "/admin/settings", label: "Ad / Paid Model", badge: "Live", icon: SlidersHorizontal },
-  { href: "/admin/support", label: "Support Chat", badge: "Live", icon: MessageCircle },
-  { href: "/admin/finance", label: "Finance & Invoices", badge: "Ledger", icon: WalletCards },
-  { href: "/admin/reports", label: "Flagged Questions", badge: "Queue", icon: Flag },
-  { href: "/admin/questions", label: "Questions Bank", badge: "KaTeX", icon: HelpCircle },
-  { href: "/admin/import", label: "HTML & CSV Import", badge: "Bulk", icon: Upload },
+const primaryNavItems: Array<{
+  href: string;
+  label: string;
+  badge?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission: AdminPermissionKey | "super_admin";
+}> = [
+  { href: "/admin/users", label: "Educators", badge: "CRM", icon: Users, permission: "users" },
+  { href: "/admin/subadmins", label: "Sub-Admins", badge: "RBAC", icon: ShieldCheck, permission: "super_admin" },
+  { href: "/admin/settings", label: "Ad / Paid Model", badge: "Live", icon: SlidersHorizontal, permission: "settings" },
+  { href: "/admin/support", label: "Support Chat", badge: "Live", icon: MessageCircle, permission: "support" },
+  { href: "/admin/finance", label: "Finance & Invoices", badge: "Ledger", icon: WalletCards, permission: "finance" },
+  { href: "/admin/reports", label: "Flagged Questions", badge: "Queue", icon: Flag, permission: "reports" },
+  { href: "/admin/questions", label: "Questions Bank", badge: "KaTeX", icon: HelpCircle, permission: "questions" },
+  { href: "/admin/import", label: "HTML & CSV Import", badge: "Bulk", icon: Upload, permission: "import" },
 ];
 
-const curriculumNavItems = [
-  { href: "/admin/boards", label: "Education Boards", icon: Globe2 },
-  { href: "/admin/courses", label: "Class Courses", icon: GraduationCap },
-  { href: "/admin/subjects", label: "Subjects", icon: Book },
-  { href: "/admin/chapters", label: "Chapters & Units", icon: Layers },
-  { href: "/admin/topics", label: "Syllabus Topics", icon: Bookmark },
+const curriculumNavItems: Array<{
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission: AdminPermissionKey;
+}> = [
+  { href: "/admin/boards", label: "Education Boards", icon: Globe2, permission: "curriculum" },
+  { href: "/admin/courses", label: "Class Courses", icon: GraduationCap, permission: "curriculum" },
+  { href: "/admin/subjects", label: "Subjects", icon: Book, permission: "curriculum" },
+  { href: "/admin/chapters", label: "Chapters & Units", icon: Layers, permission: "curriculum" },
+  { href: "/admin/topics", label: "Syllabus Topics", icon: Bookmark, permission: "curriculum" },
 ];
 
 export function AdminNav({ user }: AdminNavProps) {
@@ -56,11 +76,32 @@ export function AdminNav({ user }: AdminNavProps) {
   const mobileOpen = mobileOpenPathname === pathname;
   const setMobileOpen = (open: boolean) => setMobileOpenPathname(open ? pathname : null);
 
+  const isSuperAdmin =
+    Boolean(user?.isSuperAdmin) ||
+    isSuperAdminIdentifier(user?.email) ||
+    isSuperAdminIdentifier(user?.phone);
+
+  const visiblePrimaryItems = primaryNavItems.filter((item) =>
+    hasAdminPermission(user, item.permission)
+  );
+  const visibleCurriculumItems = curriculumNavItems.filter((item) =>
+    hasAdminPermission(user, item.permission)
+  );
+
   useEffect(() => {
     if (!user || user.role !== "admin") {
       router.push("/login");
+      return;
     }
-  }, [user, router]);
+
+    const reqPerm = getRequiredPermissionForAdminPath(pathname);
+    if (reqPerm && !hasAdminPermission(user, reqPerm)) {
+      const fallback = getFirstAllowedAdminRoute(user);
+      if (fallback && fallback !== pathname) {
+        router.replace(fallback);
+      }
+    }
+  }, [user, pathname, router]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -159,7 +200,7 @@ export function AdminNav({ user }: AdminNavProps) {
             <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Operations &amp; CRM
             </div>
-            {primaryNavItems.map((item) => {
+            {visiblePrimaryItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href || pathname?.startsWith(item.href + "/");
               return (
@@ -198,34 +239,36 @@ export function AdminNav({ user }: AdminNavProps) {
           </div>
 
           {/* Section 2: Curriculum Hierarchy */}
-          <div className="space-y-1">
-            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Curriculum Taxonomy
-            </div>
-            {curriculumNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              return (
-                <NextLink
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                    isActive
-                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold"
-                      : "text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent"
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? "text-emerald-400" : "text-slate-400"
+          {visibleCurriculumItems.length > 0 && (
+            <div className="space-y-1">
+              <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Curriculum Taxonomy
+              </div>
+              {visibleCurriculumItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <NextLink
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      isActive
+                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold"
+                        : "text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent"
                     }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </NextLink>
-              );
-            })}
-          </div>
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? "text-emerald-400" : "text-slate-400"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </NextLink>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         {/* User Profile & Logout Footer */}
@@ -238,11 +281,19 @@ export function AdminNav({ user }: AdminNavProps) {
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-white truncate">
-                  {user?.email || "Admin User"}
+                  {user?.fullName || user?.email || "Admin User"}
                 </div>
-                <div className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>Super Admin</span>
+                <div
+                  className={`text-[10px] font-medium flex items-center gap-1 ${
+                    isSuperAdmin ? "text-emerald-400" : "text-indigo-400"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isSuperAdmin ? "bg-emerald-400" : "bg-indigo-400"
+                    }`}
+                  />
+                  <span>{isSuperAdmin ? "Super Admin" : "Sub-Admin"}</span>
                 </div>
               </div>
             </div>

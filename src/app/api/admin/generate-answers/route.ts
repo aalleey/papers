@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isCurrentUserAdmin } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { SEED_QUESTIONS } from "@/lib/seed-data";
 import { Question, QuestionTranslation } from "@/lib/types";
@@ -152,9 +152,9 @@ async function findQuestionWithSeedFallback(id: string): Promise<Question | null
 }
 
 export async function POST(req: NextRequest) {
-  const isAdmin = await isCurrentUserAdmin();
-  if (!isAdmin) {
-    return NextResponse.json({ error: "Forbidden. Admin access required." }, { status: 403 });
+  const admin = await requireAdminPermission("questions");
+  if (!admin) {
+    return NextResponse.json({ error: "Forbidden. Questions Bank permission required." }, { status: 403 });
   }
 
   try {

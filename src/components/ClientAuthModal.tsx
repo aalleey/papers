@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ClientUser } from "@/lib/types";
 import { useMonetizationMode } from "@/lib/monetization-client";
+import { isSuperAdminIdentifier } from "@/lib/admin-permissions";
 
 interface ClientAuthModalProps {
   isOpen: boolean;
@@ -36,6 +37,8 @@ export function ClientAuthModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [adminClient, setAdminClient] = useState<ClientUser | null>(null);
+  const [adminLandingPath, setAdminLandingPath] = useState("/admin/users");
+  const [isSubAdmin, setIsSubAdmin] = useState(false);
 
   if (!isOpen) return null;
 
@@ -62,12 +65,15 @@ export function ClientAuthModal({
       }
 
       if (data.client) {
-        // If default admin, give options
+        // If Super Admin or Sub-Admin, give options
         if (
           data.isAdmin ||
-          data.client?.email?.toLowerCase() === "ali.khaliq50@gmail.com" ||
-          cleanIdentifier.toLowerCase() === "ali.khaliq50@gmail.com"
+          isSuperAdminIdentifier(data.client?.email) ||
+          isSuperAdminIdentifier(data.client?.phone) ||
+          isSuperAdminIdentifier(cleanIdentifier)
         ) {
+          setAdminLandingPath(data.adminLandingPath || "/admin/users");
+          setIsSubAdmin(Boolean(data.isSubAdmin));
           setAdminClient(data.client);
           return;
         }
@@ -146,16 +152,18 @@ export function ClientAuthModal({
 
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-slate-900">
-                  Welcome, Ali Khaliq!
+                  Welcome, {adminClient.fullName || "Ali Khaliq"}!
                 </h3>
                 <p className="text-xs text-slate-600">
-                  Logged in with Administrator privileges. Where would you like to go?
+                  {isSubAdmin
+                    ? "Logged in as Sub-Admin with assigned panel permissions."
+                    : "Logged in with Super Administrator privileges. Where would you like to go?"}
                 </p>
               </div>
 
               <div className="space-y-3 pt-1">
                 <Link
-                  href="/admin/users"
+                  href={adminLandingPath}
                   onClick={onClose}
                   className="w-full py-3 px-4 bg-gradient-to-b from-indigo-500 via-indigo-600 to-purple-700 text-white font-black text-xs rounded-2xl shadow-[0_4px_0_0_#312e81,0_10px_20px_-4px_rgba(79,70,229,0.4),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-center gap-2 group transition-all"
                 >

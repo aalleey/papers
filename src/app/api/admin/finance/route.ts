@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdminPermission } from "@/lib/auth";
 import { db } from "@/lib/db";
 import type { InvoiceStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 async function requireAdmin() {
-  const admin = await getCurrentUser();
-  return admin?.role === "admin";
+  return Boolean(await requireAdminPermission("finance"));
 }
 
 export async function GET() {

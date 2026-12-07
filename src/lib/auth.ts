@@ -3,12 +3,24 @@ import { cookies } from "next/headers";
 import { createServerSupabaseClient } from "./supabase/server";
 import { ClientUser, SubscriptionPlanId, getPlanPermissions } from "./types";
 import { db } from "./db";
+import {
+  ALL_ADMIN_PERMISSIONS,
+  type AdminPermissionKey,
+  SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_PHONE,
+  hasAdminPermission,
+  isSuperAdminIdentifier,
+} from "./admin-permissions";
+import { getSubAdminById } from "./subadmins";
 
 export interface AuthUser {
   id: string;
   email: string;
+  phone?: string | null;
   role: "admin" | "teacher";
   fullName?: string;
+  isSuperAdmin?: boolean;
+  adminPermissions?: AdminPermissionKey[];
 }
 
 const ADMIN_COOKIE = "pm_admin_session";
@@ -46,11 +58,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         .eq("id", session.user.id)
         .single();
 
+      const role = (profile?.role as "admin" | "teacher") || "teacher";
+      const isSuper = isSuperAdminIdentifier(session.user.email);
       return {
         id: session.user.id,
         email: session.user.email || "",
-        role: (profile?.role as "admin" | "teacher") || "teacher",
+        role,
         fullName: profile?.full_name || "User",
+        isSuperAdmin: isSuper,
+        adminPermissions: isSuper || role === "admin" ? ALL_ADMIN_PERMISSIONS : undefined,
       };
     }
   }
@@ -60,26 +76,59 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   const sessionCookie = cookieStore.get(ADMIN_COOKIE)?.value;
   if (sessionCookie) {
     try {
-      const parsed = JSON.parse(sessionCookie);
+      const parsed = JSON.parse(sessionCookie) as AuthUser;
       if (parsed && parsed.role === "admin") {
-        return parsed as AuthUser;
+        // Sub-admin: re-hydrate live permissions & active status from store
+        if (parsed.id && parsed.id.startsWith("subadmin-")) {
+          const liveSub = await getSubAdminById(parsed.id);
+          if (!liveSub || !liveSub.isActive) {
+            return null;
+          }
+          return {
+            id: liveSub.id,
+            email: liveSub.email,
+            phone: liveSub.phone,
+            role: "admin",
+            fullName: liveSub.fullName,
+            isSuperAdmin: false,
+            adminPermissions: liveSub.permissions,
+          };
+        }
+
+        const isSuper =
+          Boolean(parsed.isSuperAdmin) ||
+          isSuperAdminIdentifier(parsed.email) ||
+          isSuperAdminIdentifier(parsed.phone);
+        return {
+          ...parsed,
+          isSuperAdmin: isSuper,
+          adminPermissions: isSuper
+            ? ALL_ADMIN_PERMISSIONS
+            : parsed.adminPermissions || ALL_ADMIN_PERMISSIONS,
+        };
       }
     } catch {
       // invalid cookie
     }
   }
 
-  // 3. Check client cookie for default admin user
+  // 3. Check client cookie for default super admin user (email or mobile)
   const clientCookie = cookieStore.get(CLIENT_COOKIE)?.value;
   if (clientCookie) {
     try {
       const parsed = JSON.parse(clientCookie);
-      if (parsed && parsed.email && parsed.email.toLowerCase() === "ali.khaliq50@gmail.com") {
+      if (
+        parsed &&
+        (isSuperAdminIdentifier(parsed.email) || isSuperAdminIdentifier(parsed.phone))
+      ) {
         return {
           id: parsed.id || "admin-client-ali",
-          email: parsed.email,
+          email: parsed.email || SUPER_ADMIN_EMAIL,
+          phone: parsed.phone || SUPER_ADMIN_PHONE,
           role: "admin",
           fullName: parsed.fullName || "Ali Khaliq",
+          isSuperAdmin: true,
+          adminPermissions: ALL_ADMIN_PERMISSIONS,
         };
       }
     } catch {
@@ -95,13 +144,45 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
   return user !== null && user.role === "admin";
 }
 
-export async function createAdminSession(email: string): Promise<AuthUser> {
-  const isAli = email.toLowerCase() === "ali.khaliq50@gmail.com";
+export async function requireAdminPermission(
+  perm: AdminPermissionKey | "super_admin"
+): Promise<AuthUser | null> {
+  const user = await getCurrentUser();
+  if (!hasAdminPermission(user, perm)) return null;
+  return user;
+}
+
+export async function createAdminSession(
+  emailOrInput:
+    | string
+    | {
+        id?: string;
+        email: string;
+        phone?: string | null;
+        fullName?: string;
+        isSuperAdmin?: boolean;
+        adminPermissions?: AdminPermissionKey[];
+      }
+): Promise<AuthUser> {
+  const input =
+    typeof emailOrInput === "string" ? { email: emailOrInput } : emailOrInput;
+  const isSuper =
+    input.isSuperAdmin !== undefined
+      ? input.isSuperAdmin
+      : isSuperAdminIdentifier(input.email) || isSuperAdminIdentifier(input.phone);
+
   const user: AuthUser = {
-    id: isAli ? "admin-client-ali" : "admin-dev-user-0001",
-    email,
+    id:
+      input.id ||
+      (isSuper ? "admin-client-ali" : "admin-dev-user-0001"),
+    email: input.email,
+    phone: input.phone || (isSuper ? SUPER_ADMIN_PHONE : null),
     role: "admin",
-    fullName: isAli ? "Ali Khaliq" : "System Administrator",
+    fullName: input.fullName || (isSuper ? "Ali Khaliq" : "System Administrator"),
+    isSuperAdmin: isSuper,
+    adminPermissions: isSuper
+      ? ALL_ADMIN_PERMISSIONS
+      : input.adminPermissions || [],
   };
 
   const cookieStore = await cookies();

@@ -1248,68 +1248,6 @@ export default function SelectQuestionsPage() {
               </Link>
             </div>
           </div>
-
-          {/* Quick 1-Click Demo Testing */}
-          <div className="pt-4 border-t border-slate-800 text-left">
-            <span className="text-[11px] font-bold text-slate-400 block mb-2 text-center">
-              ⚡ Instant 1-Click Sandbox Login:
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={async () => {
-                  try {
-                    const res = await fetch("/api/auth/client/subscription", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        planId: "standard",
-                        email: "demo.teacher@paperwala.world",
-                        fullName: "Professor Usman Khan",
-                        academyName: "Apex Science Academy Lahore",
-                      }),
-                    });
-                    const d = await res.json();
-                    if (d.client) {
-                      setClientUser(d.client);
-                      await loadQuestionsData();
-                    }
-                  } catch (e) {
-                    console.error("Demo login failed", e);
-                  }
-                }}
-                className="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold transition-all text-center"
-              >
-                Standard Plan Demo
-              </button>
-
-              <button
-                onClick={async () => {
-                  try {
-                    const res = await fetch("/api/auth/client/subscription", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        planId: "pay_as_you_go",
-                        email: "payg.teacher@paperwala.world",
-                        fullName: "Prof. Tariq Mahmood",
-                        academyName: "Punjab Cadet College",
-                      }),
-                    });
-                    const d = await res.json();
-                    if (d.client) {
-                      setClientUser(d.client);
-                      await loadQuestionsData();
-                    }
-                  } catch (e) {
-                    console.error("Demo login failed", e);
-                  }
-                }}
-                className="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-xs font-bold transition-all text-center"
-              >
-                Per Subject Demo (Rs. 500)
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Client Auth Modal */}
