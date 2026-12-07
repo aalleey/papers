@@ -72,7 +72,7 @@ export const QuestionRenderer = React.memo(function QuestionRenderer({
       {enTrans?.text && (
         <div className="space-y-1">
           <div className="text-xs uppercase font-semibold text-slate-400">English</div>
-          <div className="text-slate-800 text-base leading-relaxed">
+          <div className="text-slate-800 text-base leading-relaxed min-w-0 max-w-full overflow-x-auto break-words">
             <MathRenderer content={enTrans.text} />
           </div>
         </div>
@@ -110,7 +110,7 @@ export const QuestionRenderer = React.memo(function QuestionRenderer({
                 >
                   {letter}
                 </span>
-                <div className="flex-1 pt-0.5">
+                <div className="flex-1 min-w-0 pt-0.5 overflow-x-auto break-words">
                   <MathRenderer content={opt} />
                 </div>
                 {isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />}

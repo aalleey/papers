@@ -105,14 +105,14 @@ export function QuestionCard({
       whileTap={{ scale: 0.992 }}
       transition={{ duration: 0.16 }}
       onClick={onToggle}
-      className={`group relative rounded-2xl border-2 border-l-4 p-4 text-xs transition-colors duration-200 cursor-pointer select-none flex flex-col justify-between ${typeColors.border} ${
+      className={`group relative min-w-0 overflow-hidden rounded-2xl border-2 border-l-4 p-4 text-xs transition-colors duration-200 cursor-pointer select-none flex flex-col justify-between ${typeColors.border} ${
         isSelected
           ? `${typeColors.selectedBg} ring-2 ${typeColors.ring} shadow-lg ${typeColors.shadow}`
           : "bg-white hover:shadow-md hover:shadow-slate-200/60"
       }`}
     >
       <div>
-        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <div
               className={`w-5.5 h-5.5 rounded-md flex items-center justify-center transition-all duration-200 ${
@@ -189,10 +189,10 @@ export function QuestionCard({
           </div>
         </div>
 
-        <div className="py-1">
+        <div className="py-1 min-w-0">
           {languageMode === "Bilingual" ? (
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-3 text-slate-800 leading-relaxed">
-              <div className="flex-1 font-bold text-slate-900 text-xs sm:text-sm">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-3 text-slate-800 leading-relaxed min-w-0">
+              <div className="flex-1 min-w-0 max-w-full overflow-x-auto font-bold text-slate-900 text-xs sm:text-sm break-words">
                 <MathRenderer content={enTrans?.text || ""} />
               </div>
               {dynamicUrdu.text_ur && (() => {
@@ -201,8 +201,8 @@ export function QuestionCard({
                   <div
                     className={
                       urHasUrduScript
-                        ? "flex-1 text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose"
-                        : "flex-1 text-left font-sans font-bold text-xs sm:text-sm text-slate-900 leading-relaxed"
+                        ? "flex-1 min-w-0 max-w-full overflow-x-auto text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose break-words"
+                        : "flex-1 min-w-0 max-w-full overflow-x-auto text-left font-sans font-bold text-xs sm:text-sm text-slate-900 leading-relaxed break-words"
                     }
                     dir={urHasUrduScript ? "rtl" : "ltr"}
                   >
@@ -212,11 +212,11 @@ export function QuestionCard({
               })()}
             </div>
           ) : showEnglish ? (
-            <div className="font-bold text-slate-900 text-xs sm:text-sm leading-relaxed">
+            <div className="min-w-0 max-w-full overflow-x-auto font-bold text-slate-900 text-xs sm:text-sm leading-relaxed break-words">
               <MathRenderer content={enTrans?.text || ""} />
             </div>
           ) : (
-            <div className="text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose" dir="rtl">
+            <div className="min-w-0 max-w-full overflow-x-auto text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose break-words" dir="rtl">
               <MathRenderer content={dynamicUrdu.text_ur || enTrans?.text || ""} />
             </div>
           )}
@@ -255,7 +255,7 @@ export function QuestionCard({
                   >
                     {letter}
                   </span>
-                  <span className="break-words pt-0.5 overflow-x-auto">
+                  <span className="block min-w-0 flex-1 break-words pt-0.5 overflow-x-auto">
                     <MathRenderer content={languageMode === "Urdu" && optUr ? optUr : optEn} />
                   </span>
                 </div>

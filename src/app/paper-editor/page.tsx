@@ -1840,7 +1840,7 @@ export default function PaperEditorPage() {
         {/* Top Row: Brand, Version Selector, and Action Buttons */}
         <div className="flex items-center justify-between gap-2 w-full min-w-0">
           {/* Left: Back & Editable Paper Title */}
-          <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <Link
               href="/select-questions"
               className="p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 border border-slate-200/80 transition-all shrink-0"
@@ -1851,10 +1851,10 @@ export default function PaperEditorPage() {
             <div className="hidden sm:block shrink-0">
               <BrandEmblem size="sm" />
             </div>
-            <div className="min-w-0 flex-1 sm:flex-initial">
+            <div className="min-w-0 flex-1">
               <div className="hidden sm:flex items-center gap-1.5 mb-0.5">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 leading-none">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 leading-none truncate">
                   Live Paper Studio
                 </span>
               </div>
@@ -1862,7 +1862,7 @@ export default function PaperEditorPage() {
                 contentEditable
                 suppressContentEditableWarning
                 onBlur={(e) => setPaperTitle(e.currentTarget.textContent || paperTitle)}
-                className="text-xs sm:text-sm md:text-base font-black text-slate-900 truncate max-w-[160px] sm:max-w-[260px] lg:max-w-[320px] outline-none hover:bg-slate-100/80 focus:bg-white px-1.5 py-0.5 rounded-lg cursor-text border border-transparent hover:border-slate-200 focus:border-emerald-500 transition-colors"
+                className="text-xs sm:text-sm md:text-base font-black text-slate-900 truncate max-w-[160px] sm:max-w-[200px] lg:max-w-[240px] xl:max-w-[280px] outline-none hover:bg-slate-100/80 focus:bg-white px-1.5 py-0.5 rounded-lg cursor-text border border-transparent hover:border-slate-200 focus:border-emerald-500 transition-colors"
               >
                 {paperTitle}
               </div>
@@ -1870,10 +1870,10 @@ export default function PaperEditorPage() {
           </div>
 
           {/* Center: Version Selector Pill (Desktop & Tablet) */}
-          <div className="hidden lg:flex items-center gap-1.5 bg-slate-100/90 px-2.5 py-1 rounded-xl border border-slate-200/80">
+          <div className="hidden lg:flex items-center gap-1.5 bg-slate-100/90 px-2 py-1 rounded-xl border border-slate-200/80 shrink-0">
             <label
               htmlFor="paperVersionSelector"
-              className="text-[10px] font-black text-slate-500 uppercase tracking-wider whitespace-nowrap"
+              className="hidden 2xl:inline text-[10px] font-black text-slate-500 uppercase tracking-wider whitespace-nowrap"
             >
               Version:
             </label>
@@ -1914,7 +1914,7 @@ export default function PaperEditorPage() {
                 title="Create or Paste Instant Paper"
               >
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span className="hidden xl:inline">Quick Paper</span>
+                <span className="hidden 2xl:inline">Quick Paper</span>
               </Link>
 
               <Link
@@ -1923,7 +1923,7 @@ export default function PaperEditorPage() {
                 title="Saved Papers Library"
               >
                 <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
-                <span className="hidden xl:inline">Library</span>
+                <span className="hidden 2xl:inline">Library</span>
               </Link>
 
               <button
@@ -1933,7 +1933,7 @@ export default function PaperEditorPage() {
                 title="Paper Settings & Layout"
               >
                 <Settings className="w-3.5 h-3.5 text-slate-600" />
-                <span className="hidden lg:inline">Settings</span>
+                <span className="hidden 2xl:inline">Settings</span>
               </button>
 
               <div className="inline-flex items-center rounded-xl shadow-sm shadow-emerald-600/20">
@@ -1944,7 +1944,7 @@ export default function PaperEditorPage() {
                   title="Save Paper to Library"
                 >
                   <Star className="w-3.5 h-3.5 fill-current" />
-                  <span className="hidden sm:inline">Save</span>
+                  <span className="hidden xl:inline">Save</span>
                 </button>
                 <button
                   onClick={() => setShowSavedLibraryModal(true)}
@@ -1969,7 +1969,7 @@ export default function PaperEditorPage() {
                 }
               >
                 <Globe className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Online Test</span>
+                <span className="hidden 2xl:inline">Online Test</span>
               </button>
 
               <button
@@ -1979,7 +1979,7 @@ export default function PaperEditorPage() {
                 title="Share Paper via WhatsApp / Clone Link"
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Share</span>
+                <span className="hidden 2xl:inline">Share</span>
               </button>
 
               <button
@@ -1989,7 +1989,7 @@ export default function PaperEditorPage() {
                 title="Download editable Microsoft Word (.docx) file"
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
+                <span className="hidden xl:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
               </button>
 
               <button
@@ -2003,7 +2003,7 @@ export default function PaperEditorPage() {
                 ) : (
                   <Download className="w-3.5 h-3.5" />
                 )}
-                <span className="hidden sm:inline">{isExportingPdf ? "Saving PDF..." : "PDF"}</span>
+                <span className="hidden xl:inline">{isExportingPdf ? "Saving PDF..." : "PDF"}</span>
               </button>
             </div>
 
@@ -2226,7 +2226,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "ai_translate" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-80 max-h-[75vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
                     <div>
@@ -2422,7 +2422,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "fonts" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-72 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-72 max-w-[calc(100vw-1.5rem)] max-h-[75vh] overflow-y-auto bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b">Layout &amp; Font Sizing</div>
                   <div className="grid grid-cols-2 gap-2">
@@ -2676,7 +2676,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "profile" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] max-h-[75vh] overflow-y-auto bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b flex items-center justify-between">
                     <span>Institution Header &amp; Watermark</span>
@@ -2867,7 +2867,7 @@ export default function PaperEditorPage() {
               {activeDropdown === "inst" && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto 2xl:left-auto 2xl:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
+                  className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-28 sm:top-full sm:mt-2 sm:w-80 max-w-[calc(100vw-1.5rem)] max-h-[75vh] overflow-y-auto bg-white border border-slate-300 rounded-2xl shadow-2xl p-4 text-xs space-y-3 z-50 animate-in fade-in"
                 >
                   <div className="font-bold text-slate-800 pb-1 border-b flex items-center justify-between">
                     <span>Note &amp; Instructions</span>
@@ -3306,7 +3306,7 @@ export default function PaperEditorPage() {
               >
                 <div
                   className="watermark-text"
-                  style={{ opacity: 0.16, letterSpacing: "0.08em" }}
+                  style={{ opacity: 0.055, color: "#334155", letterSpacing: "0.08em" }}
                 >
                   PAPERWALA.WORLD
                 </div>
@@ -4022,7 +4022,10 @@ export default function PaperEditorPage() {
                                       <MathRenderer content={urOpts[optIdx] || enOpts[optIdx] || ""} />
                                     </div>
                                   )}
-                                  {languageMode === "Bilingual" && urOpts[optIdx] && (
+                                  {languageMode === "Bilingual" &&
+                                    urOpts[optIdx] &&
+                                    /[\u0600-\u06FF]/.test(urOpts[optIdx]) &&
+                                    urOpts[optIdx].trim() !== (enOpts[optIdx] || "").trim() && (
                                     <div className="font-urdu text-[0.85em]" dir="rtl">
                                       <MathRenderer content={urOpts[optIdx]} />
                                     </div>
@@ -4659,7 +4662,7 @@ export default function PaperEditorPage() {
             )}
 
             {mustShowPaperWalaWatermark && (
-              <div className="pt-2 border-t border-slate-300/80 text-center text-[9px] font-bold tracking-wider uppercase text-slate-500 select-none">
+              <div className="pt-2 border-t border-slate-200/80 text-center text-[9px] font-semibold tracking-wider uppercase text-slate-400 select-none">
                 Created with PaperWala.world
               </div>
             )}

@@ -1384,7 +1384,7 @@ export default function SelectQuestionsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-28 selection:bg-emerald-600 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-36 sm:pb-28 selection:bg-emerald-600 selection:text-white">
       {/* Free Demo Trial Engagement Banner (Subscription mode only) */}
       {paywallEnabled && (
         <TrialBanner
@@ -1417,11 +1417,9 @@ export default function SelectQuestionsPage() {
                 <ArrowLeft className="w-4 h-4" />
               </Link>
 
-              <BrandLogo
-                size="sm"
-                variant="compact"
-                className="hidden sm:inline-flex pr-3 border-r border-slate-200"
-              />
+              <div className="hidden sm:flex items-center shrink-0 pr-3 border-r border-slate-200">
+                <BrandLogo size="sm" variant="compact" />
+              </div>
 
               <div className="flex items-center gap-2 min-w-0 truncate">
                 {wizardMode ? (
@@ -2912,7 +2910,7 @@ export default function SelectQuestionsPage() {
         </aside>
 
         {/* QUESTIONS CONTAINER */}
-        <main className="flex-1 w-full space-y-6">
+        <main className="flex-1 min-w-0 w-full space-y-6">
           {/* =========================================================================
               AI TOPIC SEARCH INTELLIGENCE BANNER (SHOWN WHEN AI SEARCH IS ACTIVE)
               ========================================================================= */}

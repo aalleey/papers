@@ -1043,7 +1043,7 @@ export default function QuickPaperPage() {
             className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden z-0"
             style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
           >
-            <span className="text-[4.2em] font-black -rotate-45 uppercase tracking-widest text-slate-900 opacity-[0.16]">
+            <span className="text-[4.2em] font-black -rotate-45 uppercase tracking-widest text-slate-700 opacity-[0.055]">
               PAPERWALA.WORLD
             </span>
           </div>
@@ -2026,7 +2026,7 @@ export default function QuickPaperPage() {
           )}
 
           {mustShowPaperWalaWatermark && (
-            <div className="pt-2 border-t border-slate-300/80 text-center text-[9px] font-bold tracking-wider uppercase text-slate-500 select-none">
+            <div className="pt-2 border-t border-slate-200/80 text-center text-[9px] font-semibold tracking-wider uppercase text-slate-400 select-none">
               Created with PaperWala.world
             </div>
           )}

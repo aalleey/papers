@@ -442,6 +442,12 @@ export default function RootLayout({
           async
           data-cfasync="false"
         />
+        <script
+          src="https://quge5.com/88/tag.min.js"
+          data-zone="321888"
+          async
+          data-cfasync="false"
+        />
       </head>
       <body
         suppressHydrationWarning
