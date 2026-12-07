@@ -6,6 +6,7 @@ import { SupportChatWidget } from "@/components/SupportChatWidget";
 import { SessionGuard } from "@/components/SessionGuard";
 import { AttributionTracker } from "@/components/AttributionTracker";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -453,6 +454,7 @@ export default function RootLayout({
             </PwaProvider>
           </ThemeProvider>
         </MotionProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
