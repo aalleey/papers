@@ -14,6 +14,8 @@ import {
   VerticalAlign,
   ImageRun,
   PageOrientation,
+  Header,
+  Footer,
 } from "docx";
 import { ExamPaperData, ExamQuestion, isPureUrduText } from "@/lib/quick-paper-parser";
 
@@ -32,6 +34,7 @@ export interface WordExportOptions {
   includeBubbleSheet?: boolean;
   includeAnswerKey?: boolean;
   answerKeyItems?: { number: number; question: string; answer: string }[];
+  watermarkText?: string;
 }
 
 // Printable A4 width in Twips (DXA).
@@ -1969,6 +1972,49 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
     );
   }
 
+  const trimmedWatermark = options.watermarkText?.trim();
+  const watermarkHeader = trimmedWatermark
+    ? {
+        default: new Header({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new TextRun({
+                  text: trimmedWatermark,
+                  bold: true,
+                  size: 20,
+                  font: ENGLISH_HEADING_FONT,
+                  color: "CBD5E1",
+                }),
+              ],
+            }),
+          ],
+        }),
+      }
+    : undefined;
+
+  const watermarkFooter = trimmedWatermark
+    ? {
+        default: new Footer({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new TextRun({
+                  text: "Created with PaperWala.world",
+                  bold: true,
+                  size: 16,
+                  font: ENGLISH_FONT,
+                  color: "94A3B8",
+                }),
+              ],
+            }),
+          ],
+        }),
+      }
+    : undefined;
+
   const doc = new Document({
     sections: [
       {
@@ -1987,6 +2033,8 @@ export async function exportPaperToDocx(options: WordExportOptions): Promise<Blo
             },
           },
         },
+        ...(watermarkHeader ? { headers: watermarkHeader } : {}),
+        ...(watermarkFooter ? { footers: watermarkFooter } : {}),
         children: docChildren,
       },
     ],

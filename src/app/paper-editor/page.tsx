@@ -172,6 +172,7 @@ export default function PaperEditorPage() {
   const [includeBubbleSheet, setIncludeBubbleSheet] = useState(true);
   const [includeMcqAnswerKey, setIncludeMcqAnswerKey] = useState(true);
   const [includeWatermark, setIncludeWatermark] = useState(false);
+  const mustShowPaperWalaWatermark = !paywallEnabled && !isPaidSubscriber(clientUser);
   const [includePaperBorder, setIncludePaperBorder] = useState(false);
   const [printShortLongSeparatePage, setPrintShortLongSeparatePage] = useState(false);
   const [enableAutoDuplication, setEnableAutoDuplication] = useState(false);
@@ -1243,6 +1244,7 @@ export default function PaperEditorPage() {
         includeBubbleSheet,
         includeAnswerKey: includeMcqAnswerKey,
         answerKeyItems,
+        watermarkText: mustShowPaperWalaWatermark ? "PAPERWALA.WORLD" : undefined,
       });
 
       const url = URL.createObjectURL(blob);
@@ -2607,12 +2609,20 @@ export default function PaperEditorPage() {
                     />
                   </label>
                   <label className="flex items-center justify-between cursor-pointer py-1">
-                    <span className="font-semibold text-slate-700">Include Watermark</span>
+                    <span className="font-semibold text-slate-700">
+                      Include Watermark
+                      {mustShowPaperWalaWatermark && (
+                        <span className="ml-1.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                          PaperWala Required
+                        </span>
+                      )}
+                    </span>
                     <input
                       type="checkbox"
-                      checked={includeWatermark}
+                      checked={mustShowPaperWalaWatermark ? true : includeWatermark}
+                      disabled={mustShowPaperWalaWatermark}
                       onChange={(e) => setIncludeWatermark(e.target.checked)}
-                      className="accent-blue-600"
+                      className="accent-blue-600 disabled:opacity-60"
                     />
                   </label>
                   <label className="flex items-center justify-between cursor-pointer py-1">
@@ -2756,6 +2766,12 @@ export default function PaperEditorPage() {
 
                   <div className="pt-2 border-t border-slate-200">
                     <label className="font-semibold text-slate-700 block mb-1">Watermark Settings</label>
+                    {mustShowPaperWalaWatermark ? (
+                      <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
+                        PaperWala watermark is required on Free accounts. Upgrade to remove or customize.
+                      </div>
+                    ) : (
+                      <>
                     <div className="flex items-center gap-4 mb-2">
                       <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
                         <input
@@ -2829,6 +2845,8 @@ export default function PaperEditorPage() {
                         className="w-full accent-blue-600"
                       />
                     </div>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
@@ -3150,19 +3168,25 @@ export default function PaperEditorPage() {
 
               {settingsTab === "watermark" && (
                 <div className="space-y-4">
+                  {mustShowPaperWalaWatermark && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                      PaperWala watermark is required on Free accounts. Upgrade to remove or customize.
+                    </div>
+                  )}
                   <div>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={includeWatermark}
+                        checked={mustShowPaperWalaWatermark ? true : includeWatermark}
+                        disabled={mustShowPaperWalaWatermark}
                         onChange={(e) => setIncludeWatermark(e.target.checked)}
-                        className="w-4 h-4 accent-blue-600"
+                        className="w-4 h-4 accent-blue-600 disabled:opacity-60"
                       />
                       <span className="font-bold text-slate-800">Enable Background Watermark</span>
                     </label>
                   </div>
 
-                  {includeWatermark && (
+                  {!mustShowPaperWalaWatermark && includeWatermark && (
                     <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                       <div className="flex gap-4">
                         <label className="flex items-center gap-1.5 cursor-pointer font-bold">
@@ -3274,14 +3298,17 @@ export default function PaperEditorPage() {
               <div className="page-frame" />
             )}
 
-            {/* Mandatory Demo Watermark for Free Trial Accounts (Subscription mode only) */}
-            {paywallEnabled && clientUser && !isPaidSubscriber(clientUser) ? (
-              <div className="watermark-container print-fixed">
+            {/* Mandatory PaperWala Watermark for Free / Non-Paid Users in every situation */}
+            {mustShowPaperWalaWatermark ? (
+              <div
+                className="watermark-container print-fixed"
+                style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
+              >
                 <div
                   className="watermark-text"
-                  style={{ opacity: 0.18, letterSpacing: "0.06em" }}
+                  style={{ opacity: 0.16, letterSpacing: "0.08em" }}
                 >
-                  PAPERWALA.WORLD DEMO • 0347-3576122
+                  PAPERWALA.WORLD
                 </div>
               </div>
             ) : (
@@ -4628,6 +4655,12 @@ export default function PaperEditorPage() {
                     );
                   })()}
                 </table>
+              </div>
+            )}
+
+            {mustShowPaperWalaWatermark && (
+              <div className="pt-2 border-t border-slate-300/80 text-center text-[9px] font-bold tracking-wider uppercase text-slate-500 select-none">
+                Created with PaperWala.world
               </div>
             )}
           </div>

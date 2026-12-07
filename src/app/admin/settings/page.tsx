@@ -41,7 +41,7 @@ const MODE_CARDS: ModeCardConfig[] = [
       "Every visitor can select questions, generate Board Blueprints, print PDFs, and export Word (.docx) for free with Google AdSense.",
     highlights: [
       "No login or subscription required to make or print papers",
-      "No forced demo watermark on printed papers",
+      "PaperWala watermark shown on free/guest papers",
       "Google AdSense banners & Auto Ads shown to all visitors",
       "Zero billing overhead — maximum viral & SEO growth",
     ],
@@ -58,7 +58,7 @@ const MODE_CARDS: ModeCardConfig[] = [
       "Paper making is 100% free with Google AdSense for everyone, while schools can optionally pay on /pricing to remove all ads.",
     highlights: [
       "Guests & free users get full paper making, PDF & Word export",
-      "No demo watermark for free users",
+      "PaperWala watermark shown on free/guest papers (removed for paid plans)",
       "Google AdSense shown to free users & guests",
       "Active paid subscribers get a 100% Ad-Free workspace",
     ],
@@ -72,10 +72,10 @@ const MODE_CARDS: ModeCardConfig[] = [
     title: "Paid Subscription Model",
     badge: "Strict Paywall (No Ads)",
     subtitle:
-      "Requires login & active Rs. 500/subject or Rs. 1,000/month plan. Enforces demo trial credits and watermark; disables AdSense.",
+      "Requires login & active Rs. 500/subject or Rs. 1,000/month plan. Enforces demo trial credits without forced watermark; disables AdSense.",
     highlights: [
       "Login + active subscription required for Paper Studio & APIs",
-      "Demo trial accounts limited & watermarked",
+      "No forced PaperWala watermark on papers in subscription mode",
       "Google AdSense slots disabled across the site",
       "Full control via Educators CRM & Payment Verification",
     ],

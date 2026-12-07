@@ -43,6 +43,8 @@ import {
   ExamQuestion,
 } from "@/lib/quick-paper-parser";
 import { MathRenderer } from "@/components/MathRenderer";
+import { isPaidSubscriber, type ClientUser } from "@/lib/types";
+import { useMonetizationMode } from "@/lib/monetization-client";
 import { BrandEmblem, generatePaperWalaCrestDataUrl } from "@/components/BrandLogo";
 import {
   DEFAULT_TEMPLATES,
@@ -106,6 +108,26 @@ export default function QuickPaperPage() {
   const [fontSize, setFontSize] = useState<number>(activeTemplate.fontSize);
   const [showWatermark, setShowWatermark] = useState(activeTemplate.showWatermark);
   const [watermarkText, setWatermarkText] = useState(activeTemplate.watermarkText);
+  const [clientUser, setClientUser] = useState<ClientUser | null>(null);
+  const { paywallEnabled } = useMonetizationMode();
+  const mustShowPaperWalaWatermark = !paywallEnabled && !isPaidSubscriber(clientUser);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/client/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.client) {
+          setClientUser(data.client as ClientUser);
+        }
+      })
+      .catch(() => {
+        // Guests remain null (free watermark enforced)
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [showBorder, setShowBorder] = useState(activeTemplate.showBorder);
   const [includeStudentInfo, setIncludeStudentInfo] = useState(activeTemplate.showRollNo);
   const [paperCode, setPaperCode] = useState(activeTemplate.paperCode);
@@ -827,6 +849,7 @@ export default function QuickPaperPage() {
             ? "style1"
             : "minimal",
         includeStudentInfo,
+        watermarkText: mustShowPaperWalaWatermark ? "PAPERWALA.WORLD" : undefined,
       });
 
       const url = URL.createObjectURL(blob);
@@ -1014,13 +1037,24 @@ export default function QuickPaperPage() {
           fontSize: `${basePx}px`,
         }}
       >
-        {/* Optional Background Watermark */}
-        {showWatermark && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 select-none overflow-hidden z-0">
-            <span className="text-[4.2em] font-black -rotate-45 uppercase tracking-widest text-slate-900">
-              {watermarkText || paperData.institutionName}
+        {/* Mandatory PaperWala Watermark for Free / Non-Paid Users, or Optional Custom Watermark for Paid */}
+        {mustShowPaperWalaWatermark ? (
+          <div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden z-0"
+            style={{ WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}
+          >
+            <span className="text-[4.2em] font-black -rotate-45 uppercase tracking-widest text-slate-900 opacity-[0.16]">
+              PAPERWALA.WORLD
             </span>
           </div>
+        ) : (
+          showWatermark && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 select-none overflow-hidden z-0">
+              <span className="text-[4.2em] font-black -rotate-45 uppercase tracking-widest text-slate-900">
+                {watermarkText || paperData.institutionName}
+              </span>
+            </div>
+          )
         )}
 
         {/* ===================================================================
@@ -1988,6 +2022,12 @@ export default function QuickPaperPage() {
                   <span>Add Question to Current Section</span>
                 </button>
               )}
+            </div>
+          )}
+
+          {mustShowPaperWalaWatermark && (
+            <div className="pt-2 border-t border-slate-300/80 text-center text-[9px] font-bold tracking-wider uppercase text-slate-500 select-none">
+              Created with PaperWala.world
             </div>
           )}
         </div>
