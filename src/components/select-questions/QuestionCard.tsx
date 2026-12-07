@@ -195,11 +195,21 @@ export function QuestionCard({
               <div className="flex-1 font-bold text-slate-900 text-xs sm:text-sm">
                 <MathRenderer content={enTrans?.text || ""} />
               </div>
-              {dynamicUrdu.text_ur && (
-                <div className="flex-1 text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose" dir="rtl">
-                  <MathRenderer content={dynamicUrdu.text_ur} />
-                </div>
-              )}
+              {dynamicUrdu.text_ur && (() => {
+                const urHasUrduScript = /[\u0600-\u06FF]/.test(dynamicUrdu.text_ur);
+                return (
+                  <div
+                    className={
+                      urHasUrduScript
+                        ? "flex-1 text-right font-urdu text-sm sm:text-base text-indigo-950 leading-loose"
+                        : "flex-1 text-left font-sans font-bold text-xs sm:text-sm text-slate-900 leading-relaxed"
+                    }
+                    dir={urHasUrduScript ? "rtl" : "ltr"}
+                  >
+                    <MathRenderer content={dynamicUrdu.text_ur} />
+                  </div>
+                );
+              })()}
             </div>
           ) : showEnglish ? (
             <div className="font-bold text-slate-900 text-xs sm:text-sm leading-relaxed">

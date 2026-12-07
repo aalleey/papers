@@ -14,15 +14,79 @@ const MAX_KATEX_CACHE = 500;
 const katexHtmlCache = new Map<string, string>();
 
 const LATEX_CMD_REGEX =
-  /\\(?:Delta|delta|times|frac|dfrac|tfrac|sqrt|cdot|pm|mp|div|theta|alpha|beta|gamma|omega|Omega|mu|pi|sigma|lambda|rho|phi|psi|epsilon|eta|tau|vec|hat|bar|overline|underline|circ|degree|leq|geq|neq|approx|propto|infty|sum|int|sin|cos|tan|log|ln|text|mathrm|mathbf|left|right)\b/;
+  /\\(?:Delta|delta|times|frac|dfrac|tfrac|sqrt|cdot|pm|mp|div|theta|alpha|beta|gamma|omega|Omega|mu|pi|sigma|lambda|rho|phi|psi|epsilon|eta|tau|vec|hat|bar|overline|underline|circ|degree|leq|le|geq|ge|neq|ne|lt|gt|approx|propto|infty|sum|int|prod|lim|sin|cos|tan|cot|sec|csc|log|ln|exp|text|mathrm|mathbf|mathbb|mathcal|left|right|to|rightarrow|leftarrow|implies|iff|in|notin|subset|cup|cap|binom|quad|qquad)\b/;
 
-const BINARY_OP_START = /^\\(?:times|cdot|div|pm|mp|leq|geq|neq|approx|propto)\b/;
+const BINARY_OP_START = /^\\(?:times|cdot|div|pm|mp|leq|le|geq|ge|neq|ne|approx|propto)\b/;
+
+const UNICODE_MATH_GLYPHS = /[−≤≥≠×÷±∑∫√Δδθπαβγω∞]/;
+
+function mathSkeleton(s: string): string {
+  return s
+    .replace(/\\(?:frac|dfrac|tfrac|sum|int|prod|left|right|text|mathrm|mathbf|mathbb|mathcal|quad|qquad)(?![A-Za-z])/g, "")
+    .replace(/\\(?:leq|le)(?![A-Za-z])/g, "<=")
+    .replace(/\\(?:geq|ge)(?![A-Za-z])/g, ">=")
+    .replace(/\\(?:neq|ne)(?![A-Za-z])/g, "!=")
+    .replace(/\\(?:times|cdot)(?![A-Za-z])/g, "*")
+    .replace(/\\div(?![A-Za-z])/g, "/")
+    .replace(/\\pm(?![A-Za-z])/g, "+-")
+    .replace(/\\mp(?![A-Za-z])/g, "-+")
+    .replace(/\\sqrt(?![A-Za-z])/g, "sqrt")
+    .replace(/\\([A-Za-z]+)/g, "$1")
+    .replace(/−/g, "-")
+    .replace(/≤/g, "<=")
+    .replace(/≥/g, ">=")
+    .replace(/≠/g, "!=")
+    .replace(/[×·]/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/±/g, "+-")
+    .replace(/[∑∫]/g, "")
+    .replace(/√/g, "sqrt")
+    .replace(/Δ/g, "Delta")
+    .replace(/δ/g, "delta")
+    .replace(/π/g, "pi")
+    .replace(/θ/g, "theta")
+    .replace(/α/g, "alpha")
+    .replace(/β/g, "beta")
+    .replace(/γ/g, "gamma")
+    .replace(/ω/g, "omega")
+    .replace(/∞/g, "infty")
+    .replace(/[{}\^_\s]/g, "");
+}
+
+function repairConcatenatedKatex(trimmed: string): string | null {
+  if (/[\u0600-\u06FF]/.test(trimmed)) return null;
+
+  for (let i = 0; i < trimmed.length; i++) {
+    if (!/\s/.test(trimmed[i])) continue;
+    const left = trimmed.slice(0, i).trim();
+    const right = trimmed.slice(i + 1).trim();
+    if (left.length < 2 || right.length < 2 || left === right) continue;
+
+    const rightHasLatex =
+      right.includes("\\") ||
+      /\^\{|\_\{|\^[A-Za-z0-9]|_[A-Za-z0-9]/.test(right);
+    const leftHasUnicodeMath = UNICODE_MATH_GLYPHS.test(left);
+    const leftSpacedCompactRight =
+      /\s[+\-=<>!/*]\s/.test(left) && !/\s[+\-=<>!/*]\s/.test(right);
+
+    if (!rightHasLatex && !leftHasUnicodeMath && !leftSpacedCompactRight) {
+      continue;
+    }
+
+    const skelRight = mathSkeleton(right);
+    if (skelRight.length >= 2 && mathSkeleton(left) === skelRight) {
+      return `$${right}$`;
+    }
+  }
+
+  return null;
+}
 
 /**
  * Repairs corrupted KaTeX text that was previously extracted from rendered HTML
  * (where MathML visual text and raw LaTeX <annotation> were concatenated, e.g.
- * "Δv/Δt \Delta v / \Delta t" or "v × t v \times t") and wraps bare LaTeX expressions
- * in $...$ so KaTeX renders them cleanly.
+ * "Δv/Δt \Delta v / \Delta t" or "1 + n x ≤ ( 1 + x ) n 1+nx \le (1+x)^n")
+ * and wraps bare LaTeX expressions in $...$ so KaTeX renders them cleanly.
  */
 function normalizeMathContent(raw: string): string {
   if (!raw) return raw;
@@ -33,8 +97,16 @@ function normalizeMathContent(raw: string): string {
     return raw;
   }
 
-  // Fast path: plain text without LaTeX commands
-  if (!LATEX_CMD_REGEX.test(trimmed)) {
+  // Repair concatenated MathML + LaTeX strings
+  const repaired = repairConcatenatedKatex(trimmed);
+  if (repaired) {
+    return repaired;
+  }
+
+  const hasBareSupSub = /\^\{|\_\{/.test(trimmed);
+
+  // Fast path: plain text without LaTeX commands or brace exponents/subscripts
+  if (!LATEX_CMD_REGEX.test(trimmed) && !hasBareSupSub) {
     return raw;
   }
 
@@ -159,6 +231,8 @@ export const MathRenderer = React.memo(function MathRenderer({
         return (
           <span
             key={index}
+            dir="ltr"
+            style={{ direction: "ltr", unicodeBidi: "isolate" }}
             className={isDisplay ? "block my-2 text-center" : "inline-block px-0.5 align-baseline whitespace-nowrap"}
             dangerouslySetInnerHTML={{ __html: html }}
           />
