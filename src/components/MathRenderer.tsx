@@ -18,11 +18,16 @@ const LATEX_CMD_REGEX =
 
 const BINARY_OP_START = /^\\(?:times|cdot|div|pm|mp|leq|le|geq|ge|neq|ne|approx|propto)\b/;
 
-const UNICODE_MATH_GLYPHS = /[−≤≥≠×÷±∑∫√Δδθπαβγω∞]/;
+const UNICODE_MATH_GLYPHS = /[−≤≥≠≈×÷±⋅·∑∫√Δδθπαβγω∞∈∉⋯…]/;
 
 function mathSkeleton(s: string): string {
   return s
-    .replace(/\\(?:frac|dfrac|tfrac|sum|int|prod|left|right|text|mathrm|mathbf|mathbb|mathcal|quad|qquad)(?![A-Za-z])/g, "")
+    .replace(/[\u2061-\u2064\u200B-\u200F\uFEFF]/g, "")
+    .replace(/\\(?:frac|dfrac|tfrac|sum|int|prod|sqrt|binom|left|right|text|mathrm|mathbf|mathbb|mathcal|quad|qquad)(?![A-Za-z])/g, "")
+    .replace(/\\(?:dots|cdots|ldots)(?![A-Za-z])/g, "...")
+    .replace(/\\approx(?![A-Za-z])/g, "approx")
+    .replace(/\\notin(?![A-Za-z])/g, "notin")
+    .replace(/\\in(?![A-Za-z])/g, "in")
     .replace(/\\(?:leq|le)(?![A-Za-z])/g, "<=")
     .replace(/\\(?:geq|ge)(?![A-Za-z])/g, ">=")
     .replace(/\\(?:neq|ne)(?![A-Za-z])/g, "!=")
@@ -30,17 +35,19 @@ function mathSkeleton(s: string): string {
     .replace(/\\div(?![A-Za-z])/g, "/")
     .replace(/\\pm(?![A-Za-z])/g, "+-")
     .replace(/\\mp(?![A-Za-z])/g, "-+")
-    .replace(/\\sqrt(?![A-Za-z])/g, "sqrt")
     .replace(/\\([A-Za-z]+)/g, "$1")
     .replace(/−/g, "-")
     .replace(/≤/g, "<=")
     .replace(/≥/g, ">=")
     .replace(/≠/g, "!=")
-    .replace(/[×·]/g, "*")
+    .replace(/≈/g, "approx")
+    .replace(/[⋯…]/g, "...")
+    .replace(/∉/g, "notin")
+    .replace(/∈/g, "in")
+    .replace(/[×·⋅]/g, "*")
     .replace(/÷/g, "/")
     .replace(/±/g, "+-")
-    .replace(/[∑∫]/g, "")
-    .replace(/√/g, "sqrt")
+    .replace(/[∑∫√]/g, "")
     .replace(/Δ/g, "Delta")
     .replace(/δ/g, "delta")
     .replace(/π/g, "pi")
@@ -50,7 +57,7 @@ function mathSkeleton(s: string): string {
     .replace(/γ/g, "gamma")
     .replace(/ω/g, "omega")
     .replace(/∞/g, "infty")
-    .replace(/[{}\^_\s]/g, "");
+    .replace(/[(){}\^_\s]/g, "");
 }
 
 function repairConcatenatedKatex(trimmed: string): string | null {
