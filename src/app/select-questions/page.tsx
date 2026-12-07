@@ -321,9 +321,17 @@ export default function SelectQuestionsPage() {
 
       const data = await res.json();
 
-      // 1. Process Classes, Courses & Access Scope
-      const rawClasses: ClassItem[] = Array.isArray(data.classes) ? data.classes : [];
+      // 1. Process Classes, Courses & Access Scope (hide classes with 0 subjects)
+      const allRawClasses: ClassItem[] = Array.isArray(data.classes) ? data.classes : [];
       const rawCourses: Course[] = Array.isArray(data.courses) ? data.courses : [];
+      const rawSubjects: Subject[] = Array.isArray(data.subjects) ? data.subjects : [];
+      const courseIdsWithSubjects = new Set(rawSubjects.map((s) => s.course_id));
+      const classIdsWithSubjects = new Set(
+        rawCourses
+          .filter((c) => courseIdsWithSubjects.has(c.id))
+          .map((c) => c.class_id)
+      );
+      const rawClasses = allRawClasses.filter((cls) => classIdsWithSubjects.has(cls.id));
       setClassesList(rawClasses);
       setCoursesList(rawCourses);
       if (data.accessControl) {
@@ -331,7 +339,6 @@ export default function SelectQuestionsPage() {
       }
 
       // 2. Process All Subjects & Chapters
-      const rawSubjects: Subject[] = Array.isArray(data.subjects) ? data.subjects : [];
       setAllSubjectsList(rawSubjects);
       const masterChapters: Chapter[] = data.allChapters || data.chapters || [];
       setAllChaptersList(masterChapters);

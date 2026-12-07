@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
 import { SessionGuard } from "@/components/SessionGuard";
 import { AttributionTracker } from "@/components/AttributionTracker";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -402,6 +403,8 @@ export default function RootLayout({
 }>) {
   const adsenseClient =
     process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "ca-pub-3193082620179473";
+  const gaMeasurementId =
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
 
   return (
     <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
@@ -440,6 +443,9 @@ export default function RootLayout({
         <MotionProvider>
           <ThemeProvider>
             <PwaProvider>
+              {gaMeasurementId && (
+                <GoogleAnalytics measurementId={gaMeasurementId} />
+              )}
               <AttributionTracker />
               <SessionGuard />
               {children}

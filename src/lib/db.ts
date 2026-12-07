@@ -35,7 +35,7 @@ export const SEED_CLIENTS: ClientUser[] = [
     email: "ali.khaliq50@gmail.com",
     fullName: "Ali Khaliq",
     academyName: "PaperWala Administration",
-    phone: "0300-1234567",
+    phone: "03092770207",
     password: "laptop321",
     role: "client",
     subscription: {
@@ -1213,7 +1213,9 @@ export const db = {
           .neq("id", "__system_support_chat_store__")
           .neq("environment", "support_store")
           .neq("id", "__system_site_settings__")
-          .neq("environment", "system_settings");
+          .neq("environment", "system_settings")
+          .neq("id", "__system_subadmins_store__")
+          .neq("environment", "subadmins_store");
         if (isProductionEnvironment()) {
           q = q.eq("environment", "production");
         }
