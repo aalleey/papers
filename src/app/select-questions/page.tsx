@@ -137,6 +137,7 @@ export default function SelectQuestionsPage() {
 
   // UI state
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [showQuickTopics, setShowQuickTopics] = useState(false);
   const [viewOnlySelected, setViewOnlySelected] = useState(false);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showBlueprintModal, setShowBlueprintModal] = useState(false);
@@ -1728,154 +1729,139 @@ export default function SelectQuestionsPage() {
         )}
 
         {!wizardMode && !headerCollapsed && (
-          <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 space-y-2.5 bg-slate-50/70">
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 space-y-1.5 bg-slate-50/70">
 
-            {/* Clean Studio Controls Grid: Pattern, Source, Language */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            {/* Compact Studio Controls Strip: Pattern, Source, Language */}
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               {/* 1. Pattern Group */}
-              <div className="bg-white border border-slate-200 rounded-xl p-2.5">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-bold text-slate-500 uppercase tracking-wider text-[10px] flex items-center gap-1">
-                    <Sliders className="w-3 h-3 text-slate-400" />
-                    Selection Pattern
+              <div className="bg-white border border-slate-200 rounded-lg px-2 py-1 flex flex-wrap items-center gap-2 text-slate-700 font-medium">
+                <span className="font-bold text-slate-500 uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                  <Sliders className="w-3 h-3 text-slate-400" />
+                  <span>Pattern:</span>
+                </span>
+                <label className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-950 select-none">
+                  <input
+                    type="checkbox"
+                    checked={patternMode === "board"}
+                    onChange={() => {
+                      if (paywallEnabled) {
+                        if (!clientUser) {
+                          setShowAuthModal(true);
+                          return;
+                        }
+                        if (!clientUser.subscription.canAutoBoardPattern) {
+                          setSubModalTitle("Auto Board Pattern Generator is Locked");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers with Board patterns.");
+                          setSubModalHighlight("monthly");
+                          setShowSubModal(true);
+                          return;
+                        }
+                      }
+                      setPatternMode(patternMode === "board" ? null : "board");
+                      if (patternMode !== "board") {
+                        setShowBlueprintModal(true);
+                      } else {
+                        setPendingBlueprint(null);
+                      }
+                    }}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                  />
+                  <span>Board</span>
+                  {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
+                </label>
+
+                <label className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-950 select-none">
+                  <input
+                    type="checkbox"
+                    checked={patternMode === "auto"}
+                    onChange={() => {
+                      if (paywallEnabled) {
+                        if (!clientUser) {
+                          setShowAuthModal(true);
+                          return;
+                        }
+                        if (!clientUser.subscription.canAutoBoardPattern) {
+                          setSubModalTitle("Auto Pattern Selection is Locked");
+                          setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers automatically.");
+                          setSubModalHighlight("monthly");
+                          setShowSubModal(true);
+                          return;
+                        }
+                      }
+                      setPatternMode(patternMode === "auto" ? null : "auto");
+                      if (patternMode !== "auto") applyCustomPattern(10, 5, 2);
+                    }}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                  />
+                  <span className="font-semibold text-slate-900">Auto (10:5:2)</span>
+                  {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
+                </label>
+
+                <label className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-950 select-none">
+                  <input
+                    type="checkbox"
+                    checked={patternMode === "custom"}
+                    onChange={() => {
+                      setPatternMode("custom");
+                      setShowCustomModal(true);
+                    }}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                  />
+                  <span>Custom</span>
+                </label>
+
+                <label className="inline-flex items-center gap-1 cursor-pointer font-semibold text-rose-600 hover:text-rose-700 select-none">
+                  <input
+                    type="checkbox"
+                    checked={skipALP}
+                    onChange={(e) => setSkipALP(e.target.checked)}
+                    className="rounded text-rose-600 focus:ring-rose-500 h-3.5 w-3.5"
+                  />
+                  <span>Skip ALP</span>
+                </label>
+                {skipALP && (
+                  <span className="text-[9px] bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded">
+                    ALP Skipped
                   </span>
-                  {skipALP && (
-                    <span className="text-[9px] bg-rose-600 text-white font-bold px-1.5 py-0.5 rounded">
-                      ALP Skipped
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-700 font-medium">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-950 select-none">
-                    <input
-                      type="checkbox"
-                      checked={patternMode === "board"}
-                      onChange={() => {
-                        if (paywallEnabled) {
-                          if (!clientUser) {
-                            setShowAuthModal(true);
-                            return;
-                          }
-                          if (!clientUser.subscription.canAutoBoardPattern) {
-                            setSubModalTitle("Auto Board Pattern Generator is Locked");
-                            setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers with Board patterns.");
-                            setSubModalHighlight("monthly");
-                            setShowSubModal(true);
-                            return;
-                          }
-                        }
-                        setPatternMode(patternMode === "board" ? null : "board");
-                        if (patternMode !== "board") {
-                          setShowBlueprintModal(true);
-                        } else {
-                          setPendingBlueprint(null);
-                        }
-                      }}
-                      className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
-                    />
-                    <span>Board</span>
-                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
-                  </label>
-
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-950 select-none">
-                    <input
-                      type="checkbox"
-                      checked={patternMode === "auto"}
-                      onChange={() => {
-                        if (paywallEnabled) {
-                          if (!clientUser) {
-                            setShowAuthModal(true);
-                            return;
-                          }
-                          if (!clientUser.subscription.canAutoBoardPattern) {
-                            setSubModalTitle("Auto Pattern Selection is Locked");
-                            setSubModalSubtitle("Free Plan only allows manual question selection. Upgrade to Per Subject Unlimited (Rs. 500/mo) or All Papers Monthly (Rs. 1,000/mo) to generate papers automatically.");
-                            setSubModalHighlight("monthly");
-                            setShowSubModal(true);
-                            return;
-                          }
-                        }
-                        setPatternMode(patternMode === "auto" ? null : "auto");
-                        if (patternMode !== "auto") applyCustomPattern(10, 5, 2);
-                      }}
-                      className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
-                    />
-                    <span className="font-semibold text-slate-900">Auto (10:5:2)</span>
-                    {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3 text-amber-500 inline" />}
-                  </label>
-
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-slate-950 select-none">
-                    <input
-                      type="checkbox"
-                      checked={patternMode === "custom"}
-                      onChange={() => {
-                        setPatternMode("custom");
-                        setShowCustomModal(true);
-                      }}
-                      className="rounded text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
-                    />
-                    <span>Custom</span>
-                  </label>
-
-                  <label className="inline-flex items-center gap-1 cursor-pointer font-semibold text-rose-600 hover:text-rose-700 select-none ml-auto">
-                    <input
-                      type="checkbox"
-                      checked={skipALP}
-                      onChange={(e) => setSkipALP(e.target.checked)}
-                      className="rounded text-rose-600 focus:ring-rose-500 h-3.5 w-3.5"
-                    />
-                    <span>Skip ALP</span>
-                  </label>
-                </div>
+                )}
               </div>
 
               {/* 2. Source Group */}
-              <div className="bg-white border border-slate-200 rounded-xl p-2.5">
-                <div className="font-bold text-slate-500 uppercase tracking-wider text-[10px] mb-1.5 flex items-center gap-1">
-                  <Filter className="w-3 h-3 text-slate-400" />
-                  Question Source
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600 font-medium">
-                  {[
-                    { value: "mixed", label: "Mixed" },
-                    { value: "exercise", label: "Exercise" },
-                    { value: "additional", label: "Extra" },
-                    { value: "board", label: "Past Papers" },
-                  ].map((src) => (
-                    <label
-                      key={src.value}
-                      className={`inline-flex items-center gap-1 cursor-pointer select-none px-2.5 py-1 rounded-lg transition-colors ${
-                        sourceFilter === src.value
-                          ? "bg-slate-900 text-white font-semibold"
-                          : "hover:bg-slate-100"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="source"
-                        checked={sourceFilter === src.value}
-                        onChange={() => setSourceFilter(src.value as any)}
-                        className="sr-only"
-                      />
-                      <span>{src.label}</span>
-                    </label>
-                  ))}
-                </div>
+              <div className="bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 flex flex-wrap items-center gap-0.5 text-slate-600 font-medium">
+                {[
+                  { value: "mixed", label: "Mixed" },
+                  { value: "exercise", label: "Exercise" },
+                  { value: "additional", label: "Extra" },
+                  { value: "board", label: "Past Papers" },
+                ].map((src) => (
+                  <label
+                    key={src.value}
+                    className={`inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-md transition-colors ${
+                      sourceFilter === src.value
+                        ? "bg-slate-900 text-white font-semibold"
+                        : "hover:bg-slate-100"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="source"
+                      checked={sourceFilter === src.value}
+                      onChange={() => setSourceFilter(src.value as any)}
+                      className="sr-only"
+                    />
+                    <span>{src.label}</span>
+                  </label>
+                ))}
               </div>
 
               {/* 3. Language Group */}
-              <div className="bg-white border border-slate-200 rounded-xl p-2.5">
-                <div className="font-bold text-slate-500 uppercase tracking-wider text-[10px] mb-1.5 flex items-center gap-1">
-                  <BookOpen className="w-3 h-3 text-slate-400" />
-                  Language Format
-                </div>
+              <div className="shrink-0">
                 <GlassTabs
                   aria-label="Language Format"
                   value={languageMode}
                   onValueChange={setLanguageMode}
                   size="sm"
                   highlightClassName="bg-emerald-600 text-white"
-                  className="w-full"
                   options={[
                     { value: "Bilingual", label: "Bilingual" },
                     { value: "English", label: "English" },
@@ -1886,19 +1872,19 @@ export default function SelectQuestionsPage() {
             </div>
 
             {/* Class, Subject & Chapter Navigation Bar */}
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100">
               {/* Class & Subject Selectors */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
                 {/* 1. Class Selector */}
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 hidden sm:flex items-center gap-1 shrink-0">
-                    <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 hidden sm:flex items-center gap-1 shrink-0">
+                    <BookOpen className="w-3 h-3 text-blue-600" />
                     <span>Class:</span>
                   </span>
                   <select
                     value={selectedClassId}
                     onChange={(e) => handleClassChange(e.target.value)}
-                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-blue-50/90 to-indigo-50/70 hover:bg-blue-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2.5 py-2 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs sm:min-w-[110px] truncate"
+                    className="w-full sm:w-auto font-black text-slate-800 text-xs bg-gradient-to-r from-blue-50/90 to-indigo-50/70 hover:bg-blue-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2 py-1 rounded-lg border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-xs sm:min-w-[100px] truncate"
                     id="select-class-dropdown"
                   >
                     {classesList.map((cls) => (
@@ -1910,15 +1896,15 @@ export default function SelectQuestionsPage() {
                 </div>
 
                 {/* 2. Subject Selector */}
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 hidden sm:flex items-center gap-1 shrink-0">
-                    <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 hidden sm:flex items-center gap-1 shrink-0">
+                    <GraduationCap className="w-3 h-3 text-indigo-600" />
                     <span>Subject:</span>
                   </span>
                   <select
                     value={currentSubject?.id || ""}
                     onChange={(e) => handleSubjectChange(e.target.value)}
-                    className="w-full sm:w-auto font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-indigo-50/80 to-blue-50/60 hover:bg-indigo-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2.5 py-2 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs sm:min-w-[150px] truncate"
+                    className="w-full sm:w-auto font-black text-slate-800 text-xs bg-gradient-to-r from-indigo-50/80 to-blue-50/60 hover:bg-indigo-100/70 dark:bg-none dark:bg-[#0d0d0d] dark:border-white/20 px-2 py-1 rounded-lg border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs sm:min-w-[140px] truncate"
                     id="select-subject-dropdown"
                   >
                     {subjects.length === 0 ? (
@@ -1935,7 +1921,7 @@ export default function SelectQuestionsPage() {
               </div>
 
               {/* Chapter Navigation & Selector */}
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 lg:max-w-2xl lg:justify-end">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0 lg:max-w-2xl lg:justify-end">
                 <button
                   onClick={() => {
                     if (!currentChapter) return;
@@ -1943,7 +1929,7 @@ export default function SelectQuestionsPage() {
                     if (curIdx > 0) handleChapterChange(chapters[curIdx - 1].id);
                   }}
                   disabled={!currentChapter || chapters.findIndex((c) => c.id === currentChapter.id) <= 0}
-                  className="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-b from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 font-extrabold text-xs transition-all disabled:cursor-not-allowed shadow-sm shrink-0 flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-1 rounded-lg bg-gradient-to-b from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 font-extrabold text-xs transition-all disabled:cursor-not-allowed shadow-sm shrink-0 flex items-center gap-1 cursor-pointer"
                   id="btn-prev-chapter"
                   title="Previous Chapter"
                 >
@@ -1955,7 +1941,7 @@ export default function SelectQuestionsPage() {
                   <select
                     value={currentChapter?.id || ""}
                     onChange={(e) => handleChapterChange(e.target.value)}
-                    className="w-full max-w-full truncate font-black text-slate-800 text-xs sm:text-sm bg-gradient-to-r from-slate-50 to-indigo-50/50 hover:bg-slate-100 px-2.5 sm:px-3 py-2 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer text-center shadow-xs"
+                    className="w-full max-w-full truncate font-black text-slate-800 text-xs bg-gradient-to-r from-slate-50 to-indigo-50/50 hover:bg-slate-100 px-2 py-1 rounded-lg border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer text-center shadow-xs"
                     id="select-chapter-dropdown"
                   >
                     {chapters.length === 0 ? (
@@ -1977,7 +1963,7 @@ export default function SelectQuestionsPage() {
                     if (curIdx < chapters.length - 1) handleChapterChange(chapters[curIdx + 1].id);
                   }}
                   disabled={!currentChapter || chapters.findIndex((c) => c.id === currentChapter.id) >= chapters.length - 1}
-                  className="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-b from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 font-extrabold text-xs transition-all disabled:cursor-not-allowed shadow-sm shrink-0 flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-1 rounded-lg bg-gradient-to-b from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 font-extrabold text-xs transition-all disabled:cursor-not-allowed shadow-sm shrink-0 flex items-center gap-1 cursor-pointer"
                   id="btn-next-chapter"
                   title="Next Chapter"
                 >
@@ -1988,15 +1974,15 @@ export default function SelectQuestionsPage() {
             </div>
 
             {/* =========================================================================
-                AI SMART TOPIC SEARCH & QUESTION DISCOVERY BAR
+                AI SMART TOPIC SEARCH & QUESTION DISCOVERY BAR (COMPACT)
                 ========================================================================= */}
-            <div className="pt-2.5 border-t border-indigo-100/80">
-              <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 rounded-2xl p-2.5 sm:p-3 border border-indigo-500/30 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.18)] text-white">
-                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
+            <div className="pt-1.5 border-t border-indigo-100/80">
+              <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 rounded-xl px-2 py-1.5 border border-indigo-500/30 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.18)] text-white">
+                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5">
                   {/* Search Input */}
                   <div className="relative flex-1 flex items-center">
-                    <div className="absolute left-3 flex items-center gap-1.5 pointer-events-none">
-                      <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+                    <div className="absolute left-2.5 flex items-center gap-1.5 pointer-events-none">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                     </div>
                     <input
                       type="text"
@@ -2008,8 +1994,8 @@ export default function SelectQuestionsPage() {
                           handleAiTopicSearch();
                         }
                       }}
-                      placeholder="AI Topic Search: Type any topic or concept (e.g., 'Flowcharts', 'Ohm's Law', 'Quadratic Formula', 'Operating System')..."
-                      className="w-full pl-9 pr-9 py-2 rounded-xl bg-white/10 hover:bg-white/15 focus:bg-white/15 border border-white/20 focus:border-emerald-400 text-xs sm:text-sm font-bold text-white placeholder:text-slate-300/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/30 transition-all"
+                      placeholder="AI Topic Search: Type any topic or concept (e.g., 'Flowcharts', 'Ohm's Law', 'Quadratic Formula')..."
+                      className="w-full pl-8 pr-8 py-1 rounded-lg bg-white/10 hover:bg-white/15 focus:bg-white/15 border border-white/20 focus:border-emerald-400 text-xs font-bold text-white placeholder:text-slate-300/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/30 transition-all"
                       id="input-ai-topic-search"
                     />
                     {aiTopicQuery && (
@@ -2020,7 +2006,7 @@ export default function SelectQuestionsPage() {
                             setShowAiResultsMode(false);
                           }
                         }}
-                        className="absolute right-2.5 p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                        className="absolute right-2 p-0.5 rounded-md text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
                         title="Clear AI topic search"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -2029,88 +2015,106 @@ export default function SelectQuestionsPage() {
                   </div>
 
                   {/* Filters & Trigger Button */}
-                  <div className="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
                     <select
                       value={aiQuestionType}
                       onChange={(e) => setAiQuestionType(e.target.value as any)}
-                      className="px-2 sm:px-2.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-[11px] sm:text-xs font-bold focus:outline-none focus:border-emerald-400 cursor-pointer w-full sm:w-auto truncate"
+                      className="px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-white text-[11px] font-bold focus:outline-none focus:border-emerald-400 cursor-pointer flex-1 sm:flex-initial truncate"
                       title="Filter AI Search by Question Type"
                     >
-                      <option value="all" className="text-slate-900">All Types (MCQ+Short+Long)</option>
+                      <option value="all" className="text-slate-900">All Types</option>
                       <option value="mcq" className="text-slate-900">MCQs Only</option>
-                      <option value="short" className="text-slate-900">Short Questions Only</option>
-                      <option value="long" className="text-slate-900">Long Questions Only</option>
+                      <option value="short" className="text-slate-900">Short Only</option>
+                      <option value="long" className="text-slate-900">Long Only</option>
                     </select>
 
                     <select
                       value={aiDifficulty}
                       onChange={(e) => setAiDifficulty(e.target.value as any)}
-                      className="px-2 sm:px-2.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-[11px] sm:text-xs font-bold focus:outline-none focus:border-emerald-400 cursor-pointer w-full sm:w-auto truncate"
+                      className="px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-white text-[11px] font-bold focus:outline-none focus:border-emerald-400 cursor-pointer flex-1 sm:flex-initial truncate"
                       title="Filter AI Search by Difficulty"
                     >
-                      <option value="all" className="text-slate-900">All Difficulties</option>
-                      <option value="easy" className="text-slate-900">Easy / Conceptual</option>
-                      <option value="medium" className="text-slate-900">Medium / Board Standard</option>
-                      <option value="hard" className="text-slate-900">Hard / Analytical SLO</option>
+                      <option value="all" className="text-slate-900">All Levels</option>
+                      <option value="easy" className="text-slate-900">Easy</option>
+                      <option value="medium" className="text-slate-900">Medium</option>
+                      <option value="hard" className="text-slate-900">Hard</option>
                     </select>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowQuickTopics((v) => !v)}
+                      className={`px-2 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                        showQuickTopics
+                          ? "bg-emerald-500/25 border-emerald-400/50 text-emerald-200"
+                          : "bg-white/10 hover:bg-white/15 border-white/20 text-slate-200"
+                      }`}
+                      title="Toggle Quick Topic Suggestions"
+                    >
+                      <Brain className="w-3 h-3 text-emerald-300" />
+                      <span>Quick Topics</span>
+                      {showQuickTopics ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    </button>
 
                     <button
                       onClick={() => handleAiTopicSearch()}
                       disabled={aiSearchLoading || !aiTopicQuery.trim()}
                       id="btn-ai-topic-search"
-                      className="col-span-2 sm:col-span-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-black text-xs shadow-[0_3px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-black text-xs shadow-[0_2px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       {aiSearchLoading ? (
                         <>
                           <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-950" />
-                          <span>Searching Topic...</span>
+                          <span>Searching...</span>
                         </>
                       ) : (
                         <>
                           <Search className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>AI Search Topic</span>
+                          <span>AI Search</span>
                         </>
                       )}
                     </button>
+
+                    {showAiResultsMode && (
+                      <button
+                        onClick={() => setShowAiResultsMode(false)}
+                        className="px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 text-[11px] font-extrabold shrink-0 cursor-pointer whitespace-nowrap"
+                      >
+                        &larr; Back
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                {/* Quick Suggested Topic Chips */}
-                <div className="mt-2 pt-2 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-                  <span className="font-extrabold text-emerald-300 shrink-0 flex items-center gap-1">
-                    <Brain className="w-3 h-3" />
-                    <span>Quick Topics:</span>
-                  </span>
-                  {suggestedAiTopics.map((topicChip) => {
-                    const isActiveChip =
-                      showAiResultsMode &&
-                      aiSearchResult?.query.toLowerCase() === topicChip.toLowerCase();
-                    return (
-                      <button
-                        key={topicChip}
-                        onClick={() => {
-                          setAiTopicQuery(topicChip);
-                          handleAiTopicSearch(topicChip);
-                        }}
-                        className={`px-2.5 py-0.5 rounded-lg font-bold transition-all shrink-0 cursor-pointer ${
-                          isActiveChip
-                            ? "bg-emerald-400 text-black shadow-xs"
-                            : "bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15"
-                        }`}
-                      >
-                        {topicChip}
-                      </button>
-                    );
-                  })}
-                  {showAiResultsMode && (
-                    <button
-                      onClick={() => setShowAiResultsMode(false)}
-                      className="ml-auto px-2.5 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 font-extrabold shrink-0 cursor-pointer"
-                    >
-                      &larr; Back to Chapter Questions
-                    </button>
-                  )}
-                </div>
+                {/* Quick Suggested Topic Chips (Expandable) */}
+                {showQuickTopics && (
+                  <div className="mt-1.5 pt-1.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+                    <span className="font-extrabold text-emerald-300 shrink-0 flex items-center gap-1">
+                      <Brain className="w-3 h-3" />
+                      <span>Quick Topics:</span>
+                    </span>
+                    {suggestedAiTopics.map((topicChip) => {
+                      const isActiveChip =
+                        showAiResultsMode &&
+                        aiSearchResult?.query.toLowerCase() === topicChip.toLowerCase();
+                      return (
+                        <button
+                          key={topicChip}
+                          onClick={() => {
+                            setAiTopicQuery(topicChip);
+                            handleAiTopicSearch(topicChip);
+                          }}
+                          className={`px-2 py-0.5 rounded-md font-bold transition-all shrink-0 cursor-pointer ${
+                            isActiveChip
+                              ? "bg-emerald-400 text-black shadow-xs"
+                              : "bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15"
+                          }`}
+                        >
+                          {topicChip}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </div>

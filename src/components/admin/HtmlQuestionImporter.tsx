@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Course, Subject, Chapter } from "@/lib/types";
 import { ParsedHtmlMetadata, ParsedQuestionItem } from "@/lib/html-question-parser";
+import { sanitizeTagValue } from "@/lib/utils";
 import { MathRenderer } from "@/components/MathRenderer";
 import { UrduText } from "@/components/UrduText";
 import Link from "next/link";
@@ -993,17 +994,23 @@ export function HtmlQuestionImporter() {
                                 </span>
                               )}
 
-                              {q.concept_tag && (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 max-w-full truncate">
-                                  💡 {q.concept_tag}
-                                </span>
-                              )}
+                              {(() => {
+                                const conceptTag = sanitizeTagValue(q.concept_tag);
+                                return conceptTag ? (
+                                  <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 max-w-full truncate">
+                                    💡 {conceptTag}
+                                  </span>
+                                ) : null;
+                              })()}
 
-                              {q.source_ref && (
-                                <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-                                  🏷️ {q.source_ref}
-                                </span>
-                              )}
+                              {(() => {
+                                const sourceRef = sanitizeTagValue(q.source_ref);
+                                return sourceRef ? (
+                                  <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+                                    🏷️ {sourceRef}
+                                  </span>
+                                ) : null;
+                              })()}
 
                               {q.willEnrichUrdu ? (
                                 <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-500/30">

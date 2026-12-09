@@ -187,15 +187,25 @@ export function extractBilingual(fragment: string): { en: string; ur: string } {
   return { en: cleaned, ur: "" };
 }
 
+// Reject uninterpolated JS template literals (e.g. "Ex ${q.exerciseLabel}", "${q.remarks}")
+function cleanTagValue(val: string | null | undefined): string | null {
+  if (!val) return null;
+  const trimmed = val.trim();
+  if (!trimmed || /\$\{[a-zA-Z_$][\w$.]*\}/.test(trimmed)) return null;
+  return trimmed;
+}
+
 // Extract tag content by class
 function pickTagContent(block: string, className: string): string | null {
   const m = block.match(new RegExp(`<(\\w+) class="${className}[^"]*">([\\s\\S]*?)</\\1>`));
-  return m ? cleanHtmlText(m[2]) : null;
+  return m ? cleanTagValue(cleanHtmlText(m[2])) : null;
 }
 
 // Main parser function
 export function parseQuestionsHtml(htmlContent: string): HtmlParseResult {
-  const html = htmlContent || "";
+  const html = (htmlContent || "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
 
   // -------------------------------------------------------------
   // 1. EXTRACT METADATA
@@ -473,12 +483,12 @@ export function parseQuestionsHtml(htmlContent: string): HtmlParseResult {
     parsedQuestions.push({
       original_id: cur.id,
       type: qType,
-      topic_title: matchedTopicTitle || undefined,
+      topic_title: cleanTagValue(matchedTopicTitle) || undefined,
       topic_number: topicNumber,
       source,
-      source_ref: exTag ? exTag.replace(/^Ex:\s*/i, "Ex ") : boardTag || null,
-      concept_tag: remarksTag || null,
-      board_tag: boardTag || null,
+      source_ref: cleanTagValue(exTag ? exTag.replace(/^Ex:\s*/i, "Ex ") : boardTag),
+      concept_tag: cleanTagValue(remarksTag),
+      board_tag: cleanTagValue(boardTag),
       marks,
       difficulty: "medium",
       text_en: textEn || textUr, // Fallback if single language

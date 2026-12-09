@@ -40,6 +40,7 @@ import { UrduText } from "@/components/UrduText";
 import { BrandLogo, BrandEmblem } from "@/components/BrandLogo";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { GlassBadge, GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { sanitizeTagValue } from "@/lib/utils";
 import { ClientUser, isPaidSubscriber, Question } from "@/lib/types";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 
@@ -676,11 +677,14 @@ export default function Home() {
                             >
                               Q.{idx + 1} &bull; {q.type.toUpperCase()} ({q.marks} Marks)
                             </span>
-                            {q.source_ref && (
-                              <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                                {q.source_ref}
-                              </span>
-                            )}
+                            {(() => {
+                              const sourceRef = sanitizeTagValue(q.source_ref);
+                              return sourceRef ? (
+                                <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                                  {sourceRef}
+                                </span>
+                              ) : null;
+                            })()}
                           </div>
 
                           <div className="text-xs font-bold text-slate-900 leading-relaxed">

@@ -62,9 +62,15 @@ const toText = (fragment) =>
     .replace(/\$ ([.,?:;!])/g, "$$$1")
     .trim();
 
+const cleanTag = (val) => {
+  if (!val) return null;
+  const t = val.trim();
+  return !t || /\$\{[a-zA-Z_$][\w$.]*\}/.test(t) ? null : t;
+};
+
 const pick = (block, cls) => {
   const m = block.match(new RegExp(`<(\\w+) class="${cls}[^"]*">([\\s\\S]*?)</\\1>`));
-  return m ? toText(m[2]) : null;
+  return m ? cleanTag(toText(m[2])) : null;
 };
 
 // Find all question cards

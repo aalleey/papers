@@ -14,7 +14,10 @@ const uuid = (key) => {
   const h = crypto.createHash("sha1").update(`papermaker:${key}`).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
-const html = fs.readFileSync(inPath, "utf8");
+const html = fs
+  .readFileSync(inPath, "utf8")
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+  .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
 
 const decode = (s) =>
   s
@@ -60,9 +63,15 @@ const toText = (fragment) =>
     .replace(/\$ ([.,?:;!])/g, "$$$1")
     .trim();
 
+const cleanTag = (val) => {
+  if (!val) return null;
+  const t = val.trim();
+  return !t || /\$\{[a-zA-Z_$][\w$.]*\}/.test(t) ? null : t;
+};
+
 const pick = (block, cls) => {
   const m = block.match(new RegExp(`<(\\w+) class="${cls}[^"]*">([\\s\\S]*?)</\\1>`));
-  return m ? toText(m[2]) : null;
+  return m ? cleanTag(toText(m[2])) : null;
 };
 
 // Split into cards

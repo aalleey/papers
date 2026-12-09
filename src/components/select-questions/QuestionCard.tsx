@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Check, Eye, Flag, Sparkles } from "lucide-react";
 import type { Question } from "@/lib/types";
 import { MathRenderer } from "@/components/MathRenderer";
+import { sanitizeTagValue } from "@/lib/utils";
 import { getUrduTranslation } from "@/lib/urdu-translations";
 
 export interface QuestionCardProps {
@@ -156,17 +157,23 @@ export function QuestionCard({
               </span>
             )}
 
-            {question.source_ref && (
-              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200 text-[10px]">
-                {question.source_ref}
-              </span>
-            )}
+            {(() => {
+              const sourceRef = sanitizeTagValue(question.source_ref);
+              return sourceRef ? (
+                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200 text-[10px]">
+                  {sourceRef}
+                </span>
+              ) : null;
+            })()}
 
-            {question.concept_tag && (
-              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200 text-[10px]">
-                {question.concept_tag}
-              </span>
-            )}
+            {(() => {
+              const conceptTag = sanitizeTagValue(question.concept_tag);
+              return conceptTag ? (
+                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200 text-[10px]">
+                  {conceptTag}
+                </span>
+              ) : null;
+            })()}
 
             {onReport && (
               <button

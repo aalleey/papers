@@ -17,6 +17,7 @@ import { MathRenderer } from "@/components/MathRenderer";
 import { UrduText } from "@/components/UrduText";
 import { QuestionFormModal } from "@/components/admin/QuestionFormModal";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { sanitizeTagValue } from "@/lib/utils";
 import Link from "next/link";
 import {
   Plus,
@@ -883,16 +884,22 @@ export default function QuestionsAdminPage() {
                                   </span>
                                 )
                               )}
-                              {q.concept_tag && (
-                                <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-600">
-                                  #{q.concept_tag}
-                                </span>
-                              )}
-                              {q.source_ref && (
-                                <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-600">
-                                  {q.source_ref}
-                                </span>
-                              )}
+                              {(() => {
+                                const conceptTag = sanitizeTagValue(q.concept_tag);
+                                return conceptTag ? (
+                                  <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-600">
+                                    #{conceptTag}
+                                  </span>
+                                ) : null;
+                              })()}
+                              {(() => {
+                                const sourceRef = sanitizeTagValue(q.source_ref);
+                                return sourceRef ? (
+                                  <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-600">
+                                    {sourceRef}
+                                  </span>
+                                ) : null;
+                              })()}
                               {urTrans && (
                                 <span className="inline-flex items-center gap-1 font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                                   <Languages className="w-3 h-3" />
