@@ -3,6 +3,7 @@ import { SEO_LANDINGS } from "@/lib/seo-landings";
 import { getNotesCatalog } from "@/lib/notes";
 import { SMART_SYLLABUS_SUBJECTS } from "@/lib/smart-syllabus";
 import { SEO_BOARDS, SEO_CLASSES, SEO_SUBJECTS } from "@/lib/seo/seoData";
+import { getAllGuessPaperParams } from "@/lib/seo/guess-papers-2027";
 import { UPDATE_POSTS } from "@/lib/seo/updates-data";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -50,10 +51,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/quick-paper", changeFrequency: "daily", priority: 0.95 },
     { path: "/paper-maker", changeFrequency: "weekly", priority: 0.9 },
     { path: "/punjab-smart-syllabus-2027", changeFrequency: "daily", priority: 0.96 },
+    { path: "/guess-papers-2027", changeFrequency: "weekly", priority: 0.94 },
     { path: "/model-papers-2027", changeFrequency: "weekly", priority: 0.92 },
     { path: "/pairing-scheme-2027", changeFrequency: "weekly", priority: 0.93 },
     { path: "/paper-generator", changeFrequency: "weekly", priority: 0.94 },
     { path: "/updates", changeFrequency: "daily", priority: 0.9 },
+    ...getAllGuessPaperParams().map((p) => ({
+      path: `/guess-papers-2027/${p.class}/${p.subject}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
     ...SEO_CLASSES.map((c) => ({
       path: `/punjab-smart-syllabus-2027/${c.slug}`,
       changeFrequency: "weekly" as const,

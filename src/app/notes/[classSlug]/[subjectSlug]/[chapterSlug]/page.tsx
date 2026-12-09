@@ -335,6 +335,7 @@ export default async function ChapterNotesPage({
 
         {/* Interactive + Crawlable Chapter Questions & Answers */}
         <NotesChapterViewer
+          chapter={{ ...chapter, questions: visibleQuestions }}
           chapterId={chapter.id}
           subjectId={chapter.subjectId}
           chapterNumber={chapter.number}

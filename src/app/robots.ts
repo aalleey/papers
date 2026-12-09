@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
     "/pricing",
     "/paper-maker",
     "/punjab-smart-syllabus-2027",
+    "/guess-papers-2027",
     "/model-papers-2027",
     "/paper-generator",
     "/pairing-scheme-2027",

@@ -36,6 +36,11 @@ import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import { QuestionCard } from "@/components/select-questions/QuestionCard";
 import { CustomPatternModal } from "@/components/select-questions/CustomPatternModal";
 import { ManualQuestionModal } from "@/components/select-questions/ManualQuestionModal";
+import {
+  extractBoardCitations,
+  getAvailablePastPaperYears,
+  selectTopImportantQuestions,
+} from "@/lib/board-frequency";
 import { isPaywallEnabled } from "@/lib/monetization";
 import { fetchLiveMonetizationMode, useMonetizationMode } from "@/lib/monetization-client";
 import { AdSlot } from "@/components/AdSlot";
@@ -74,6 +79,8 @@ import {
   Loader2,
   Plus,
   Flag,
+  Flame,
+  Calendar,
   AlertTriangle,
 } from "lucide-react";
 
@@ -130,6 +137,7 @@ export default function SelectQuestionsPage() {
   const [patternMode, setPatternMode] = useState<"board" | "auto" | "custom" | null>(null);
   const [skipALP, setSkipALP] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<"mixed" | "exercise" | "additional" | "board">("mixed");
+  const [yearFilter, setYearFilter] = useState<string>("all");
   const [languageMode, setLanguageMode] = useState<"English" | "Urdu" | "Bilingual">("Bilingual");
 
   // Topic filter state (Set of selected topic IDs or 'ALL')
@@ -192,6 +200,18 @@ export default function SelectQuestionsPage() {
   const [submittingReport, setSubmittingReport] = useState(false);
   const [reportedQuestionIds, setReportedQuestionIds] = useState<Set<string>>(new Set());
   const [reportToast, setReportToast] = useState<string | null>(null);
+  const toastTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (message: string) => {
+    setReportToast(message);
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    toastTimeoutRef.current = setTimeout(() => {
+      setReportToast(null);
+      toastTimeoutRef.current = null;
+    }, 4500);
+  };
 
   const openReportModal = (q: Question) => {
     setReportingQuestion(q);
@@ -247,8 +267,7 @@ export default function SelectQuestionsPage() {
       if (!res.ok) throw new Error("Failed to submit report");
       setReportedQuestionIds((prev) => new Set(prev).add(reportingQuestion.id));
       setReportingQuestion(null);
-      setReportToast("Question flagged & sent to Admin Review Queue for 1-click fix!");
-      setTimeout(() => setReportToast(null), 4000);
+      showToast("Question flagged & sent to Admin Review Queue for 1-click fix!");
     } catch (err) {
       console.error(err);
     } finally {
@@ -707,6 +726,7 @@ export default function SelectQuestionsPage() {
   async function handleClassChange(classId: string) {
     setSelectedClassId(classId);
     setSelectedTopicFilters(new Set(["ALL"]));
+    setYearFilter("all");
     setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("class_id", classId);
@@ -746,6 +766,7 @@ export default function SelectQuestionsPage() {
     if (!sub) return;
     setCurrentSubject(sub);
     setSelectedTopicFilters(new Set(["ALL"]));
+    setYearFilter("all");
     setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("subject_id", sub.id);
@@ -769,6 +790,7 @@ export default function SelectQuestionsPage() {
     if (!ch) return;
     setCurrentChapter(ch);
     setSelectedTopicFilters(new Set(["ALL"]));
+    setYearFilter("all");
     setViewOnlySelected(false);
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set("chapter_id", ch.id);
@@ -856,6 +878,19 @@ export default function SelectQuestionsPage() {
     };
   }, [selectedIds, knownQuestionsMap, allQuestions, allChaptersList, chapters, allSubjectsList]);
 
+  // Available past-paper years in current question bank (sorted newest first)
+  const availableYears = useMemo(() => {
+    const sourcePool =
+      showAiResultsMode && aiSearchResult ? aiSearchResult.questions : allQuestions;
+    return getAvailablePastPaperYears(sourcePool);
+  }, [showAiResultsMode, aiSearchResult, allQuestions]);
+
+  useEffect(() => {
+    if (yearFilter !== "all" && !availableYears.includes(yearFilter)) {
+      setYearFilter("all");
+    }
+  }, [availableYears, yearFilter]);
+
   // Filtered Questions based on active filters
   const filteredQuestions = useMemo(() => {
     if (viewOnlySelected) {
@@ -882,9 +917,15 @@ export default function SelectQuestionsPage() {
         return false;
       }
 
+      // Past-paper Year Filter
+      if (yearFilter !== "all") {
+        const { years } = extractBoardCitations(q);
+        if (!years.includes(yearFilter)) return false;
+      }
+
       return true;
     });
-  }, [activeQuestionPool, showAiResultsMode, selectedTopicFilters, sourceFilter, skipALP, viewOnlySelected]);
+  }, [activeQuestionPool, showAiResultsMode, selectedTopicFilters, sourceFilter, skipALP, yearFilter, viewOnlySelected]);
 
   // Split into categories
   const mcqQuestions = useMemo(() => filteredQuestions.filter((q) => q.type === "mcq"), [filteredQuestions]);
@@ -967,6 +1008,33 @@ export default function SelectQuestionsPage() {
     setSelectedIds(newSelected);
     setPendingBlueprint(null);
     setShowCustomModal(false);
+  };
+
+  // 1-Click Top 20 Most Important Questions Guess-Paper Selector
+  const handleSelectTopImportant = () => {
+    const pool = filteredQuestions.length > 0 ? filteredQuestions : activeQuestionPool;
+    const topQuestions = selectTopImportantQuestions(pool, 20);
+    if (topQuestions.length === 0) {
+      showToast("No questions available in the current view to select.");
+      return;
+    }
+
+    setKnownQuestionsMap((prev) => {
+      const next = { ...prev };
+      for (const q of topQuestions) next[q.id] = q;
+      return next;
+    });
+    setSelectedIds(new Set(topQuestions.map((q) => q.id)));
+    setPendingBlueprint(null);
+    setPatternMode(null);
+
+    const mcqCount = topQuestions.filter((q) => q.type === "mcq").length;
+    const shortCount = topQuestions.filter((q) => q.type === "short").length;
+    const longCount = topQuestions.filter((q) => q.type === "long").length;
+
+    showToast(
+      `Selected Top ${topQuestions.length} Most Important Questions (${mcqCount} MCQs, ${shortCount} Shorts, ${longCount} Longs) — ready to Generate Paper!`
+    );
   };
 
   const handleBlueprintGeneratedDirect = (payload: {
@@ -1534,6 +1602,16 @@ export default function SelectQuestionsPage() {
                   </button>
 
                   <button
+                    onClick={handleSelectTopImportant}
+                    id="btn-top-20-important"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:via-orange-400 hover:to-rose-400 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-xs"
+                    title="1-Click Select Top 20 Most Important & Most Repeated Board Questions"
+                  >
+                    <Flame className="w-3.5 h-3.5 fill-current" />
+                    <span>Top 20 Important</span>
+                  </button>
+
+                  <button
                     onClick={() => {
                       if (paywallEnabled) {
                         if (!clientUser) {
@@ -1671,6 +1749,14 @@ export default function SelectQuestionsPage() {
               <Award className="w-3.5 h-3.5" />
               <span>Board Blueprint</span>
               {paywallEnabled && !clientUser?.subscription?.canAutoBoardPattern && <Lock className="w-3 h-3" />}
+            </button>
+
+            <button
+              onClick={handleSelectTopImportant}
+              className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+            >
+              <Flame className="w-3.5 h-3.5 fill-current" />
+              <span>Top 20 Important</span>
             </button>
 
             <button
@@ -1829,32 +1915,60 @@ export default function SelectQuestionsPage() {
                 )}
               </div>
 
-              {/* 2. Source Group */}
-              <div className="bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 flex flex-wrap items-center gap-0.5 text-slate-600 font-medium">
-                {[
-                  { value: "mixed", label: "Mixed" },
-                  { value: "exercise", label: "Exercise" },
-                  { value: "additional", label: "Extra" },
-                  { value: "board", label: "Past Papers" },
-                ].map((src) => (
-                  <label
-                    key={src.value}
-                    className={`inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-md transition-colors ${
-                      sourceFilter === src.value
-                        ? "bg-slate-900 text-white font-semibold"
-                        : "hover:bg-slate-100"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="source"
-                      checked={sourceFilter === src.value}
-                      onChange={() => setSourceFilter(src.value as any)}
-                      className="sr-only"
-                    />
-                    <span>{src.label}</span>
-                  </label>
-                ))}
+              {/* 2. Source Group & Past-Paper Year Filter */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 flex flex-wrap items-center gap-0.5 text-slate-600 font-medium">
+                  {[
+                    { value: "mixed", label: "Mixed" },
+                    { value: "exercise", label: "Exercise" },
+                    { value: "additional", label: "Extra" },
+                    { value: "board", label: "Past Papers" },
+                  ].map((src) => (
+                    <label
+                      key={src.value}
+                      className={`inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-md transition-colors ${
+                        sourceFilter === src.value
+                          ? "bg-slate-900 text-white font-semibold"
+                          : "hover:bg-slate-100"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="source"
+                        checked={sourceFilter === src.value}
+                        onChange={() => setSourceFilter(src.value as any)}
+                        className="sr-only"
+                      />
+                      <span>{src.label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {availableYears.length > 0 && (
+                  <div className="bg-white border border-slate-200 rounded-lg px-2 py-0.5 flex items-center gap-1.5 text-slate-700 font-medium">
+                    <Calendar className="w-3 h-3 text-indigo-500 shrink-0" />
+                    <label
+                      htmlFor="select-past-paper-year"
+                      className="font-bold text-slate-500 uppercase tracking-wider text-[10px]"
+                    >
+                      Year:
+                    </label>
+                    <select
+                      id="select-past-paper-year"
+                      value={yearFilter}
+                      onChange={(e) => setYearFilter(e.target.value)}
+                      className="bg-transparent text-slate-800 font-bold text-[11px] focus:outline-none cursor-pointer pr-1"
+                      title="Filter questions by past-paper year"
+                    >
+                      <option value="all">All Years</option>
+                      {availableYears.map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* 3. Language Group */}

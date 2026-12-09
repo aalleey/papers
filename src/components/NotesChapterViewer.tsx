@@ -16,7 +16,12 @@ import {
   LogIn,
 } from "lucide-react";
 import { Question, Topic } from "@/lib/types";
+import type { NotesChapterDetail } from "@/lib/notes";
 import { MathRenderer } from "@/components/MathRenderer";
+import {
+  NotesChapterPdfButton,
+  type NotesPdfLanguageMode,
+} from "@/components/NotesChapterPdfButton";
 
 export interface NotesTotalCounts {
   total: number;
@@ -28,6 +33,7 @@ export interface NotesTotalCounts {
 }
 
 interface NotesChapterViewerProps {
+  chapter?: NotesChapterDetail;
   chapterId: string;
   subjectId: string;
   chapterNumber: number;
@@ -40,6 +46,7 @@ interface NotesChapterViewerProps {
 }
 
 export function NotesChapterViewer({
+  chapter,
   chapterId,
   subjectId,
   chapterNumber,
@@ -136,6 +143,60 @@ export function NotesChapterViewer({
     subjectId
   )}&chapter_id=${encodeURIComponent(chapterId)}`;
 
+  const resolvedChapter: NotesChapterDetail = useMemo(
+    () =>
+      chapter
+        ? { ...chapter, questions }
+        : {
+            id: chapterId,
+            slug: "",
+            number: chapterNumber,
+            title: chapterTitle,
+            titleUr: null,
+            subjectId,
+            subjectSlug: "",
+            subjectName: "",
+            subjectNameUr: null,
+            classId: "",
+            classSlug: "",
+            className: "",
+            boardName: "",
+            courseName: "",
+            topics,
+            totalQuestions: totalCounts.total,
+            mcqCount: totalCounts.mcq,
+            shortCount: totalCounts.short,
+            longCount: totalCounts.long,
+            exerciseCount: totalCounts.exercise,
+            extraCount: totalCounts.extra,
+            solvedShortLongCount: 0,
+            questions,
+          },
+    [
+      chapter,
+      chapterId,
+      chapterNumber,
+      chapterTitle,
+      subjectId,
+      topics,
+      totalCounts,
+      questions,
+    ]
+  );
+
+  const chapterUrlPath =
+    resolvedChapter.classSlug && resolvedChapter.subjectSlug && resolvedChapter.slug
+      ? `/notes/${resolvedChapter.classSlug}/${resolvedChapter.subjectSlug}/${resolvedChapter.slug}`
+      : undefined;
+
+  const mcqQuizHref =
+    resolvedChapter.mcqCount > 0 && chapterUrlPath
+      ? `${chapterUrlPath}/quiz`
+      : null;
+
+  const pdfLanguageMode: NotesPdfLanguageMode =
+    langMode === "en" ? "English" : langMode === "ur" ? "Urdu" : "Bilingual";
+
   return (
     <div className="space-y-8">
       {/* Subscriber Preview Notice Banner (when not a paid subscriber) */}
@@ -184,6 +245,37 @@ export function NotesChapterViewer({
 
       {/* Sticky Filter & Controls Toolbar */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+        {/* Prominent Chapter Action Toolbar: Download Notes PDF + Practice MCQ Quiz */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+          <div className="space-y-0.5">
+            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
+              Unit {chapterNumber} Study Tools
+            </div>
+            <div className="text-xs text-slate-600 font-medium">
+              Export solved {pdfLanguageMode.toLowerCase()} notes as PDF or test yourself with timed MCQs.
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <NotesChapterPdfButton
+              chapter={resolvedChapter}
+              languageMode={pdfLanguageMode}
+              chapterUrlPath={chapterUrlPath}
+            />
+
+            {mcqQuizHref && (
+              <Link
+                href={mcqQuizHref}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-xs transition-colors"
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>Practice MCQ Quiz</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
+          </div>
+        </div>
+
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Type Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -245,7 +337,7 @@ export function NotesChapterViewer({
                 }`}
               >
                 {quizMode ? <Award className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{quizMode ? "Self-Test Quiz Active" : "Practice MCQ Quiz"}</span>
+                <span>{quizMode ? "Self-Test Quiz Active" : "Inline Self-Test"}</span>
               </button>
             )}
           </div>

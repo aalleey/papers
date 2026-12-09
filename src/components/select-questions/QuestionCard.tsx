@@ -2,11 +2,12 @@
 
 import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Check, Eye, Flag, Sparkles } from "lucide-react";
+import { Check, Eye, Flag, Flame, Sparkles } from "lucide-react";
 import type { Question } from "@/lib/types";
 import { MathRenderer } from "@/components/MathRenderer";
 import { sanitizeTagValue } from "@/lib/utils";
 import { getUrduTranslation } from "@/lib/urdu-translations";
+import { extractBoardCitations } from "@/lib/board-frequency";
 
 export interface QuestionCardProps {
   index: number;
@@ -39,6 +40,7 @@ export function QuestionCard({
 
   const showEnglish = languageMode === "English" || languageMode === "Bilingual";
   const hasModelAnswer = Boolean(enTrans?.answer || urTrans?.answer);
+  const boardCitations = useMemo(() => extractBoardCitations(question), [question]);
 
   const optionsEn: string[] = useMemo(() => {
     const raw = enTrans?.options;
@@ -137,6 +139,20 @@ export function QuestionCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            {boardCitations.isMostRepeated && (
+              <span
+                title={
+                  boardCitations.tags.length > 0
+                    ? `Repeated in board exams: ${boardCitations.tags.join(", ")}`
+                    : "Most Repeated Board Question"
+                }
+                className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black text-[10px] flex items-center gap-1 shadow-xs"
+              >
+                <Flame className="w-2.5 h-2.5 fill-current" />
+                <span>Most Repeated</span>
+              </span>
+            )}
+
             {question.source_note?.toLowerCase().includes("ai") && (
               <span className="px-2 py-0.5 rounded-md bg-gradient-to-r from-violet-600 to-emerald-600 text-white font-black text-[10px] flex items-center gap-1 shadow-sm">
                 <Sparkles className="w-2.5 h-2.5" />
@@ -157,14 +173,35 @@ export function QuestionCard({
               </span>
             )}
 
-            {(() => {
-              const sourceRef = sanitizeTagValue(question.source_ref);
-              return sourceRef ? (
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200 text-[10px]">
-                  {sourceRef}
-                </span>
-              ) : null;
-            })()}
+            {boardCitations.tags.length > 0 ? (
+              <>
+                {boardCitations.tags.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 text-[10px]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {boardCitations.tags.length > 3 && (
+                  <span
+                    title={boardCitations.tags.join(", ")}
+                    className="px-1.5 py-0.5 rounded-full bg-indigo-100/80 text-indigo-800 font-black border border-indigo-200 text-[10px]"
+                  >
+                    +{boardCitations.tags.length - 3}
+                  </span>
+                )}
+              </>
+            ) : (
+              (() => {
+                const sourceRef = sanitizeTagValue(question.source_ref);
+                return sourceRef ? (
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200 text-[10px]">
+                    {sourceRef}
+                  </span>
+                ) : null;
+              })()
+            )}
 
             {(() => {
               const conceptTag = sanitizeTagValue(question.concept_tag);
