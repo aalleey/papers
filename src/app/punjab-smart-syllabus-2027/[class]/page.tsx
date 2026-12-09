@@ -27,7 +27,7 @@ export async function generateMetadata({
   if (!cls) return { title: "Not Found" };
 
   return {
-    title: `${cls.label} Smart Syllabus 2027 Punjab`,
+    title: { absolute: `${cls.label} Smart Syllabus 2027 Punjab | PaperWala` },
     description: `${cls.label} Smart Syllabus 2027 Punjab (PECTAA) – pairing scheme 2027, model papers & online paper maker for ${cls.streamLabel} on PaperWala.`,
     alternates: { canonical: `/punjab-smart-syllabus-2027/${cls.slug}` },
   };

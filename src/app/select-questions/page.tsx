@@ -1176,6 +1176,9 @@ export default function SelectQuestionsPage() {
   if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-white">
+        <h1 className="sr-only">
+          Board Question Bank – 9th, 10th, 11th &amp; 12th Class Online Paper Maker
+        </h1>
         <div className="relative">
           <div className="w-16 h-16 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">

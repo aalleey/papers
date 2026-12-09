@@ -1,11 +1,48 @@
 import React from "react";
 import { SITE_URL } from "@/lib/site-url";
 
+/**
+ * Normalizes any relative path or paperwala.world URL to the canonical
+ * https://www.paperwala.world origin so structured data never emits apex,
+ * http, or relative URLs.
+ */
+export function toCanonicalUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed || trimmed === "/") {
+    return SITE_URL;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (
+        parsed.hostname === "paperwala.world" ||
+        parsed.hostname === "www.paperwala.world"
+      ) {
+        parsed.protocol = "https:";
+        parsed.hostname = "www.paperwala.world";
+        const normalized = parsed.toString();
+        return parsed.pathname === "/" && !parsed.search && !parsed.hash
+          ? SITE_URL
+          : normalized;
+      }
+      return parsed.toString();
+    } catch {
+      return SITE_URL;
+    }
+  }
+
+  const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+}
+
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }
@@ -15,13 +52,19 @@ export function OrganizationJsonLd() {
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@type": "Organization",
+        "@type": "EducationalOrganization",
         "@id": `${SITE_URL}/#organization`,
-        name: "PaperWala",
+        name: "PaperWala Education Systems",
+        alternateName: ["PaperWala", "PaperWala PK"],
         url: SITE_URL,
-        logo: `${SITE_URL}/icons/icon-512.png`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/icons/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
         sameAs: [
-          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim() ||
             "https://whatsapp.com/channel/0029Vb9jwUeISTkTx0Vj5Z3d",
         ],
       }}
@@ -38,6 +81,9 @@ export function WebSiteJsonLd() {
         "@id": `${SITE_URL}/#website`,
         name: "PaperWala",
         url: SITE_URL,
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
         potentialAction: {
           "@type": "SearchAction",
           target: {
@@ -60,6 +106,7 @@ export function SoftwareApplicationJsonLd({
   description?: string;
   url?: string;
 }) {
+  const canonicalUrl = toCanonicalUrl(url);
   return (
     <JsonLd
       data={{
@@ -67,13 +114,19 @@ export function SoftwareApplicationJsonLd({
         "@type": "SoftwareApplication",
         name,
         description,
-        url,
+        url: canonicalUrl,
         applicationCategory: "EducationalApplication",
-        operatingSystem: "All (Web, Android, iOS, Windows, macOS)",
+        operatingSystem: "Web, Android, iOS, Windows, macOS",
+        isAccessibleForFree: true,
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
         offers: {
           "@type": "Offer",
           price: "0",
           priceCurrency: "PKR",
+          availability: "https://schema.org/InStock",
+          url: canonicalUrl,
         },
       }}
     />
@@ -85,17 +138,76 @@ export function BreadcrumbListJsonLd({
 }: {
   items: Array<{ name: string; url: string }>;
 }) {
+  const validItems = items.filter((item) => item.name.trim().length > 0);
+  if (validItems.length === 0) return null;
+
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: items.map((item, idx) => ({
+        itemListElement: validItems.map((item, idx) => ({
           "@type": "ListItem",
           position: idx + 1,
           name: item.name,
-          item: item.url.startsWith("http") ? item.url : `${SITE_URL}${item.url}`,
+          item: toCanonicalUrl(item.url),
         })),
+      }}
+    />
+  );
+}
+
+export function ItemListJsonLd({
+  name,
+  items,
+}: {
+  name: string;
+  items: Array<{ name: string; url: string }>;
+}) {
+  const validItems = items.filter((item) => item.name.trim().length > 0);
+  if (validItems.length === 0) return null;
+
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name,
+        numberOfItems: validItems.length,
+        itemListElement: validItems.map((item, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: item.name,
+          url: toCanonicalUrl(item.url),
+        })),
+      }}
+    />
+  );
+}
+
+export function WebPageJsonLd({
+  name,
+  description,
+  url,
+}: {
+  name: string;
+  description: string;
+  url: string;
+}) {
+  const canonicalUrl = toCanonicalUrl(url);
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name,
+        description,
+        isPartOf: {
+          "@id": `${SITE_URL}/#website`,
+        },
+        inLanguage: "en-PK",
       }}
     />
   );
@@ -106,12 +218,17 @@ export function FAQPageJsonLd({
 }: {
   faqs: Array<{ q: string; a: string }>;
 }) {
+  const validFaqs = faqs.filter(
+    (faq) => faq.q.trim().length > 0 && faq.a.trim().length > 0
+  );
+  if (validFaqs.length === 0) return null;
+
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: faqs.map((faq) => ({
+        mainEntity: validFaqs.map((faq) => ({
           "@type": "Question",
           name: faq.q,
           acceptedAnswer: {
@@ -139,7 +256,7 @@ export function ArticleJsonLd({
   dateModified: string;
   authorName?: string;
 }) {
-  const fullUrl = url.startsWith("http") ? url : `${SITE_URL}${url}`;
+  const fullUrl = toCanonicalUrl(url);
   return (
     <JsonLd
       data={{
@@ -147,7 +264,12 @@ export function ArticleJsonLd({
         "@type": "Article",
         headline,
         description,
-        mainEntityOfPage: fullUrl,
+        url: fullUrl,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": fullUrl,
+        },
+        inLanguage: "en-PK",
         datePublished,
         dateModified,
         author: {
@@ -156,14 +278,23 @@ export function ArticleJsonLd({
           url: SITE_URL,
         },
         publisher: {
-          "@type": "Organization",
-          name: "PaperWala",
+          "@type": "EducationalOrganization",
+          "@id": `${SITE_URL}/#organization`,
+          name: "PaperWala Education Systems",
+          url: SITE_URL,
           logo: {
             "@type": "ImageObject",
             url: `${SITE_URL}/icons/icon-512.png`,
+            width: 512,
+            height: 512,
           },
         },
-        image: `${SITE_URL}/opengraph-image`,
+        image: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/opengraph-image`,
+          width: 1200,
+          height: 630,
+        },
       }}
     />
   );

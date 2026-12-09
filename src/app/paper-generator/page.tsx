@@ -6,7 +6,7 @@ import { SEO_CLASSES, SEO_SUBJECTS, ROMAN_URDU_FAQS } from "@/lib/seo/seoData";
 import { GENERAL_HASHTAGS, formatHashtags } from "@/lib/seo/hashtags";
 
 export const metadata: Metadata = {
-  title: "Online Paper Generator for Teachers Pakistan",
+  title: { absolute: "Online Paper Generator for Teachers Pakistan | PaperWala" },
   description:
     "PaperWala online paper maker & MCQ paper generator for Pakistani teachers. Create 9th, 10th, 11th & 12th BISE exam papers in Urdu & English in 60 seconds.",
   alternates: { canonical: "/paper-generator" },
@@ -79,6 +79,36 @@ export default function PaperGeneratorHubPage() {
             className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
           >
             Punjab Smart Syllabus 2027
+          </Link>
+          <Link
+            href="/smart-syllabus"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
+          >
+            Smart Syllabus ALP PDFs
+          </Link>
+          <Link
+            href="/pairing-scheme-2027"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
+          >
+            2027 Pairing Schemes
+          </Link>
+          <Link
+            href="/model-papers-2027"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
+          >
+            2027 Model Papers
+          </Link>
+          <Link
+            href="/paper-maker"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
+          >
+            Board Paper Makers
+          </Link>
+          <Link
+            href="/notes"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm"
+          >
+            Study Notes &amp; MCQs
           </Link>
         </div>
       </section>

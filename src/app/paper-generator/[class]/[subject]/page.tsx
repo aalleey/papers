@@ -34,7 +34,7 @@ export async function generateMetadata({
   if (!cls || !sub) return { title: "Not Found" };
 
   return {
-    title: `${cls.label} ${sub.name} Paper Generator`,
+    title: { absolute: `${cls.label} ${sub.name} Paper Generator | PaperWala` },
     description: `Generate ${cls.label} ${sub.name} MCQs, Short & Long exam papers online in Urdu & English. Print 1-page A4 PDF or Word (.docx) on PaperWala.`,
     alternates: { canonical: `/paper-generator/${cls.slug}/${sub.slug}` },
   };

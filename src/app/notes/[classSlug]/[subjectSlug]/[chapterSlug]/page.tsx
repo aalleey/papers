@@ -55,8 +55,16 @@ export async function generateMetadata({
 
   const { cls, subject, chapter } = data;
   const path = `/notes/${cls.slug}/${subject.slug}/${chapter.slug}`;
-  const fullTitle = `Unit ${chapter.number}: ${chapter.title} – ${cls.name} ${subject.name} MCQs & Notes | PaperWala`;
-  const description = `${cls.name} ${subject.name} Unit ${chapter.number} (${chapter.title}): ${chapter.mcqCount} solved MCQs, ${chapter.shortCount} short questions & ${chapter.longCount} long questions in English & Urdu.`;
+  const rawTitle = `Unit ${chapter.number}: ${chapter.title} – ${cls.name} ${subject.name}`;
+  const fullTitle =
+    rawTitle.length <= 48
+      ? `${rawTitle} | PaperWala`
+      : `${cls.name} ${subject.name} Unit ${chapter.number} MCQs & Notes | PaperWala`;
+  const rawDesc = `${cls.name} ${subject.name} Unit ${chapter.number} (${chapter.title}): ${chapter.mcqCount} solved MCQs, ${chapter.shortCount} short & ${chapter.longCount} long questions in English & Urdu.`;
+  const description =
+    rawDesc.length <= 155
+      ? rawDesc
+      : `${cls.name} ${subject.name} Unit ${chapter.number} notes: ${chapter.mcqCount} solved MCQs, ${chapter.shortCount} short & ${chapter.longCount} long questions in English & Urdu.`;
 
   return {
     title: { absolute: fullTitle },
@@ -70,10 +78,6 @@ export async function generateMetadata({
     ],
     alternates: {
       canonical: path,
-      languages: {
-        "en-PK": path,
-        "ur-PK": path,
-      },
     },
     openGraph: {
       type: "article",

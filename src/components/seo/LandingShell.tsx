@@ -2,8 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { SiteNavbar } from "@/components/SiteNavbar";
 import { ShareAndChannelBar } from "@/components/seo/ShareAndChannelBar";
-import { BreadcrumbListJsonLd } from "@/components/seo/JsonLd";
-import { SITE_URL } from "@/lib/site-url";
+import { BreadcrumbListJsonLd, toCanonicalUrl } from "@/components/seo/JsonLd";
 
 interface LandingShellProps {
   breadcrumbs: Array<{ name: string; url: string }>;
@@ -20,7 +19,7 @@ export function LandingShell({
   hashtags,
   children,
 }: LandingShellProps) {
-  const fullUrl = `${SITE_URL}${pagePath}`;
+  const fullUrl = toCanonicalUrl(pagePath);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">

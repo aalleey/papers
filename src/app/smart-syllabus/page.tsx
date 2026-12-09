@@ -22,9 +22,9 @@ const siteUrl = SITE_URL;
 const hubUrl = `${siteUrl}/smart-syllabus`;
 
 const pageTitle =
-  "Smart Syllabus 2026-27 (ALP) Punjab Board – 9th, 10th, 11th & 12th Class Deleted Topics, Pairing Scheme & PDF | PaperWala";
+  "Smart Syllabus 2026-27 Punjab Board (ALP PDF) | PaperWala";
 const pageDescription =
-  "Download official PECTAA Smart Syllabus 2026-27 (ALP) notification PDFs for 9th, 10th, 11th (1st Year) & 12th Class (2nd Year). Complete deleted topics, 2027 pairing schemes & model papers for Physics, Chemistry, Math, Biology, Computer, English, Urdu, Pak Studies & Islamiyat.";
+  "Download official PECTAA Smart Syllabus 2026-27 (ALP) PDFs for 9th, 10th, 11th & 12th class with deleted topics, 2027 pairing schemes & model papers.";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
@@ -49,10 +49,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/smart-syllabus",
-    languages: {
-      "en-PK": "/smart-syllabus",
-      "ur-PK": "/smart-syllabus",
-    },
   },
   openGraph: {
     type: "website",
@@ -280,6 +276,42 @@ export default function SmartSyllabusHubPage() {
 
         {/* Interactive Explorer */}
         <SmartSyllabusExplorer />
+
+        {/* Related 2027 Exam & Paper Maker Hubs */}
+        <section
+          aria-labelledby="related-exam-hubs"
+          className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-4 shadow-xs"
+        >
+          <h2
+            id="related-exam-hubs"
+            className="text-lg sm:text-xl font-black text-slate-900 tracking-tight"
+          >
+            Explore Related 2027 Board Exam &amp; Paper Maker Hubs
+          </h2>
+          <div className="flex flex-wrap gap-2.5 text-xs font-bold">
+            <Link href="/punjab-smart-syllabus-2027" className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors">
+              Punjab Smart Syllabus 2027 (All Classes)
+            </Link>
+            <Link href="/pairing-scheme-2027" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              2027 Board Pairing Schemes
+            </Link>
+            <Link href="/model-papers-2027" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              2027 BISE Model Papers
+            </Link>
+            <Link href="/paper-generator" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              Online Paper Generator
+            </Link>
+            <Link href="/paper-maker" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              Board &amp; Subject Paper Makers
+            </Link>
+            <Link href="/quick-paper" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              AI Quick Paper Maker &amp; OCR
+            </Link>
+            <Link href="/notes" className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-800 transition-colors">
+              Chapter-Wise Study Notes &amp; MCQs
+            </Link>
+          </div>
+        </section>
 
         {/* SEO FAQ Section */}
         <section

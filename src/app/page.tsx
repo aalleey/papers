@@ -1519,13 +1519,32 @@ export default function Home() {
                   </li>
                   <li>
                     <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">
-                      Smart Syllabus 2026–27 (ALP) &amp; Pairing Schemes PDF →
+                      Smart Syllabus 2026–27 (ALP) PDFs →
                     </Link>{" "}
-                    Official PECTAA 9th Class deleted topics, 2027 annual exam pairing schemes, and model papers for Physics, Chemistry, Math, Biology, English, Urdu &amp; Islamiyat.
+                    Official PECTAA deleted topics, 2027 annual exam pairing schemes, and model papers for Physics, Chemistry, Math, Biology, English, Urdu &amp; Islamiyat.
                   </li>
                   <li>
+                    <Link href="/punjab-smart-syllabus-2027" className="font-bold text-emerald-700 hover:underline">
+                      Punjab Smart Syllabus 2027 Hub (9th–12th) →
+                    </Link>{" "}
+                    Class-wise &amp; subject-wise PECTAA 2027 syllabus summaries with 1-click paper generation.
+                  </li>
+                  <li>
+                    <Link href="/pairing-scheme-2027" className="font-bold text-emerald-700 hover:underline">
+                      2027 Board Pairing Schemes →
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/model-papers-2027" className="font-bold text-emerald-700 hover:underline">
+                      2027 BISE Model Papers →
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/paper-generator" className="font-bold text-emerald-700 hover:underline">
+                      Online Paper Generator for Teachers →
+                    </Link>{" "}
+                    &bull;{" "}
                     <Link href="/paper-maker" className="font-bold text-emerald-700 hover:underline">
-                      Browse All 27 Board &amp; Subject Pages →
+                      All 27 Board &amp; Subject Paper Makers →
                     </Link>
                   </li>
                 </ul>
@@ -1654,6 +1673,10 @@ export default function Home() {
 
           <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-[11px] font-medium pt-2 border-t border-slate-100">
             <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
+            <Link href="/punjab-smart-syllabus-2027" className="font-bold text-emerald-700 hover:underline">Punjab Smart Syllabus 2027</Link>
+            <Link href="/pairing-scheme-2027" className="font-bold text-emerald-700 hover:underline">Pairing Scheme 2027</Link>
+            <Link href="/model-papers-2027" className="font-bold text-emerald-700 hover:underline">Model Papers 2027</Link>
+            <Link href="/paper-generator" className="font-bold text-emerald-700 hover:underline">Online Paper Generator</Link>
             <Link href="/smart-syllabus/9th-class-physics-2026-27" className="hover:text-emerald-700">9th Physics ALP</Link>
             <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="hover:text-emerald-700">9th Chemistry ALP</Link>
             <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="hover:text-emerald-700">9th Math ALP</Link>

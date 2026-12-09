@@ -4,9 +4,9 @@ import { SITE_URL } from "@/lib/site-url";
 const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "School & Academy Subscription Plans – Rs. 500/Subject & Rs. 1,000/Month Unlimited",
+  title: { absolute: "PaperWala Pricing – School & Academy Exam Maker Plans" },
   description:
-    "Subscribe to PaperWala starting at Rs. 500/month per subject or Rs. 1,000/month for all papers & classes. Generate unlimited BISE & FBISE board-pattern exam papers with Urdu Nastaliq, PDF & Word export.",
+    "Affordable online paper maker plans from Rs. 500/subject or Rs. 1,000/month. Unlimited BISE & FBISE papers with Urdu Nastaliq, PDF & Word export.",
   keywords: [
     "online paper maker pricing Pakistan",
     "school exam software price",
@@ -16,10 +16,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/pricing",
-    languages: {
-      "en-PK": "/pricing",
-      "ur-PK": "/pricing",
-    },
   },
   openGraph: {
     type: "website",

@@ -4,12 +4,12 @@ export const metadata: Metadata = {
   title: "Register School or Academy – #1 Online Paper Maker Pakistan",
   description:
     "Create your educator account on PaperWala. Generate unlimited board-pattern exam papers for Punjab Boards (BISE) & FBISE in English and Urdu Nastaliq.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   alternates: {
     canonical: "/register",
-    languages: {
-      "en-PK": "/register",
-      "ur-PK": "/register",
-    },
   },
   openGraph: {
     type: "website",

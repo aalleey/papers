@@ -14,7 +14,7 @@ const siteUrl = SITE_URL;
 
 const hubTitle = "All Board, Class & Subject Paper Makers Online | PaperWala";
 const hubDescription =
-  "Browse PaperWala's dedicated online paper makers for all 9 Punjab BISE boards, FBISE Islamabad, 9th, 10th, 1st Year & 2nd Year classes, and Matric/FSc/ICS subjects.";
+  "Explore online paper makers for all 9 Punjab BISE boards, FBISE Islamabad, 9th, 10th, FSc & ICS classes. Create bilingual exam papers in PDF & Word.";
 
 export const metadata: Metadata = {
   title: { absolute: hubTitle },
@@ -31,10 +31,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/paper-maker",
-    languages: {
-      "en-PK": "/paper-maker",
-      "ur-PK": "/paper-maker",
-    },
   },
   openGraph: {
     type: "website",
@@ -202,8 +198,13 @@ export default function PaperMakerDirectoryPage() {
           <div className="flex flex-wrap items-center gap-4 font-semibold text-slate-600">
             <Link href="/" className="hover:text-emerald-700">Home</Link>
             <Link href="/select-questions" className="hover:text-emerald-700">Question Bank</Link>
+            <Link href="/paper-generator" className="hover:text-emerald-700">Paper Generator</Link>
             <Link href="/quick-paper" className="hover:text-emerald-700">AI Quick Paper</Link>
-            <Link href="/paper-editor" className="hover:text-emerald-700">Paper Editor</Link>
+            <Link href="/smart-syllabus" className="hover:text-emerald-700">Smart Syllabus 2026–27</Link>
+            <Link href="/punjab-smart-syllabus-2027" className="hover:text-emerald-700">Punjab Smart Syllabus 2027</Link>
+            <Link href="/pairing-scheme-2027" className="hover:text-emerald-700">Pairing Scheme 2027</Link>
+            <Link href="/model-papers-2027" className="hover:text-emerald-700">Model Papers 2027</Link>
+            <Link href="/notes" className="hover:text-emerald-700">Study Notes</Link>
             <Link href="/pricing" className="hover:text-emerald-700">Pricing</Link>
           </div>
         </div>

@@ -1603,6 +1603,9 @@ export default function PaperEditorPage() {
   if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
       <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-slate-700">
+        <h1 className="sr-only">
+          Live Board Paper Editor &amp; Word/PDF Print Studio
+        </h1>
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
         <h2 className="text-lg font-bold text-slate-800">Formatting Examination Paper...</h2>
         <p className="text-xs text-slate-500 mt-1">Applying Model &amp; Board Layout Options</p>
@@ -1807,6 +1810,9 @@ export default function PaperEditorPage() {
         entireContentBold ? "font-bold" : ""
       }`}
     >
+      <h1 className="sr-only no-print">
+        Live Board Paper Editor &amp; Word/PDF Print Studio
+      </h1>
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold border border-white/15 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">

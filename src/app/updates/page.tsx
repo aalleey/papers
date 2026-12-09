@@ -5,9 +5,9 @@ import { UPDATE_POSTS } from "@/lib/seo/updates-data";
 import { GENERAL_HASHTAGS, formatHashtags } from "@/lib/seo/hashtags";
 
 export const metadata: Metadata = {
-  title: "PaperWala Updates – Punjab Smart Syllabus 2027 News",
+  title: { absolute: "Punjab Smart Syllabus 2027 & Board Exam News | PaperWala" },
   description:
-    "Latest updates on Punjab Smart Syllabus 2027 (PECTAA), BISE pairing schemes, model papers, and PaperWala exam generator features.",
+    "Latest updates on Punjab Smart Syllabus 2027 (PECTAA), BISE pairing schemes, model papers, and PaperWala online exam generator features.",
   alternates: { canonical: "/updates" },
 };
 

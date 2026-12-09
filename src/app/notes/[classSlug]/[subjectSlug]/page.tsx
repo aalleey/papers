@@ -21,8 +21,8 @@ export async function generateMetadata({
 
   const { cls, subject } = data;
   const path = `/notes/${cls.slug}/${subject.slug}`;
-  const fullTitle = `${cls.name} ${subject.name} Notes, Solved MCQs & Questions | PaperWala`;
-  const description = `Chapter-wise ${cls.name} ${subject.name} solved MCQs (${subject.mcqCount}), short questions (${subject.shortCount}), and long questions (${subject.longCount}) in English & Urdu for BISE & FBISE.`;
+  const fullTitle = `${cls.name} ${subject.name} Notes & Solved MCQs | PaperWala`;
+  const description = `Study ${cls.name} ${subject.name} chapter-wise solved MCQs (${subject.mcqCount}), short (${subject.shortCount}) & long questions (${subject.longCount}) in English & Urdu.`;
 
   return {
     title: { absolute: fullTitle },
@@ -36,10 +36,6 @@ export async function generateMetadata({
     ],
     alternates: {
       canonical: path,
-      languages: {
-        "en-PK": path,
-        "ur-PK": path,
-      },
     },
     openGraph: {
       type: "website",

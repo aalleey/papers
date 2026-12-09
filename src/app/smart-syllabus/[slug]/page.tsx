@@ -40,9 +40,11 @@ export async function generateMetadata({
   if (!sub) return {};
 
   const canonical = `/smart-syllabus/${sub.slug}`;
+  const metaTitle = `${sub.classLabel} ${sub.subjectName} Smart Syllabus ${sub.session} | PaperWala`;
+  const metaDescription = `Download ${sub.classLabel} ${sub.subjectName} Smart Syllabus ${sub.session} (ALP) PDF for Punjab Boards. View deleted topics, pairing scheme & model paper.`;
   return {
-    title: { absolute: `${sub.seoTitle} | PaperWala` },
-    description: sub.seoDescription,
+    title: { absolute: metaTitle },
+    description: metaDescription,
     keywords: [
       ...sub.keywords,
       "smart syllabus 2026-27 punjab board",
@@ -51,25 +53,21 @@ export async function generateMetadata({
     ],
     alternates: {
       canonical,
-      languages: {
-        "en-PK": canonical,
-        "ur-PK": canonical,
-      },
     },
     openGraph: {
       type: "article",
       locale: "en_PK",
       alternateLocale: ["ur_PK", "en_US"],
       siteName: "PaperWala",
-      title: `${sub.seoTitle} | PaperWala`,
-      description: sub.seoDescription,
+      title: metaTitle,
+      description: metaDescription,
       url: canonical,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: sub.seoTitle }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: metaTitle }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${sub.seoTitle} | PaperWala`,
-      description: sub.seoDescription,
+      title: metaTitle,
+      description: metaDescription,
       images: ["/twitter-image"],
     },
   };

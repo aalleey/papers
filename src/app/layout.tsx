@@ -24,6 +24,23 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
 
 const siteUrl = SITE_URL;
 
+function getValidGoogleVerificationToken(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  if (!raw) return undefined;
+  // Never emit URLs (e.g. accidental sitemap URL) or malformed strings as a verification token.
+  if (/^https?:\/\//i.test(raw) || raw.includes("/") || raw.includes(".")) {
+    return undefined;
+  }
+  return /^[A-Za-z0-9_-]{16,128}$/.test(raw) ? raw : undefined;
+}
+
+const googleSiteVerification = getValidGoogleVerificationToken();
+const yandexVerification = process.env.YANDEX_VERIFICATION?.trim() || undefined;
+const bingSiteVerification = process.env.BING_SITE_VERIFICATION?.trim() || undefined;
+const whatsappChannelUrl =
+  process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim() ||
+  "https://whatsapp.com/channel/0029Vb9jwUeISTkTx0Vj5Z3d";
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -113,12 +130,6 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "/",
-    languages: {
-      "en-PK": "/",
-      "ur-PK": "/",
-      "en-US": "/",
-      "x-default": "/",
-    },
   },
   appleWebApp: {
     capable: true,
@@ -141,7 +152,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_PK",
-    alternateLocale: ["ur_PK", "en_US"],
+    alternateLocale: ["ur_PK"],
     url: siteUrl,
     siteName: "PaperWala",
     title: "PaperWala – #1 Online Paper Maker & Board Exam Studio",
@@ -149,7 +160,7 @@ export const metadata: Metadata = {
       "Create BISE & FBISE board-pattern exam papers online in 60 seconds. #1 paper maker for 9th, 10th, FSc & ICS with Bilingual Urdu Nastaliq, PDF & Word export.",
     images: [
       {
-        url: "/opengraph-image",
+        url: `${siteUrl}/opengraph-image`,
         width: 1200,
         height: 630,
         alt: "PaperWala – #1 Online Paper Maker & Board Pattern Exam Generator for 9th, 10th, 1st Year & 2nd Year",
@@ -157,16 +168,16 @@ export const metadata: Metadata = {
       },
     ],
   },
-  verification: {
-    google:
-      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
-      process.env.GOOGLE_SITE_VERIFICATION ||
-      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    yandex: process.env.YANDEX_VERIFICATION,
-    other: process.env.BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+  verification:
+    googleSiteVerification || yandexVerification || bingSiteVerification
+      ? {
+          ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
+          ...(yandexVerification ? { yandex: yandexVerification } : {}),
+          ...(bingSiteVerification
+            ? { other: { "msvalidate.01": bingSiteVerification } }
+            : {}),
+        }
       : undefined,
-  },
   twitter: {
     card: "summary_large_image",
     site: "@PaperWalaPK",
@@ -176,7 +187,7 @@ export const metadata: Metadata = {
       "Create BISE & FBISE board-pattern exam papers online in 60 seconds. #1 paper maker for 9th, 10th, FSc & ICS with Bilingual Urdu Nastaliq, PDF & Word export.",
     images: [
       {
-        url: "/twitter-image",
+        url: `${siteUrl}/twitter-image`,
         width: 1200,
         height: 630,
         alt: "PaperWala – #1 Online Paper Maker & Board Exam Studio",
@@ -194,9 +205,8 @@ const rootJsonLd = {
       "url": siteUrl,
       "name": "PaperWala",
       "alternateName": [
-        "PaperWala – #1 Online Paper Maker & Board Exam Studio",
+        "PaperWala – Online Paper Maker & Board Exam Studio",
         "Paper Wala",
-        "paperwala.world",
         "پیپر والا",
         "PaperWala Pakistan",
         "Online Paper Maker Pakistan",
@@ -207,16 +217,47 @@ const rootJsonLd = {
         "@id": `${siteUrl}/#organization`,
       },
       "inLanguage": ["en-PK", "ur-PK"],
-      "potentialAction": [
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": `${siteUrl}/select-questions?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "EducationalOrganization",
+      "@id": `${siteUrl}/#organization`,
+      "name": "PaperWala Education Systems",
+      "alternateName": ["PaperWala", "PaperWala PK", "پیپر والا"],
+      "url": siteUrl,
+      "telephone": "+92-347-3576122",
+      "contactPoint": [
         {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": `${siteUrl}/select-questions?q={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
+          "@type": "ContactPoint",
+          "telephone": "+92-347-3576122",
+          "contactType": "customer support",
+          "areaServed": "PK",
+          "availableLanguage": ["en", "ur"],
         },
       ],
+      "logo": {
+        "@type": "ImageObject",
+        "@id": `${siteUrl}/#logo`,
+        "url": `${siteUrl}/icons/icon-512.png`,
+        "contentUrl": `${siteUrl}/icons/icon-512.png`,
+        "width": 512,
+        "height": 512,
+        "caption": "PaperWala",
+      },
+      "image": `${siteUrl}/opengraph-image`,
+      "sameAs": [whatsappChannelUrl],
+      "knowsLanguage": ["en", "ur"],
+      "areaServed": {
+        "@type": "Country",
+        "name": "Pakistan",
+      },
     },
     {
       "@type": "WebApplication",
@@ -229,6 +270,9 @@ const rootJsonLd = {
       "browserRequirements": "Requires JavaScript. Works on Chrome, Edge, Safari, Firefox, Android & iOS.",
       "inLanguage": ["en-PK", "ur-PK"],
       "isAccessibleForFree": true,
+      "publisher": {
+        "@id": `${siteUrl}/#organization`,
+      },
       "image": `${siteUrl}/opengraph-image`,
       "screenshot": `${siteUrl}/opengraph-image`,
       "description":
@@ -245,7 +289,7 @@ const rootJsonLd = {
         "lowPrice": "0",
         "highPrice": "1000",
         "priceCurrency": "PKR",
-        "offerCount": "3",
+        "offerCount": 3,
         "offers": [
           {
             "@type": "Offer",
@@ -273,120 +317,6 @@ const rootJsonLd = {
           },
         ],
       },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "ratingCount": "1480",
-        "bestRating": "5",
-        "worstRating": "1",
-      },
-    },
-    {
-      "@type": "EducationalOrganization",
-      "@id": `${siteUrl}/#organization`,
-      "name": "PaperWala Education Systems",
-      "alternateName": ["PaperWala PK", "پیپر والا"],
-      "url": siteUrl,
-      "telephone": "+92-347-3576122",
-      "contactPoint": [
-        {
-          "@type": "ContactPoint",
-          "telephone": "+92-347-3576122",
-          "contactType": "sales",
-          "areaServed": "PK",
-          "availableLanguage": ["en", "ur"],
-        },
-      ],
-      "logo": {
-        "@type": "ImageObject",
-        "url": `${siteUrl}/icon`,
-        "width": 64,
-        "height": 64,
-      },
-      "image": `${siteUrl}/opengraph-image`,
-      "knowsLanguage": ["en", "ur"],
-      "areaServed": {
-        "@type": "Country",
-        "name": "Pakistan",
-      },
-    },
-    {
-      "@type": "ItemList",
-      "@id": `${siteUrl}/#sitelinks`,
-      "name": "PaperWala Main Navigation & Online Paper Making Tools",
-      "itemListElement": [
-        {
-          "@type": "SiteNavigationElement",
-          "position": 1,
-          "name": "Board Question Bank (9th, 10th, 1st & 2nd Year)",
-          "description": "Select chapter-wise MCQs, Short & Long questions with AI topic search and 1-click board pattern.",
-          "url": `${siteUrl}/select-questions`,
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 2,
-          "name": "AI Quick Paper Maker & OCR Scanner",
-          "description": "Generate board-pattern papers from any topic, photo scan (OCR), or raw text with Urdu-English translation.",
-          "url": `${siteUrl}/quick-paper`,
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 3,
-          "name": "Live Paper Editor, Word (.docx) & 1-Page PDF Studio",
-          "description": "Customize school header, logo, Paper Codes A/B/C/D, OMR bubbles, bilingual conversion, and Word export.",
-          "url": `${siteUrl}/paper-editor`,
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 4,
-          "name": "Smart Syllabus 2026-27 (ALP) & Pairing Schemes PDF",
-          "description": "Official PECTAA Grade-9 Smart Syllabus 2026-27 deleted topics, 2027 pairing schemes, and model papers for all 9 Punjab Boards.",
-          "url": `${siteUrl}/smart-syllabus`,
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "position": 5,
-          "name": "School & Academy Subscription Plans",
-          "description": "Rs. 500/subject or Rs. 1,000/month unlimited all papers with custom school header, PDF & Word export.",
-          "url": `${siteUrl}/pricing`,
-        },
-      ],
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${siteUrl}/#breadcrumb`,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Online Paper Maker Home",
-          "item": siteUrl,
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Board Pattern Question Bank",
-          "item": `${siteUrl}/select-questions`,
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "AI Quick Paper Maker & Word Export",
-          "item": `${siteUrl}/quick-paper`,
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "name": "Live Paper Studio & Print",
-          "item": `${siteUrl}/paper-editor`,
-        },
-        {
-          "@type": "ListItem",
-          "position": 5,
-          "name": "Educator Pricing Plans",
-          "item": `${siteUrl}/pricing`,
-        },
-      ],
     },
   ],
 };
@@ -423,7 +353,9 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(rootJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <script
           dangerouslySetInnerHTML={{

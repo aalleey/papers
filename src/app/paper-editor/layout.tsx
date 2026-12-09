@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site-url";
 const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "Live Board Paper Editor, AI Bilingual & Word/PDF Print Studio",
+  title: { absolute: "Live Board Paper Editor & Word/PDF Studio | PaperWala" },
   description:
     "Customize school exam headers, Paper Codes (A/B/C/D), OMR bubble sheets & AI English-Urdu conversion. Export editable Word (.docx) or 1-page A4 PDF.",
   keywords: [
@@ -19,10 +19,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/paper-editor",
-    languages: {
-      "en-PK": "/paper-editor",
-      "ur-PK": "/paper-editor",
-    },
   },
   openGraph: {
     type: "website",

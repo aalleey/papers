@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site-url";
 const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "Board Question Bank – 9th, 10th, FSc & ICS Paper Maker",
+  title: { absolute: "Board Question Bank – 9th to 12th Paper Maker | PaperWala" },
   description:
     "Select chapter-wise MCQs, Short & Long questions for Punjab BISE and Federal FBISE boards. Build custom bilingual exam papers online in 60 seconds.",
   keywords: [
@@ -19,10 +19,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/select-questions",
-    languages: {
-      "en-PK": "/select-questions",
-      "ur-PK": "/select-questions",
-    },
   },
   openGraph: {
     type: "website",

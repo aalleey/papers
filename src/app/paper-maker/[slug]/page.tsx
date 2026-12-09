@@ -36,18 +36,25 @@ export async function generateMetadata({
   const page = getLanding(slug);
   if (!page) return {};
   const path = `/paper-maker/${page.slug}`;
-  const fullTitle = `${page.title} | PaperWala`;
+  const candidateTitle = `${page.title} | PaperWala`;
+  const shortFallback = `${page.shortLabel} Online Paper Maker | PaperWala`;
+  const fullTitle =
+    candidateTitle.length <= 62
+      ? candidateTitle
+      : shortFallback.length <= 62
+      ? shortFallback
+      : `${page.shortLabel} | PaperWala`;
+  const metaDescription =
+    page.description.length <= 155
+      ? page.description
+      : `${page.description.slice(0, 152).replace(/\s+\S*$/, "")}...`;
 
   return {
     title: { absolute: fullTitle },
-    description: page.description,
+    description: metaDescription,
     keywords: page.keywords,
     alternates: {
       canonical: path,
-      languages: {
-        "en-PK": path,
-        "ur-PK": path,
-      },
     },
     openGraph: {
       type: "website",
@@ -55,14 +62,14 @@ export async function generateMetadata({
       alternateLocale: ["ur_PK", "en_US"],
       siteName: "PaperWala",
       title: fullTitle,
-      description: page.description,
+      description: metaDescription,
       url: path,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: page.h1 }],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
-      description: page.description,
+      description: metaDescription,
       images: ["/twitter-image"],
     },
   };

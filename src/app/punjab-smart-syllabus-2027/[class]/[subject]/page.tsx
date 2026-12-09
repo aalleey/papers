@@ -34,7 +34,7 @@ export async function generateMetadata({
   if (!cls || !sub) return { title: "Not Found" };
 
   return {
-    title: `${cls.label} ${sub.name} Smart Syllabus 2027`,
+    title: { absolute: `${cls.label} ${sub.name} Smart Syllabus 2027 | PaperWala` },
     description: `${cls.label} ${sub.name} Smart Syllabus 2027 Punjab (PECTAA). View included units, pairing scheme (${sub.totalMarks} marks) & generate papers on PaperWala.`,
     alternates: { canonical: `/punjab-smart-syllabus-2027/${cls.slug}/${sub.slug}` },
   };

@@ -6,8 +6,6 @@ import { SEO_BOARDS, SEO_CLASSES, SEO_SUBJECTS } from "@/lib/seo/seoData";
 import { UPDATE_POSTS } from "@/lib/seo/updates-data";
 import { SITE_URL } from "@/lib/site-url";
 
-const STATIC_LAST_MOD = new Date("2026-12-06T00:00:00.000Z");
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
   const ogImage = `${baseUrl}/opengraph-image`;
@@ -52,6 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/quick-paper", changeFrequency: "daily", priority: 0.95 },
     { path: "/paper-maker", changeFrequency: "weekly", priority: 0.9 },
     { path: "/punjab-smart-syllabus-2027", changeFrequency: "daily", priority: 0.96 },
+    { path: "/model-papers-2027", changeFrequency: "weekly", priority: 0.92 },
+    { path: "/pairing-scheme-2027", changeFrequency: "weekly", priority: 0.93 },
     { path: "/paper-generator", changeFrequency: "weekly", priority: 0.94 },
     { path: "/updates", changeFrequency: "daily", priority: 0.9 },
     ...SEO_CLASSES.map((c) => ({
@@ -89,7 +89,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: `/updates/${p.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.88,
-      lastModified: new Date(p.dateModified || p.datePublished || STATIC_LAST_MOD),
+      ...(p.dateModified || p.datePublished
+        ? { lastModified: new Date(p.dateModified || p.datePublished) }
+        : {}),
     })),
     { path: "/smart-syllabus", changeFrequency: "daily", priority: 0.95 },
     ...SMART_SYLLABUS_SUBJECTS.map((s) => ({
@@ -121,16 +123,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const fullUrl = `${baseUrl}${route.path}`;
     return {
       url: fullUrl,
-      lastModified: route.lastModified || STATIC_LAST_MOD,
+      ...(route.lastModified ? { lastModified: route.lastModified } : {}),
       changeFrequency: route.changeFrequency,
       priority: route.priority,
       images: [ogImage],
-      alternates: {
-        languages: {
-          "en-PK": fullUrl,
-          "ur-PK": fullUrl,
-        },
-      },
     };
   });
 }

@@ -4,9 +4,9 @@ import { SITE_URL } from "@/lib/site-url";
 const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "AI Quick Paper Maker – Paste, OCR Scan & Export Board Papers",
+  title: { absolute: "AI Quick Paper Maker & OCR Exam Scanner | PaperWala" },
   description:
-    "Create board-pattern exam papers instantly from any topic, image (OCR), or raw text. Translate between English & Urdu Nastaliq and export Word (.docx) or PDF.",
+    "Create board-pattern exam papers from any topic, photo (OCR), or text. Translate English & Urdu Nastaliq and export Word (.docx) or 1-page PDF.",
   keywords: [
     "AI online paper maker",
     "quick paper maker online",
@@ -19,10 +19,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/quick-paper",
-    languages: {
-      "en-PK": "/quick-paper",
-      "ur-PK": "/quick-paper",
-    },
   },
   openGraph: {
     type: "website",

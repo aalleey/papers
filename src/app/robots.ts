@@ -24,8 +24,6 @@ export default function robots(): MetadataRoute.Robots {
     "/terms",
     "/smart-syllabus",
     "/ads.txt",
-    "/register",
-    "/login",
     "/opengraph-image",
     "/twitter-image",
     "/icon",
@@ -62,6 +60,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }

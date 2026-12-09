@@ -19,9 +19,18 @@ export async function generateMetadata({
   const post = getUpdatePost(slug);
   if (!post) return { title: "Not Found" };
 
+  const metaTitle =
+    post.title.length <= 48
+      ? `${post.title} | PaperWala`
+      : `${post.title.slice(0, 45).replace(/\s+\S*$/, "")} | PaperWala`;
+  const metaDescription =
+    post.description.length <= 155
+      ? post.description
+      : `${post.description.slice(0, 152).replace(/\s+\S*$/, "")}...`;
+
   return {
-    title: post.title,
-    description: post.description.slice(0, 155),
+    title: { absolute: metaTitle },
+    description: metaDescription,
     alternates: { canonical: `/updates/${post.slug}` },
   };
 }

@@ -4,12 +4,12 @@ export const metadata: Metadata = {
   title: "Educator Sign In – Online Paper Maker & Board Exam Portal",
   description:
     "Sign in to your PaperWala educator account to generate board-pattern exam papers, access saved papers, and export Word (.docx) or 1-page A4 PDF exams.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   alternates: {
     canonical: "/login",
-    languages: {
-      "en-PK": "/login",
-      "ur-PK": "/login",
-    },
   },
   openGraph: {
     type: "website",

@@ -12,7 +12,7 @@ import {
 import { GENERAL_HASHTAGS, formatHashtags } from "@/lib/seo/hashtags";
 
 export const metadata: Metadata = {
-  title: "Punjab Smart Syllabus 2027 (PECTAA) – All Classes",
+  title: { absolute: "Punjab Smart Syllabus 2027 – 9th to 12th PECTAA | PaperWala" },
   description:
     "Punjab Smart Syllabus 2027 (PECTAA) for 9th, 10th, 11th & 12th class. View pairing scheme 2027, model papers & generate board papers online on PaperWala.",
   alternates: { canonical: "/punjab-smart-syllabus-2027" },
@@ -95,6 +95,24 @@ export default function PunjabSmartSyllabusHubPage() {
             className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm transition-colors"
           >
             Smart Syllabus 2027: What Changed
+          </Link>
+          <Link
+            href="/smart-syllabus"
+            className="px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-900 font-bold text-sm transition-colors"
+          >
+            Official PECTAA ALP PDFs
+          </Link>
+          <Link
+            href="/pairing-scheme-2027"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm transition-colors"
+          >
+            2027 Pairing Schemes
+          </Link>
+          <Link
+            href="/model-papers-2027"
+            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm transition-colors"
+          >
+            2027 Model Papers
           </Link>
         </div>
       </section>
