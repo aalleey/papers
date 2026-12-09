@@ -3172,6 +3172,12 @@ let engine: GlassEngine | null | undefined
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
 export function getGlassEngine(): GlassEngine | null {
   if (typeof window === 'undefined') return null
-  if (engine === undefined) engine = createEngine()
+  if (engine === undefined) {
+    const skipWebGL =
+      window.innerWidth < 1024 ||
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    engine = skipWebGL ? null : createEngine()
+  }
   return engine
 }

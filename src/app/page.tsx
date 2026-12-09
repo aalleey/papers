@@ -433,7 +433,7 @@ export default function Home() {
                       material="tinted"
                       size="md"
                       icon={<ArrowRight className="w-4 h-4" />}
-                      className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm px-6 shadow-md"
+                      className="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm px-6 shadow-md"
                     >
                       <Link href="/select-questions" id="hero-generate-paper-btn">
                         <Zap className="w-4 h-4 fill-white" />
@@ -558,6 +558,7 @@ export default function Home() {
                 <select
                   value={homeSubject}
                   onChange={(e) => setHomeSubject(e.target.value)}
+                  aria-label="Select subject for AI topic search"
                   className="px-3.5 py-3 rounded-2xl bg-slate-900/80 border border-white/20 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-400 cursor-pointer"
                 >
                   <option value="Computer Science">Computer Science</option>
@@ -842,7 +843,7 @@ export default function Home() {
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
               Class 10th Computer Science (New 2026-27)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-600">
               Explore board-aligned units. Active paid subscribers can generate complete papers directly from any unit.
             </p>
           </div>
@@ -850,7 +851,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Unit 3 (New) */}
             <div className="bg-white p-5 rounded-3xl border-2 border-emerald-500 shadow-md space-y-4 hover:shadow-lg transition-all relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 bg-emerald-600 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-bl-xl tracking-wider">
+              <div className="absolute top-0 right-0 bg-emerald-700 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-bl-xl tracking-wider">
                 New Unit
               </div>
               <div className="space-y-2">
@@ -858,7 +859,7 @@ export default function Home() {
                 <h3 className="text-base font-extrabold text-slate-900">
                   Introduction to Python Programming
                 </h3>
-                <span className="font-urdu text-slate-500 text-xs block">
+                <span className="font-urdu text-slate-600 text-xs block">
                   پائتھن پروگرامنگ کا تعارف
                 </span>
                 <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
@@ -868,6 +869,7 @@ export default function Home() {
               <div className="space-y-2">
                 <Link
                   href="/notes/10th-class/computer-science/unit-3-introduction-to-python-programming"
+                  aria-label="View Study Notes & MCQs for Unit 3: Introduction to Python Programming"
                   className="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
@@ -902,6 +904,7 @@ export default function Home() {
               <div className="space-y-2">
                 <Link
                   href="/notes/10th-class/computer-science/unit-2-system-recovery-and-advanced-maintenance"
+                  aria-label="View Study Notes & MCQs for Unit 2: System Recovery & Maintenance"
                   className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
@@ -936,6 +939,7 @@ export default function Home() {
               <div className="space-y-2">
                 <Link
                   href="/notes/10th-class/computer-science/unit-1-operating-systems-structure-and-services"
+                  aria-label="View Study Notes & MCQs for Unit 1: Operating Systems: Structure & Services"
                   className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
@@ -970,6 +974,7 @@ export default function Home() {
               <div className="space-y-2">
                 <Link
                   href="/notes/10th-class/computer-science/unit-8-digital-entrepreneurship"
+                  aria-label="View Study Notes & MCQs for Unit 8: Digital Entrepreneurship"
                   className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
@@ -1008,7 +1013,7 @@ export default function Home() {
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Authentic Board Paper Layout
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-slate-600">
                 Every generated paper matches official Pakistani examination standards. Toggle language mode to see how authentic Urdu Nastaliq and English typeset side-by-side.
               </p>
 
@@ -1019,7 +1024,7 @@ export default function Home() {
                   value={heroLang}
                   onValueChange={setHeroLang}
                   size="sm"
-                  highlightClassName="bg-emerald-600 text-white"
+                  highlightClassName="bg-emerald-700 text-white"
                   options={[
                     { value: "Bilingual", label: "Bilingual (Both)" },
                     { value: "English", label: "English Only" },
@@ -1125,7 +1130,7 @@ export default function Home() {
                 </div>
                 <Link
                   href={clientUser && isPaidSubscriber(clientUser) ? "/select-questions?chapter=3" : "/pricing"}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition-colors flex items-center gap-2"
                 >
                   <span>{clientUser && isPaidSubscriber(clientUser) ? "Select Questions for this Unit" : "Subscribe to Generate Papers"}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1146,7 +1151,7 @@ export default function Home() {
             <h2 id="features-heading" className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
               Everything a Pakistani Teacher Needs in One Paper Maker
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               From authentic Urdu Nastaliq typography to editable Word export, every part of PaperWala is designed around the way exam papers are actually prepared, printed, and marked in Pakistan.
             </p>
           </div>
@@ -1213,7 +1218,7 @@ export default function Home() {
               <h2 id="comparison-heading" className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Online Paper Maker vs. InPage, Word Templates &amp; Manual Typing
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 A quick comparison of how most academies prepare papers today and what changes when the whole process runs online.
               </p>
             </div>
@@ -1634,59 +1639,59 @@ export default function Home() {
             </div>
           </div>
 
-          <nav aria-label="Paper makers" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-[11px] font-medium">
-            <Link href="/paper-maker" className="font-bold text-emerald-700 hover:underline">All Paper Makers</Link>
-            <Link href="/paper-maker/9th-class-paper-maker" className="hover:text-emerald-700">9th Class</Link>
-            <Link href="/paper-maker/10th-class-paper-maker" className="hover:text-emerald-700">10th Class</Link>
-            <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="hover:text-emerald-700">1st Year</Link>
-            <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="hover:text-emerald-700">2nd Year</Link>
-            <Link href="/paper-maker/fsc-ics-paper-maker" className="hover:text-emerald-700">FSc &amp; ICS</Link>
-            <Link href="/paper-maker/bise-lahore-paper-maker" className="hover:text-emerald-700">BISE Lahore</Link>
-            <Link href="/paper-maker/bise-gujranwala-paper-maker" className="hover:text-emerald-700">BISE Gujranwala</Link>
-            <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="hover:text-emerald-700">BISE Rawalpindi</Link>
-            <Link href="/paper-maker/bise-faisalabad-paper-maker" className="hover:text-emerald-700">BISE Faisalabad</Link>
-            <Link href="/paper-maker/bise-multan-paper-maker" className="hover:text-emerald-700">BISE Multan</Link>
-            <Link href="/paper-maker/bise-sargodha-paper-maker" className="hover:text-emerald-700">BISE Sargodha</Link>
-            <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="hover:text-emerald-700">BISE Bahawalpur</Link>
-            <Link href="/paper-maker/bise-dg-khan-paper-maker" className="hover:text-emerald-700">BISE DG Khan</Link>
-            <Link href="/paper-maker/bise-sahiwal-paper-maker" className="hover:text-emerald-700">BISE Sahiwal</Link>
-            <Link href="/paper-maker/fbise-federal-board-paper-maker" className="hover:text-emerald-700">FBISE Islamabad</Link>
-            <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="hover:text-emerald-700">10th Computer</Link>
-            <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="hover:text-emerald-700">9th Computer</Link>
-            <Link href="/paper-maker/mathematics-paper-maker" className="hover:text-emerald-700">Mathematics</Link>
-            <Link href="/paper-maker/physics-paper-maker" className="hover:text-emerald-700">Physics</Link>
-            <Link href="/paper-maker/chemistry-paper-maker" className="hover:text-emerald-700">Chemistry</Link>
-            <Link href="/paper-maker/biology-paper-maker" className="hover:text-emerald-700">Biology</Link>
-            <Link href="/paper-maker/english-paper-maker" className="hover:text-emerald-700">English</Link>
-            <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="hover:text-emerald-700">Urdu &amp; Islamiat</Link>
-            <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="hover:text-emerald-700">Bilingual Urdu/English</Link>
-            <Link href="/paper-maker/word-docx-exam-paper-generator" className="hover:text-emerald-700">Word (.docx) &amp; PDF</Link>
-            <Link href="/paper-maker/online-paper-maker-pakistan" className="hover:text-emerald-700">Online Paper Maker PK</Link>
+          <nav aria-label="Paper makers" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-medium">
+            <Link href="/paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">All Paper Makers</Link>
+            <Link href="/paper-maker/9th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Class</Link>
+            <Link href="/paper-maker/10th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">10th Class</Link>
+            <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">1st Year</Link>
+            <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">2nd Year</Link>
+            <Link href="/paper-maker/fsc-ics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">FSc &amp; ICS</Link>
+            <Link href="/paper-maker/bise-lahore-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Lahore</Link>
+            <Link href="/paper-maker/bise-gujranwala-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Gujranwala</Link>
+            <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Rawalpindi</Link>
+            <Link href="/paper-maker/bise-faisalabad-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Faisalabad</Link>
+            <Link href="/paper-maker/bise-multan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Multan</Link>
+            <Link href="/paper-maker/bise-sargodha-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Sargodha</Link>
+            <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Bahawalpur</Link>
+            <Link href="/paper-maker/bise-dg-khan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE DG Khan</Link>
+            <Link href="/paper-maker/bise-sahiwal-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Sahiwal</Link>
+            <Link href="/paper-maker/fbise-federal-board-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">FBISE Islamabad</Link>
+            <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">10th Computer</Link>
+            <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Computer</Link>
+            <Link href="/paper-maker/mathematics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Mathematics</Link>
+            <Link href="/paper-maker/physics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Physics</Link>
+            <Link href="/paper-maker/chemistry-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Chemistry</Link>
+            <Link href="/paper-maker/biology-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Biology</Link>
+            <Link href="/paper-maker/english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">English</Link>
+            <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Urdu &amp; Islamiat</Link>
+            <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Bilingual Urdu/English</Link>
+            <Link href="/paper-maker/word-docx-exam-paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Word (.docx) &amp; PDF</Link>
+            <Link href="/paper-maker/online-paper-maker-pakistan" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Online Paper Maker PK</Link>
           </nav>
 
-          <nav aria-label="Company and legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-slate-500 text-[11px] font-semibold pt-2 border-t border-slate-100">
-            <Link href="/about" className="hover:text-emerald-700 transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-emerald-700 transition-colors">Contact Us</Link>
-            <Link href="/privacy-policy" className="hover:text-emerald-700 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-emerald-700 transition-colors">Terms of Service</Link>
+          <nav aria-label="Company and legal" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-semibold pt-2 border-t border-slate-100">
+            <Link href="/about" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">About Us</Link>
+            <Link href="/contact" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Contact Us</Link>
+            <Link href="/privacy-policy" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Terms of Service</Link>
           </nav>
 
-          <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-[11px] font-medium pt-2 border-t border-slate-100">
-            <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
-            <Link href="/punjab-smart-syllabus-2027" className="font-bold text-emerald-700 hover:underline">Punjab Smart Syllabus 2027</Link>
-            <Link href="/pairing-scheme-2027" className="font-bold text-emerald-700 hover:underline">Pairing Scheme 2027</Link>
-            <Link href="/model-papers-2027" className="font-bold text-emerald-700 hover:underline">Model Papers 2027</Link>
-            <Link href="/paper-generator" className="font-bold text-emerald-700 hover:underline">Online Paper Generator</Link>
-            <Link href="/smart-syllabus/9th-class-physics-2026-27" className="hover:text-emerald-700">9th Physics ALP</Link>
-            <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="hover:text-emerald-700">9th Chemistry ALP</Link>
-            <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="hover:text-emerald-700">9th Math ALP</Link>
-            <Link href="/smart-syllabus/9th-class-biology-2026-27" className="hover:text-emerald-700">9th Biology ALP</Link>
-            <Link href="/smart-syllabus/9th-class-english-2026-27" className="hover:text-emerald-700">9th English ALP</Link>
-            <Link href="/smart-syllabus/9th-class-urdu-2026-27" className="hover:text-emerald-700">9th Urdu ALP</Link>
-            <Link href="/smart-syllabus/9th-class-islamiyat-2026-27" className="hover:text-emerald-700">9th Islamiyat ALP</Link>
+          <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-medium pt-2 border-t border-slate-100">
+            <Link href="/smart-syllabus" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
+            <Link href="/punjab-smart-syllabus-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Punjab Smart Syllabus 2027</Link>
+            <Link href="/pairing-scheme-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Pairing Scheme 2027</Link>
+            <Link href="/model-papers-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Model Papers 2027</Link>
+            <Link href="/paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Online Paper Generator</Link>
+            <Link href="/smart-syllabus/9th-class-physics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Physics ALP</Link>
+            <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Chemistry ALP</Link>
+            <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Math ALP</Link>
+            <Link href="/smart-syllabus/9th-class-biology-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Biology ALP</Link>
+            <Link href="/smart-syllabus/9th-class-english-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th English ALP</Link>
+            <Link href="/smart-syllabus/9th-class-urdu-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Urdu ALP</Link>
+            <Link href="/smart-syllabus/9th-class-islamiyat-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Islamiyat ALP</Link>
           </nav>
 
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-400 text-[11px]">
+          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-600 text-[11px]">
             <div>
               &copy; {new Date().getFullYear()} PaperWala PK. All rights reserved. Designed for Punjab Boards, Federal Board (FBISE), and Pakistani Schools.
             </div>
