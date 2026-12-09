@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { SUBSCRIPTION_PLANS, SubscriptionPlanId, ClientUser } from "@/lib/types";
 import { OFFICIAL_WHATSAPP, OFFICIAL_WHATSAPP_INTL } from "@/components/PaymentQr";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 
 interface SubscriptionModalProps {
   isOpen: boolean;
@@ -47,7 +48,7 @@ export function SubscriptionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full my-8 p-5 sm:p-8 space-y-6 animate-in fade-in zoom-in-95 duration-200 border border-slate-200 text-slate-800 relative">
+      <GlassCard className="rounded-3xl max-w-4xl w-full my-8 p-5 sm:p-8 space-y-6 border border-slate-200 dark:border-white/15 text-slate-800 relative">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -115,13 +116,16 @@ export function SubscriptionModal({
             </div>
 
             <div className="pt-5 mt-4 border-t border-slate-100">
-              <button
+              <GlassButton
                 onClick={() => handleSelectPlan("per_subject")}
-                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm shadow-md shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+                material="tinted"
+                size="lg"
+                icon={<BookOpen className="w-4 h-4" />}
+                iconPosition="start"
+                className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm shadow-md"
               >
-                <BookOpen className="w-4 h-4" />
                 <span>Choose Subject (Rs. 500/mo) &rarr;</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
 
@@ -167,13 +171,16 @@ export function SubscriptionModal({
             </div>
 
             <div className="pt-5 mt-4 border-t border-slate-100">
-              <button
+              <GlassButton
                 onClick={() => handleSelectPlan("monthly")}
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+                material="tinted"
+                size="lg"
+                icon={<Crown className="w-4 h-4 fill-white" />}
+                iconPosition="start"
+                className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg"
               >
-                <Crown className="w-4 h-4 fill-white" />
                 <span>Proceed All Papers (Rs. 1,000/mo) &rarr;</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>
@@ -210,7 +217,7 @@ export function SubscriptionModal({
           <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span>All payment details &amp; instant activation are provided through official WhatsApp ({OFFICIAL_WHATSAPP}).</span>
         </div>
-      </div>
+      </GlassCard>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { useMonetizationMode } from "@/lib/monetization-client";
 import { isSuperAdminIdentifier } from "@/lib/admin-permissions";
 
@@ -242,16 +243,7 @@ export default function LoginPage() {
             </div>
           </div>
         ) : (
-          <div className="relative overflow-hidden bg-gradient-to-b from-white/65 via-white/45 to-white/60 dark:bg-none dark:bg-[#0a0a0a] backdrop-blur-3xl saturate-200 p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.22),0_6px_0_0_rgba(203,213,225,0.65),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.08)] dark:shadow-none space-y-5 sm:space-y-6">
-            {/* Top Liquid Glass Specular Highlights */}
-            <div
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/65 to-transparent"
-              aria-hidden="true"
-            />
+          <GlassCard className="p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 space-y-5 sm:space-y-6">
 
             {error && (
               <div className="relative p-3.5 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-300/80 text-rose-800 text-xs font-semibold flex items-start gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
@@ -306,20 +298,16 @@ export default function LoginPage() {
               </div>
 
               <div className="pt-1">
-                <button
+                <GlassButton
                   type="submit"
                   disabled={loading}
-                  className="relative overflow-hidden w-full py-3.5 px-4 bg-gradient-to-b from-emerald-400/95 via-emerald-500/95 to-teal-600/95 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm rounded-2xl border border-emerald-300/90 shadow-[0_5px_0_0_#065f46,0_14px_28px_-6px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.75),inset_0_-2px_4px_rgba(6,95,70,0.4)] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_0_#065f46,inset_0_2px_4px_rgba(0,0,0,0.2)] transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  material="tinted"
+                  size="lg"
+                  icon={!loading ? <ArrowRight className="w-4 h-4" /> : undefined}
+                  className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-md"
                 >
-                  <span
-                    className="pointer-events-none absolute inset-x-2 top-0.5 h-3.5 rounded-t-full bg-gradient-to-b from-white/55 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(6,95,70,0.6)]">
-                    {loading ? "Signing in..." : "Sign In to PaperWala"}
-                  </span>
-                  {!loading && <ArrowRight className="w-4 h-4 relative z-10" />}
-                </button>
+                  <span>{loading ? "Signing in..." : "Sign In to PaperWala"}</span>
+                </GlassButton>
               </div>
             </form>
 
@@ -343,7 +331,7 @@ export default function LoginPage() {
                 <span>Safe, fast, and board-standard examination platform</span>
               </div>
             </div>
-          </div>
+          </GlassCard>
         )}
       </div>
     </div>

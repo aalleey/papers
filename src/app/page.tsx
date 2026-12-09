@@ -39,6 +39,7 @@ import dynamic from "next/dynamic";
 import { UrduText } from "@/components/UrduText";
 import { BrandLogo, BrandEmblem } from "@/components/BrandLogo";
 import { SiteNavbar } from "@/components/SiteNavbar";
+import { GlassBadge, GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { ClientUser, isPaidSubscriber, Question } from "@/lib/types";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 
@@ -323,9 +324,14 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center max-w-4xl mx-auto space-y-6">
               {/* Badge Announcement */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-                <span>Punjab Boards &amp; Federal Board (FBISE) New 2026-27 Syllabus Ready</span>
+              <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                <GlassBadge className="bg-emerald-600 text-white text-[11px] font-bold">
+                  New
+                </GlassBadge>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                  <span>Punjab Boards &amp; Federal Board (FBISE) New 2026-27 Syllabus</span>
+                </span>
               </div>
 
               {/* Main Headline */}
@@ -349,7 +355,7 @@ export default function Home() {
               {/* =================================================================
                   PORTAL SHOWCASE & SUBSCRIPTION ACCESS
                   ================================================================= */}
-              <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-200/80 border border-slate-200/90 max-w-3xl mx-auto text-left mt-8 space-y-5">
+              <GlassCard className="p-6 sm:p-8 rounded-3xl border border-slate-200/90 dark:border-white/15 max-w-3xl mx-auto text-left mt-8 space-y-5">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
                   <div className="flex items-center gap-3">
                     <BrandEmblem size="sm" />
@@ -421,48 +427,60 @@ export default function Home() {
                   </div>
 
                   {!paywallEnabled || (clientUser && isPaidSubscriber(clientUser)) ? (
-                    <Link
-                      href="/select-questions"
-                      id="hero-generate-paper-btn"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-700/25 transition-all"
+                    <GlassButton
+                      asChild
+                      material="tinted"
+                      size="md"
+                      icon={<ArrowRight className="w-4 h-4" />}
+                      className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm px-6 shadow-md"
                     >
-                      <Zap className="w-4 h-4 fill-white" />
-                      <span>Open Paper Generator</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                      <Link href="/select-questions" id="hero-generate-paper-btn">
+                        <Zap className="w-4 h-4 fill-white" />
+                        <span>Open Paper Generator</span>
+                      </Link>
+                    </GlassButton>
                   ) : clientUser ? (
-                    <Link
-                      href="/pricing"
-                      id="hero-upgrade-plan-btn"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-700/25 transition-all"
+                    <GlassButton
+                      asChild
+                      material="tinted"
+                      size="md"
+                      icon={<ArrowRight className="w-4 h-4" />}
+                      className="rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs sm:text-sm px-6 shadow-md"
                     >
-                      <Crown className="w-4 h-4 fill-white" />
-                      <span>Subscribe (From Rs. 500/mo)</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                      <Link href="/pricing" id="hero-upgrade-plan-btn">
+                        <Crown className="w-4 h-4 fill-white" />
+                        <span>Subscribe (From Rs. 500/mo)</span>
+                      </Link>
+                    </GlassButton>
                   ) : (
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                      <Link
-                        href="/pricing"
-                        id="hero-pricing-btn"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-md shadow-emerald-700/25 transition-all"
+                      <GlassButton
+                        asChild
+                        material="tinted"
+                        size="md"
+                        icon={<ArrowRight className="w-3.5 h-3.5" />}
+                        className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-5 shadow-md"
                       >
-                        <Crown className="w-3.5 h-3.5 fill-white" />
-                        <span>View Plans (From Rs. 500)</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                      <button
+                        <Link href="/pricing" id="hero-pricing-btn">
+                          <Crown className="w-3.5 h-3.5 fill-white" />
+                          <span>View Plans (From Rs. 500)</span>
+                        </Link>
+                      </GlassButton>
+                      <GlassButton
                         onClick={() => openAuth()}
                         id="hero-login-btn"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition-colors"
+                        material="clear"
+                        size="md"
+                        icon={<LogIn className="w-3.5 h-3.5" />}
+                        iconPosition="start"
+                        className="rounded-xl text-slate-800 dark:text-slate-100 font-bold text-xs px-4"
                       >
-                        <LogIn className="w-3.5 h-3.5" />
                         <span>Sign In</span>
-                      </button>
+                      </GlassButton>
                     </div>
                   )}
                 </div>
-              </div>
+              </GlassCard>
 
               {/* Trust Ribbon */}
               <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto text-center">
@@ -991,37 +1009,19 @@ export default function Home() {
               </p>
 
               {/* Language Switcher Buttons */}
-              <div className="flex items-center justify-center gap-2 mt-4 bg-white p-1 rounded-2xl border border-slate-200 inline-flex shadow-xs">
-                <button
-                  onClick={() => setHeroLang("Bilingual")}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    heroLang === "Bilingual"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Bilingual (Both)
-                </button>
-                <button
-                  onClick={() => setHeroLang("English")}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    heroLang === "English"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  English Only
-                </button>
-                <button
-                  onClick={() => setHeroLang("Urdu")}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    heroLang === "Urdu"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Urdu Nastaliq
-                </button>
+              <div className="flex justify-center mt-4">
+                <GlassTabs
+                  aria-label="Sample Paper Language Mode"
+                  value={heroLang}
+                  onValueChange={setHeroLang}
+                  size="sm"
+                  highlightClassName="bg-emerald-600 text-white"
+                  options={[
+                    { value: "Bilingual", label: "Bilingual (Both)" },
+                    { value: "English", label: "English Only" },
+                    { value: "Urdu", label: "Urdu Nastaliq" },
+                  ]}
+                />
               </div>
             </div>
 

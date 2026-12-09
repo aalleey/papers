@@ -16,6 +16,7 @@ import {
 import { MathRenderer } from "@/components/MathRenderer";
 import { UrduText } from "@/components/UrduText";
 import { QuestionFormModal } from "@/components/admin/QuestionFormModal";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import Link from "next/link";
 import {
   Plus,
@@ -402,8 +403,8 @@ export default function QuestionsAdminPage() {
             <span>Curriculum Question Bank</span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Questions Bank</h1>
-            <span className="px-3 py-0.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-800 border border-emerald-500/25 tabular-nums">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Questions Bank</h1>
+            <span className="px-3 py-0.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 tabular-nums">
               {filteredQuestions.length} Questions
             </span>
           </div>
@@ -413,14 +414,17 @@ export default function QuestionsAdminPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            href="/notes"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/90 text-slate-700 hover:text-emerald-800 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,inset_0_1px_0_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all"
+          <GlassButton
+            asChild
+            material="clear"
+            size="sm"
+            className="rounded-xl border border-slate-200/90 dark:border-white/15 font-extrabold text-xs"
           >
-            <BookOpen className="w-4 h-4 text-emerald-600" />
-            <span>View /notes</span>
-          </Link>
+            <Link href="/notes" target="_blank">
+              <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>View /notes</span>
+            </Link>
+          </GlassButton>
 
           {unansweredShortLongIds.length > 0 && (
             <button
@@ -439,25 +443,32 @@ export default function QuestionsAdminPage() {
             </button>
           )}
 
-          <Link
-            href="/admin/import"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/90 text-slate-800 font-extrabold text-xs shadow-[0_3px_0_0_#cbd5e1,inset_0_1px_0_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all"
+          <GlassButton
+            asChild
+            material="clear"
+            size="sm"
+            className="rounded-xl border border-slate-200/90 dark:border-white/15 font-extrabold text-xs"
           >
-            <Upload className="w-4 h-4 text-emerald-600" />
-            <span>HTML / CSV Import</span>
-          </Link>
+            <Link href="/admin/import">
+              <Upload className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>HTML / CSV Import</span>
+            </Link>
+          </GlassButton>
 
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="sm"
             onClick={() => {
               setSelectedQuestion(null);
               setModalMode("create");
               setModalOpen(true);
             }}
-            className="relative overflow-hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-extrabold text-xs border border-emerald-300/80 shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.45),inset_0_2px_1px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+            className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4"
           >
             <Plus className="w-4 h-4" />
             <span>Add Question</span>
-          </button>
+          </GlassButton>
         </div>
       </div>
 
@@ -590,27 +601,19 @@ export default function QuestionsAdminPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Type Segmented Filter */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-bold">
-            {[
-              { id: "all", label: "All Types" },
-              { id: "mcq", label: "MCQs" },
-              { id: "short", label: "Shorts" },
-              { id: "long", label: "Longs" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setFilterType(t.id)}
-                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                  filterType === t.id
-                    ? "bg-white text-slate-900 shadow-2xs font-extrabold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <GlassTabs
+            aria-label="Filter question type"
+            size="sm"
+            value={filterType}
+            onValueChange={setFilterType}
+            className="rounded-xl"
+            options={[
+              { value: "all", label: "All Types" },
+              { value: "mcq", label: "MCQs" },
+              { value: "short", label: "Shorts" },
+              { value: "long", label: "Longs" },
+            ]}
+          />
 
           {/* Difficulty */}
           <select

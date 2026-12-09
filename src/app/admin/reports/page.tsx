@@ -7,6 +7,7 @@ import {
   QuestionReportStatus,
 } from "@/lib/types";
 import { MathRenderer } from "@/components/MathRenderer";
+import { GlassTabs } from "@/components/liquid-glass";
 import {
   Flag,
   CheckCircle2,
@@ -498,27 +499,19 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-bold">
-            {[
-              { id: "open", label: `Open Queue (${stats.open})` },
-              { id: "resolved", label: `Resolved (${stats.resolved})` },
-              { id: "dismissed", label: `Dismissed (${stats.dismissed})` },
-              { id: "all", label: "All" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilterStatus(tab.id)}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  filterStatus === tab.id
-                    ? "bg-white text-slate-900 shadow-xs font-extrabold"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <GlassTabs
+            aria-label="Filter report status"
+            size="sm"
+            value={filterStatus}
+            onValueChange={setFilterStatus}
+            className="rounded-xl"
+            options={[
+              { value: "open", label: `Open Queue (${stats.open})` },
+              { value: "resolved", label: `Resolved (${stats.resolved})` },
+              { value: "dismissed", label: `Dismissed (${stats.dismissed})` },
+              { value: "all", label: "All" },
+            ]}
+          />
 
           <select
             value={filterCategory}

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { MonetizationMode } from "@/lib/monetization";
 import { broadcastMonetizationMode } from "@/lib/monetization-client";
+import { GlassActionButton } from "@/components/liquid-glass";
 
 interface MonetizationState {
   mode: MonetizationMode;
@@ -254,31 +255,26 @@ export default function AdminSettingsPage() {
                   </ul>
                 </div>
 
-                <div className="pt-5 mt-5 border-t border-slate-200/70">
-                  <button
-                    type="button"
-                    disabled={saving || isLive}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSaveMode(card.id);
-                    }}
-                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${
-                      isLive
-                        ? "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 cursor-default"
-                        : "bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white shadow-sm cursor-pointer active:scale-95"
-                    }`}
-                  >
-                    {saving && selectedMode === card.id ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Applying...</span>
-                      </>
-                    ) : isLive ? (
+                <div className="pt-5 mt-5 border-t border-slate-200/70 dark:border-white/10" onClick={(e) => e.stopPropagation()}>
+                  {isLive ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 cursor-default"
+                    >
                       <span>Active Live Model</span>
-                    ) : (
-                      <span>Switch to {card.title}</span>
-                    )}
-                  </button>
+                    </button>
+                  ) : (
+                    <GlassActionButton
+                      material="tinted"
+                      onAction={() => handleSaveMode(card.id)}
+                      pendingLabel="Applying..."
+                      successLabel="Applied"
+                      className="w-full rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white text-xs font-black"
+                    >
+                      {`Switch to ${card.title}`}
+                    </GlassActionButton>
+                  )}
                 </div>
               </div>
             );

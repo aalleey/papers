@@ -7,6 +7,7 @@ import { MathRenderer } from "@/components/MathRenderer";
 import { UrduText } from "@/components/UrduText";
 import Link from "next/link";
 import { HtmlQuestionImporter } from "@/components/admin/HtmlQuestionImporter";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import {
   Upload,
   Download,
@@ -191,52 +192,30 @@ export default function ImportPage() {
     <div className="space-y-5 w-full min-w-0 max-w-full overflow-x-hidden">
       {/* Top Navigation Tabs */}
       <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-        <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab("html")}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs font-black tracking-wide transition-all cursor-pointer ${
-              activeTab === "html"
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <FileCode className="w-4 h-4 shrink-0" />
-            <span className="truncate">HTML Parser</span>
-            <span
-              className={`hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                activeTab === "html"
-                  ? "bg-indigo-500/40 text-indigo-100"
-                  : "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"
-              }`}
-            >
-              New
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("csv")}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs font-black tracking-wide transition-all cursor-pointer ${
-              activeTab === "csv"
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <FileSpreadsheet className="w-4 h-4 shrink-0" />
-            <span className="truncate">CSV Import</span>
-          </button>
-        </div>
+        <GlassTabs
+          aria-label="Import mode"
+          size="md"
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="rounded-xl w-full sm:w-auto"
+          options={[
+            { value: "html", label: "HTML Parser", icon: <FileCode className="w-4 h-4 shrink-0" /> },
+            { value: "csv", label: "CSV Import", icon: <FileSpreadsheet className="w-4 h-4 shrink-0" /> },
+          ]}
+        />
 
         {activeTab === "csv" && (
-          <a
-            href="/api/template/csv"
-            download="paper_maker_questions_template.csv"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 font-bold text-xs shadow-sm transition-colors"
+          <GlassButton
+            asChild
+            material="clear"
+            size="sm"
+            className="rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold text-xs"
           >
-            <Download className="w-4 h-4 shrink-0" />
-            <span>Download CSV Template</span>
-          </a>
+            <a href="/api/template/csv" download="paper_maker_questions_template.csv">
+              <Download className="w-4 h-4 shrink-0" />
+              <span>Download CSV Template</span>
+            </a>
+          </GlassButton>
         )}
       </div>
 

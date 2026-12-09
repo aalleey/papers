@@ -16,6 +16,7 @@ import {
 import type { Question } from "@/lib/types";
 import type { PaperBlueprintSnapshot } from "@/lib/board-blueprints";
 import type { SharedPaperRecord } from "@/lib/shared-papers";
+import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
 
 interface SharePaperModalProps {
   isOpen: boolean;
@@ -135,7 +136,8 @@ export function SharePaperModal({
 
   return (
     <MotionModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4">
-      <MotionModalPanel className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <MotionModalPanel className="w-full max-w-lg">
+        <GlassCard className="w-full rounded-2xl border border-slate-200 dark:border-white/15 overflow-hidden flex flex-col max-h-[92vh]">
         <div className="px-5 py-4 bg-gradient-to-r from-emerald-700 via-teal-700 to-slate-900 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -281,17 +283,20 @@ export function SharePaperModal({
             {sharedPaper ? "Done" : "Cancel"}
           </button>
           {!sharedPaper && (
-            <button
-              type="button"
-              onClick={handleCreateShareLink}
+            <GlassActionButton
+              onAction={handleCreateShareLink}
               disabled={sharing || questions.length === 0}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              material="tinted"
+              size="sm"
+              pendingLabel="Creating..."
+              successLabel="Created"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold"
             >
-              {sharing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5" />}
               <span>Create Share Link</span>
-            </button>
+            </GlassActionButton>
           )}
         </div>
+        </GlassCard>
       </MotionModalPanel>
     </MotionModalBackdrop>
   );

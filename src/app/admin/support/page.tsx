@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import type {
   SupportConversation,
   SupportMessage,
@@ -216,17 +217,19 @@ export default function AdminSupportPage() {
           </p>
         </div>
 
-        <button
+        <GlassButton
           type="button"
+          material="clear"
+          size="sm"
           onClick={() => {
             loadConversations();
             if (selectedId) loadThread(selectedId, true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-extrabold shadow-xs cursor-pointer self-start sm:self-auto"
+          className="rounded-xl border border-slate-200 dark:border-white/15 font-extrabold text-xs self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh Inbox</span>
-        </button>
+        </GlassButton>
       </div>
 
       {/* Stats Cards */}
@@ -277,22 +280,18 @@ export default function AdminSupportPage() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 text-xs font-bold">
-              {(["all", "open", "resolved"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setStatusFilter(tab)}
-                  className={`py-1.5 rounded-xl capitalize transition-colors cursor-pointer ${
-                    statusFilter === tab
-                      ? "bg-slate-900 dark:bg-emerald-600 text-white"
-                      : "bg-slate-100 dark:bg-[#141414] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1f1f1f]"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
+            <GlassTabs
+              aria-label="Filter support conversations"
+              size="sm"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              className="w-full rounded-xl"
+              options={[
+                { value: "all", label: "All" },
+                { value: "open", label: "Open" },
+                { value: "resolved", label: "Resolved" },
+              ]}
+            />
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
@@ -589,10 +588,12 @@ export default function AdminSupportPage() {
                     placeholder="Write a reply... (Enter to send)"
                     className="flex-1 min-w-0 resize-none px-3 sm:px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                   />
-                  <button
+                  <GlassButton
                     type="submit"
+                    material="tinted"
+                    size="md"
                     disabled={sending || !replyText.trim()}
-                    className="px-3.5 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-45 text-white font-black text-xs flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white font-black text-xs px-4 shrink-0"
                     aria-label="Send Reply"
                   >
                     {sending ? (
@@ -601,7 +602,7 @@ export default function AdminSupportPage() {
                       <Send className="w-4 h-4" />
                     )}
                     <span className="hidden sm:inline">Send Reply</span>
-                  </button>
+                  </GlassButton>
                 </form>
               </div>
             </>

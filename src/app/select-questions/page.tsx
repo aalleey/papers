@@ -28,6 +28,7 @@ import { SubscriptionModal } from "@/components/SubscriptionModal";
 import { ClientAuthModal } from "@/components/ClientAuthModal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import type { AccessControlInfo } from "@/lib/curriculum-access";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 import { BoardBlueprintModal, type BlueprintMetaPayload } from "@/components/BoardBlueprintModal";
@@ -1868,33 +1869,19 @@ export default function SelectQuestionsPage() {
                   <BookOpen className="w-3 h-3 text-slate-400" />
                   Language Format
                 </div>
-                <div className="flex items-center justify-between gap-1 text-slate-600 font-medium">
-                  {[
+                <GlassTabs
+                  aria-label="Language Format"
+                  value={languageMode}
+                  onValueChange={setLanguageMode}
+                  size="sm"
+                  highlightClassName="bg-emerald-600 text-white"
+                  className="w-full"
+                  options={[
                     { value: "Bilingual", label: "Bilingual" },
                     { value: "English", label: "English" },
-                    { value: "Urdu", label: "اردو" },
-                  ].map((lang) => (
-                    <label
-                      key={lang.value}
-                      className={`flex-1 text-center inline-flex items-center justify-center gap-1 cursor-pointer select-none px-2.5 py-1 rounded-lg transition-colors ${
-                        languageMode === lang.value
-                          ? "bg-emerald-600 text-white font-semibold"
-                          : "hover:bg-slate-100"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="lang"
-                        checked={languageMode === lang.value}
-                        onChange={() => setLanguageMode(lang.value as any)}
-                        className="sr-only"
-                      />
-                      <span className={lang.value === "Urdu" ? "font-urdu text-sm leading-none" : ""}>
-                        {lang.label}
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                    { value: "Urdu", label: <span className="font-urdu text-sm leading-none">اردو</span> },
+                  ]}
+                />
               </div>
             </div>
 
@@ -3239,25 +3226,21 @@ export default function SelectQuestionsPage() {
               </button>
             )}
 
-            <button
+            <GlassButton
               onClick={handleGeneratePaper}
               disabled={selectedCounts.total === 0}
               id="btn-generate-paper-bottom"
-              className={`relative overflow-hidden flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer ${
+              material={selectedCounts.total === 0 ? "clear" : "tinted"}
+              size="md"
+              icon={<ArrowRight className="w-4 h-4" />}
+              className={`flex-1 sm:flex-initial rounded-xl px-6 text-xs sm:text-sm font-black ${
                 selectedCounts.total === 0
-                  ? "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none"
-                  : "bg-gradient-to-b from-emerald-400/95 via-emerald-500/90 to-teal-600/95 hover:from-emerald-300 hover:to-teal-500 border border-emerald-200/80 shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.5),inset_0_2px_2px_0_rgba(255,255,255,0.75)] hover:-translate-y-0.5 active:translate-y-0.5"
+                  ? "bg-slate-300 dark:bg-white/10 text-slate-500"
+                  : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-md"
               }`}
             >
-              {selectedCounts.total > 0 && (
-                <span
-                  className="pointer-events-none absolute inset-x-2 top-0.5 h-2 rounded-t-full bg-gradient-to-b from-white/60 to-transparent"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="relative z-10">Generate Paper ({selectedCounts.total})</span>
-              <ArrowRight className="w-4 h-4 relative z-10" />
-            </button>
+              <span>Generate Paper ({selectedCounts.total})</span>
+            </GlassButton>
           </div>
         </div>
       </footer>

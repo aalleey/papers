@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   type AdminPermissionKey,
   getFirstAllowedAdminRoute,
@@ -88,7 +89,10 @@ export function AdminNav({ user }: AdminNavProps) {
     hasAdminPermission(user, item.permission)
   );
 
+  const isLoginPage = pathname === "/admin/login";
+
   useEffect(() => {
+    if (isLoginPage) return;
     if (!user || user.role !== "admin") {
       router.push("/login");
       return;
@@ -101,7 +105,11 @@ export function AdminNav({ user }: AdminNavProps) {
         router.replace(fallback);
       }
     }
-  }, [user, pathname, router]);
+  }, [user, pathname, router, isLoginPage]);
+
+  if (isLoginPage) {
+    return null;
+  }
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -120,13 +128,18 @@ export function AdminNav({ user }: AdminNavProps) {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <ThemeToggle variant="icon" />
-          <NextLink
-            href="/select-questions"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+          <GlassButton
+            asChild
+            material="tinted"
+            size="sm"
+            pull={false}
+            className="hidden sm:inline-flex rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Generator</span>
-          </NextLink>
+            <NextLink href="/select-questions">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Generator</span>
+            </NextLink>
+          </GlassButton>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -168,29 +181,37 @@ export function AdminNav({ user }: AdminNavProps) {
 
         {/* Quick Workspace Switcher */}
         <div className="p-3 border-b border-slate-800/80 dark:border-white/10 space-y-1.5 shrink-0">
-          <NextLink
-            href="/select-questions"
-            onClick={() => setMobileOpen(false)}
-            className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-between"
+          <GlassButton
+            asChild
+            material="tinted"
+            size="sm"
+            pull={false}
+            className="w-full h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs justify-between"
           >
-            <span className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Exam Generator</span>
-            </span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-          </NextLink>
+            <NextLink href="/select-questions" onClick={() => setMobileOpen(false)}>
+              <span className="flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Exam Generator</span>
+              </span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </NextLink>
+          </GlassButton>
 
-          <NextLink
-            href="/quick-paper"
-            onClick={() => setMobileOpen(false)}
-            className="w-full py-2 px-3 rounded-lg bg-slate-900 dark:bg-[#0a0a0a] hover:bg-slate-800 dark:hover:bg-[#141414] border border-slate-800 dark:border-white/12 text-slate-200 hover:text-white font-semibold text-xs transition-colors flex items-center justify-between"
+          <GlassButton
+            asChild
+            material="clear"
+            size="sm"
+            pull={false}
+            className="w-full h-9 px-3 rounded-lg bg-slate-900 dark:bg-[#0a0a0a] hover:bg-slate-800 dark:hover:bg-[#141414] border border-slate-800 dark:border-white/12 text-slate-200 hover:text-white font-semibold text-xs justify-between"
           >
-            <span className="flex items-center gap-2">
-              <FileText className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Quick Paper Studio</span>
-            </span>
-            <ExternalLink className="w-3 h-3 text-slate-500" />
-          </NextLink>
+            <NextLink href="/quick-paper" onClick={() => setMobileOpen(false)}>
+              <span className="flex items-center gap-2">
+                <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Quick Paper Studio</span>
+              </span>
+              <ExternalLink className="w-3 h-3 text-slate-500" />
+            </NextLink>
+          </GlassButton>
         </div>
 
         {/* Navigation Links */}

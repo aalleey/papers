@@ -30,6 +30,7 @@ import {
   Download,
 } from "lucide-react";
 import { AdSlot } from "@/components/AdSlot";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   parseRawTextToExam,
   serializeExamDataToRawText,
@@ -2202,41 +2203,54 @@ export default function QuickPaperPage() {
               )}
             </button>
 
-            <button
+            <GlassButton
               onClick={handleDownloadWord}
               disabled={isExportingDocx}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-[0_3px_0_0_#1e3a8a] active:translate-y-0.5 transition-all disabled:opacity-50 cursor-pointer"
+              material="tinted"
+              size="sm"
+              icon={
+                isExportingDocx ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <FileText className="w-3.5 h-3.5" />
+                )
+              }
+              iconPosition="start"
+              className="rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-3 shadow-sm"
               title="Download editable Microsoft Word file (.docx)"
             >
-              {isExportingDocx ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <FileText className="w-3.5 h-3.5" />
-              )}
               <span className="hidden sm:inline">Word (.docx)</span>
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               onClick={handleDownloadPdf}
               disabled={isExportingPdf}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              material="tinted"
+              size="sm"
+              icon={
+                isExportingPdf ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )
+              }
+              iconPosition="start"
+              className="rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 shadow-sm"
               title="Download Paper directly as PDF (.pdf)"
             >
-              {isExportingPdf ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Download className="w-3.5 h-3.5" />
-              )}
               <span className="hidden sm:inline">{isExportingPdf ? "Saving PDF..." : "Download PDF"}</span>
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               onClick={handlePrint}
-              className="relative overflow-hidden flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 hover:from-emerald-300 hover:to-teal-500 text-white font-extrabold text-xs border border-emerald-200/80 shadow-[0_3px_0_0_#065f46,0_8px_16px_-3px_rgba(16,185,129,0.45),inset_0_1px_1px_rgba(255,255,255,0.7)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+              material="tinted"
+              size="sm"
+              icon={<Printer className="w-3.5 h-3.5" />}
+              iconPosition="start"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-3.5 shadow-sm"
             >
-              <Printer className="w-3.5 h-3.5" />
               <span>Print PDF</span>
-            </button>
+            </GlassButton>
           </div>
         </div>
       </header>

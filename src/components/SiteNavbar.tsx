@@ -21,6 +21,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePwa } from "@/components/PwaProvider";
+import { GlassButton } from "@/components/liquid-glass";
 import { ClientUser, isPaidSubscriber } from "@/lib/types";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
 
@@ -307,58 +308,74 @@ export function SiteNavbar({
                     <span>Sign In</span>
                   </button>
                   <div className="hidden sm:flex items-center gap-1.5 lg:gap-2">
-                  <button
+                  <GlassButton
                     onClick={handleOpenAuth}
                     id="nav-client-login-btn"
-                    className="inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-white/85 via-white/45 to-white/70 hover:from-white hover:via-white/70 hover:to-emerald-50/75 backdrop-blur-2xl border border-white/95 ring-1 ring-slate-900/[0.04] text-slate-800 hover:text-emerald-900 text-xs font-bold shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_10px_22px_-4px_rgba(15,23,42,0.14),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.12)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(167,243,208,0.9),0_14px_26px_-4px_rgba(16,185,129,0.22),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(203,213,225,0.9)] dark:bg-none dark:bg-white/[0.07] dark:hover:bg-white/12 dark:border-white/15 dark:ring-white/10 dark:shadow-none dark:hover:shadow-none transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                    size="sm"
+                    material="clear"
+                    icon={<LogIn className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                    iconPosition="start"
+                    className="rounded-xl text-slate-800 dark:text-slate-100 text-xs font-bold whitespace-nowrap shrink-0"
                   >
-                    <LogIn className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Sign In</span>
-                  </button>
-                  <Link
-                    href="/register"
-                    id="nav-client-signup-btn"
-                    className="hidden md:inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-50/85 via-white/45 to-teal-50/75 hover:from-white hover:via-emerald-50/65 hover:to-teal-100/80 backdrop-blur-2xl border border-white/95 ring-1 ring-emerald-500/15 text-emerald-900 hover:text-emerald-950 text-xs font-extrabold shadow-[0_4px_0_0_rgba(167,243,208,0.95),0_10px_22px_-4px_rgba(16,185,129,0.18),inset_0_2px_2px_0_rgba(255,255,255,1),inset_0_-2px_6px_0_rgba(16,185,129,0.18)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_rgba(110,231,183,1),0_14px_28px_-4px_rgba(16,185,129,0.28),inset_0_2px_3px_0_#ffffff] active:translate-y-0.5 active:shadow-[0_2px_0_0_rgba(167,243,208,1)] dark:bg-none dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/30 dark:ring-emerald-500/20 dark:shadow-none dark:hover:shadow-none transition-all duration-150 whitespace-nowrap shrink-0"
+                  </GlassButton>
+                  <GlassButton
+                    asChild
+                    size="sm"
+                    material="clear"
+                    icon={<User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                    iconPosition="start"
+                    className="hidden md:inline-flex rounded-xl text-emerald-900 dark:text-emerald-300 text-xs font-extrabold whitespace-nowrap shrink-0"
                   >
-                    <User className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Register</span>
-                  </Link>
+                    <Link href="/register" id="nav-client-signup-btn">
+                      <span>Register</span>
+                    </Link>
+                  </GlassButton>
                 </div>
                 </>
               )}
 
               {clientUser ? (
                 isPaidSubscriber(clientUser) ? (
-                  <Link
-                    href="/select-questions"
-                    id="nav-generate-paper-btn"
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_#065f46,0_14px_24px_-4px_rgba(16,185,129,0.55),inset_0_2px_2px_rgba(255,255,255,0.75)] active:translate-y-0.5 active:shadow-[0_2px_0_0_#065f46] transition-all duration-150 whitespace-nowrap shrink-0"
+                  <GlassButton
+                    asChild
+                    material="tinted"
+                    size="sm"
+                    icon={<ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 xl:px-4 shadow-sm"
                   >
-                    <span className="sm:hidden">Generate</span>
-                    <span className="hidden sm:inline">Generate Paper</span>
-                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                  </Link>
+                    <Link href="/select-questions" id="nav-generate-paper-btn">
+                      <span className="sm:hidden">Generate</span>
+                      <span className="hidden sm:inline">Generate Paper</span>
+                    </Link>
+                  </GlassButton>
                 ) : (
-                  <Link
-                    href="/pricing"
-                    id="nav-generate-paper-btn"
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#9a3412,0_10px_20px_-4px_rgba(245,158,11,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap shrink-0"
+                  <GlassButton
+                    asChild
+                    material="tinted"
+                    size="sm"
+                    icon={<ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                    className="rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 xl:px-4 shadow-sm"
                   >
-                    <span className="sm:hidden">Upgrade</span>
-                    <span className="hidden sm:inline">Upgrade Plan</span>
-                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                  </Link>
+                    <Link href="/pricing" id="nav-generate-paper-btn">
+                      <span className="sm:hidden">Upgrade</span>
+                      <span className="hidden sm:inline">Upgrade Plan</span>
+                    </Link>
+                  </GlassButton>
                 )
               ) : (
-                <Link
-                  href="/pricing"
-                  id="nav-generate-paper-btn"
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 xl:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-bold text-[11px] sm:text-xs shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_#065f46,0_14px_24px_-4px_rgba(16,185,129,0.55),inset_0_2px_2px_rgba(255,255,255,0.75)] active:translate-y-0.5 active:shadow-[0_2px_0_0_#065f46] transition-all duration-150 whitespace-nowrap shrink-0"
+                <GlassButton
+                  asChild
+                  material="tinted"
+                  size="sm"
+                  icon={<ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 xl:px-4 shadow-sm"
                 >
-                  <span className="sm:hidden">Pricing</span>
-                  <span className="hidden sm:inline">Plans &amp; Pricing</span>
-                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                </Link>
+                  <Link href="/pricing" id="nav-generate-paper-btn">
+                    <span className="sm:hidden">Pricing</span>
+                    <span className="hidden sm:inline">Plans &amp; Pricing</span>
+                  </Link>
+                </GlassButton>
               )}
 
               {/* Mobile / Laptop Menu Button */}

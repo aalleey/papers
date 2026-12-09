@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu, Geist } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
@@ -10,13 +10,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PwaProvider } from "@/components/PwaProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { GlassStyles } from "@/components/liquid-glass";
+import { cn } from "@/lib/utils";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
   variable: "--font-urdu",
@@ -405,7 +402,7 @@ export default function RootLayout({
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={cn("h-full", "antialiased", notoNastaliqUrdu.variable, "font-sans", geist.variable)}>
       <head>
         {adsenseClient && (
           <>
@@ -450,6 +447,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50 dark:bg-black text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-500/35 dark:selection:text-emerald-50"
       >
+        <GlassStyles />
         <MotionProvider>
           <ThemeProvider>
             <PwaProvider>

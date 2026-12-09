@@ -30,6 +30,7 @@ import { PaperEditorPrintStyles } from "@/components/paper-editor/PaperEditorPri
 import { isPaywallEnabled } from "@/lib/monetization";
 import { fetchLiveMonetizationMode, useMonetizationMode } from "@/lib/monetization-client";
 import { AdSlot } from "@/components/AdSlot";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   ArrowLeft,
   Printer,
@@ -1972,39 +1973,50 @@ export default function PaperEditorPage() {
                 <span className="hidden 2xl:inline">Online Test</span>
               </button>
 
-              <button
+              <GlassButton
                 onClick={() => setShowShareModal(true)}
                 disabled={questions.length === 0}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-40 cursor-pointer"
+                material="tinted"
+                size="sm"
+                icon={<Share2 className="w-3.5 h-3.5" />}
+                iconPosition="start"
+                className="rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-2.5 sm:px-3 shadow-sm"
                 title="Share Paper via WhatsApp / Clone Link"
               >
-                <Share2 className="w-3.5 h-3.5" />
                 <span className="hidden 2xl:inline">Share</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 onClick={handleExportWord}
                 disabled={isExportingDocx}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                material="tinted"
+                size="sm"
+                icon={<FileText className="w-3.5 h-3.5" />}
+                iconPosition="start"
+                className="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-2.5 sm:px-3 shadow-sm"
                 title="Download editable Microsoft Word (.docx) file"
               >
-                <FileText className="w-3.5 h-3.5" />
                 <span className="hidden xl:inline">{isExportingDocx ? "Exporting..." : "Word"}</span>
-              </button>
+              </GlassButton>
 
-              <button
+              <GlassButton
                 onClick={handleDownloadPdf}
                 disabled={isExportingPdf}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-rose-600/20 hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                material="tinted"
+                size="sm"
+                icon={
+                  isExportingPdf ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )
+                }
+                iconPosition="start"
+                className="rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-2.5 sm:px-3 shadow-sm"
                 title="Download Paper directly as PDF (.pdf)"
               >
-                {isExportingPdf ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Download className="w-3.5 h-3.5" />
-                )}
                 <span className="hidden xl:inline">{isExportingPdf ? "Saving PDF..." : "PDF"}</span>
-              </button>
+              </GlassButton>
             </div>
 
             {/* Print Split Button */}
