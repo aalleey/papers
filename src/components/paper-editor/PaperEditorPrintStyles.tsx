@@ -102,6 +102,13 @@ export function PaperEditorPrintStyles({
               overflow-x: hidden !important;
             }
             .paper-sheet,
+            .paper-sheet *,
+            #printable-paper,
+            #printable-paper * {
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .paper-sheet,
             #paper-outer-container {
               width: 100% !important;
               max-width: 100% !important;

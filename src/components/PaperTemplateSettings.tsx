@@ -285,6 +285,7 @@ export function PaperTemplateSettings({ client, onSaved }: Props) {
               <div>
                 <label className={labelCls}>Header style</label>
                 <select className={inputCls} value={tpl.headerStyle} onChange={(e) => set("headerStyle", e.target.value as UserPaperTemplate["headerStyle"])}>
+                  <option value="style3">Navy Ribbon (Test Series)</option>
                   <option value="style1">Punjab Boards</option>
                   <option value="style2">Federal Board (FBISE)</option>
                 </select>
@@ -404,7 +405,7 @@ export function PaperTemplateSettings({ client, onSaved }: Props) {
                           {instName}
                         </div>
                         <div className="text-[10px] font-bold text-slate-600 mt-0.5">
-                          {tpl.paperTypeBanner} &bull; {tpl.headerStyle === "style2" ? "FBISE" : "BISE"}
+                          {tpl.paperTypeBanner} &bull; {tpl.headerStyle === "style2" ? "FBISE" : tpl.headerStyle === "style3" ? "Navy Ribbon" : "BISE"}
                         </div>
                       </div>
                       {tpl.includePaperCode && (

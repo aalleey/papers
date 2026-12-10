@@ -134,7 +134,7 @@ export default function PaperEditorPage() {
 
   // --- MODEL & HEADER DESIGN STYLES ---
   // style1: Punjab Boards (Default) | style2: Federal Board (FBISE)
-  const [headerStyle, setHeaderStyle] = useState<"style1" | "style2">("style1");
+  const [headerStyle, setHeaderStyle] = useState<"style1" | "style2" | "style3">("style3");
   const [languageMode, setLanguageMode] = useState<"Bilingual" | "English" | "Urdu">("Bilingual");
 
   // Custom Banner Header
@@ -248,7 +248,7 @@ export default function PaperEditorPage() {
         setFitToOnePage(savedFitToOnePage === "true");
       }
       const savedHeaderStyle = localStorage.getItem("paperwala_header_style");
-      if (savedHeaderStyle === "style1" || savedHeaderStyle === "style2") {
+      if (savedHeaderStyle === "style1" || savedHeaderStyle === "style2" || savedHeaderStyle === "style3") {
         setHeaderStyle(savedHeaderStyle);
       }
       const savedBorder = localStorage.getItem("paperwala_paper_border");
@@ -280,7 +280,7 @@ export default function PaperEditorPage() {
     }
   };
 
-  const updateHeaderStyle = (style: "style1" | "style2") => {
+  const updateHeaderStyle = (style: "style1" | "style2" | "style3") => {
     setHeaderStyle(style);
     try {
       localStorage.setItem("paperwala_header_style", style);
@@ -399,7 +399,7 @@ export default function PaperEditorPage() {
         chapterId?: string;
         syllabusText?: string;
         timeDuration?: string;
-        headerStyle?: "style1" | "style2";
+        headerStyle?: "style1" | "style2" | "style3";
         boardBlueprint?: PaperBlueprintSnapshot;
       } | null = null;
 
@@ -835,7 +835,7 @@ export default function PaperEditorPage() {
           totalMarks,
           languageMode,
           version: paperVersion,
-          headerStyle,
+          headerStyle: headerStyle === "style3" ? "style1" : headerStyle,
         }),
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -1009,7 +1009,7 @@ export default function PaperEditorPage() {
       classNameText,
       totalMarks,
       languageMode,
-      headerStyle,
+      headerStyle: headerStyle === "style3" ? "style1" : headerStyle,
       paperVersion,
       institutionName,
       paperTypeBanner,
@@ -1240,7 +1240,7 @@ export default function PaperEditorPage() {
         noteUr: includeInstructions ? defaultUrduInstruction : "",
         paperTypeBanner,
         logoBase64,
-        headerStyle,
+        headerStyle: headerStyle === "style3" ? "style1" : headerStyle,
         includeStudentInfo: includeStudentSection,
         includeBubbleSheet,
         includeAnswerKey: includeMcqAnswerKey,
@@ -1333,7 +1333,7 @@ export default function PaperEditorPage() {
           totalMarks,
           languageMode,
           version: paperVersion,
-          headerStyle,
+          headerStyle: headerStyle === "style3" ? "style1" : headerStyle,
         }),
       })
         .then((r) => (r.ok ? r.json() : null))
@@ -2178,10 +2178,11 @@ export default function PaperEditorPage() {
             <select
               id="headerStyleSelect"
               value={headerStyle}
-              onChange={(e) => updateHeaderStyle(e.target.value as "style1" | "style2")}
+              onChange={(e) => updateHeaderStyle(e.target.value as "style1" | "style2" | "style3")}
               className="h-8 px-2.5 rounded-lg border border-slate-300/90 font-bold text-slate-800 bg-white shadow-2xs outline-none focus:border-emerald-600 cursor-pointer text-[11px] sm:text-xs"
               title="Select Examination Header & Question Layout Model"
             >
+              <option value="style3">Style 3: Navy Ribbon (Test Series)</option>
               <option value="style1">Style 1: Punjab Boards</option>
               <option value="style2">Style 2: Federal Board (FBISE)</option>
             </select>
@@ -3008,10 +3009,11 @@ export default function PaperEditorPage() {
                     <label className="font-bold text-slate-700 block mb-1">Header Design Style</label>
                     <select
                       value={headerStyle}
-                      onChange={(e) => updateHeaderStyle(e.target.value as "style1" | "style2")}
+                      onChange={(e) => updateHeaderStyle(e.target.value as "style1" | "style2" | "style3")}
                       className="w-full p-2.5 border border-slate-300 rounded-lg font-bold text-blue-700 bg-white"
                     >
-                      <option value="style1">Style 1: Punjab Boards (Default)</option>
+                      <option value="style3">Style 3: Navy Ribbon (Test Series Default)</option>
+                      <option value="style1">Style 1: Punjab Boards</option>
                       <option value="style2">Style 2: Federal Board (FBISE)</option>
                     </select>
                     <p className="text-[11px] text-slate-500 mt-1">
@@ -3435,6 +3437,150 @@ export default function PaperEditorPage() {
                       </span>
                     </div>
                   </div>
+                ) : headerStyle === "style3" ? (
+                  /* 3. Navy Ribbon (Test Series 2-Page PDF Layout) */
+                  <div className="space-y-1.5 font-sans text-[#111827]">
+                    {/* 3-Column Top Institute Header */}
+                    <div className="flex items-center justify-between gap-2.5">
+                      {/* Left: Logo or Dashed Placeholder */}
+                      <div
+                        className="shrink-0 flex items-center justify-center rounded-xl overflow-hidden text-center"
+                        style={{
+                          width: is2Up ? "58px" : "74px",
+                          height: is2Up ? "46px" : "58px",
+                          border: logoBase64 ? "1px solid #cbd5e1" : "1.5px dashed #94a3b8",
+                          backgroundColor: "#f8fafc",
+                        }}
+                      >
+                        {logoBase64 ? (
+                          <img
+                            src={logoBase64}
+                            alt="Institute Logo"
+                            style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                          />
+                        ) : (
+                          <span className="text-[8.5px] leading-tight font-semibold text-[#64748b] px-1">
+                            Your institute&apos;s logo here
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Center: Deep Navy Bordered Pill + Address/Phone */}
+                      <div className="flex-1 min-w-0 flex flex-col items-center text-center gap-1">
+                        <div
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) => setInstitutionName(e.currentTarget.textContent || institutionName)}
+                          style={{
+                            border: "2px solid #16284c",
+                            fontSize: `${is2Up ? Math.min(instFontSize, 14) : Math.min(instFontSize, 20)}px`,
+                          }}
+                          className="rounded-xl px-4 sm:px-6 py-1 font-black text-[#16284c] uppercase tracking-tight outline-none leading-tight max-w-full"
+                        >
+                          {institutionName || "Your institute's name here"}
+                        </div>
+                        <div
+                          contentEditable
+                          suppressContentEditableWarning
+                          className="inline-flex items-center justify-center gap-1 text-[9.5px] sm:text-[10.5px] italic text-[#64748b] outline-none"
+                        >
+                          <span style={{ color: "#c89d34", fontStyle: "normal" }} aria-hidden="true">📍</span>
+                          <span>Your institute&apos;s address and phone number here</span>
+                        </div>
+                      </div>
+
+                      {/* Right: OBTAINED MARKS Box */}
+                      <div
+                        className="shrink-0 rounded-md overflow-hidden flex flex-col justify-between text-center"
+                        style={{
+                          width: is2Up ? "88px" : "112px",
+                          minHeight: is2Up ? "46px" : "58px",
+                          border: "1.5px solid #16284c",
+                          backgroundColor: "#ffffff",
+                        }}
+                      >
+                        <div
+                          className="py-0.5 px-1 text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-white"
+                          style={{ backgroundColor: "#16284c" }}
+                        >
+                          OBTAINED MARKS
+                        </div>
+                        <div className="flex-1 min-h-[18px]" />
+                        <div
+                          className="py-0.5 px-1 text-[8.5px] sm:text-[9.5px] font-bold text-[#16284c] border-t border-[#cbd5e1]"
+                          style={{ backgroundColor: "#eef1f6" }}
+                        >
+                          out of {totalMarks}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3-Part Subject / Chapter Ribbon Bar */}
+                    <div className="flex items-stretch overflow-hidden rounded-md text-[10px] sm:text-[11px] leading-tight">
+                      <div
+                        className="px-2.5 py-1.5 font-black uppercase tracking-wide shrink-0 flex items-center"
+                        style={{ backgroundColor: "#c89d34", color: "#16284c" }}
+                      >
+                        {subjectTitle} &middot; {classNameText}
+                      </div>
+                      <div
+                        className="px-3 py-1.5 font-black uppercase tracking-wider text-white flex-1 text-center flex items-center justify-center"
+                        style={{ backgroundColor: "#16284c" }}
+                      >
+                        {paperTypeBanner}
+                      </div>
+                      <div
+                        className="px-2.5 py-1.5 font-bold text-white shrink-0 flex items-center"
+                        style={{ backgroundColor: "#2a3b5c" }}
+                      >
+                        {boardBlueprint ? "Board pattern" : "Chapter test"}
+                      </div>
+                    </div>
+
+                    {/* Student Metadata Row */}
+                    {includeStudentSection && (
+                      <div
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 text-[10px] sm:text-[11px] font-bold text-[#111827]"
+                        style={{ borderBottom: "1.5px solid #16284c" }}
+                      >
+                        <span>Name: _______________________</span>
+                        <span>Roll No: ___________</span>
+                        <span>Paper Code: <strong className="font-mono">{currentPaperCode}</strong></span>
+                        <span>Marks: <strong>{totalMarks}</strong></span>
+                        <span>Time: <strong>{timeDuration}</strong></span>
+                      </div>
+                    )}
+
+                    {/* Compact Inline MCQ Bubble Strip */}
+                    {includeBubbleSheet && displayedMcqs.length > 0 && (
+                      <div
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-[9.5px] font-bold text-[#111827]"
+                        style={{ borderBottom: "1px solid #cbd5e1" }}
+                      >
+                        {displayedMcqs.map((_, bIdx) => (
+                          <span key={bIdx} className="inline-flex items-center gap-1 whitespace-nowrap">
+                            <span className="font-mono text-[#16284c] font-black">{bIdx + 1}</span>
+                            {(["A", "B", "C", "D"] as const).map((letter) => (
+                              <span
+                                key={letter}
+                                className="inline-flex items-center justify-center rounded-full font-bold"
+                                style={{
+                                  width: "15px",
+                                  height: "15px",
+                                  fontSize: "8px",
+                                  border: "1px solid #475569",
+                                  color: "#111827",
+                                  backgroundColor: "#ffffff",
+                                }}
+                              >
+                                {letter}
+                              </span>
+                            ))}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ) : headerStyle === "style2" ? (
                   /* 2. Federal Board (FBISE) Header Layout */
                   <div className="border-2 border-black bg-white mb-0 p-2 text-center space-y-1.5 font-sans">
@@ -3693,7 +3839,7 @@ export default function PaperEditorPage() {
             {/* ===================================================================
                 STUDENT DETAILS TABLE (Exact layout from reference)
                 =================================================================== */}
-            {includeStudentSection && (
+            {headerStyle !== "style3" && includeStudentSection && (
               <table
                 className={`paper-table ${languageMode === "Urdu" ? "urdu-text font-urdu" : ""}`}
                 dir={languageMode === "Urdu" ? "rtl" : "ltr"}
@@ -3880,6 +4026,25 @@ export default function PaperEditorPage() {
             {includeMcqs && displayedMcqs.length > 0 && (
               <div className="objective-section pt-1" style={{ fontSize: `${is2Up ? Math.min(objFontSize, 10) : objFontSize}px` }}>
                 {/* Section Header */}
+                {headerStyle === "style3" ? (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 mb-2 text-[11px] sm:text-xs font-bold text-[#111827]"
+                    style={{ backgroundColor: "#e6ebf4", borderLeft: "4px solid #16284c" }}
+                  >
+                    <span className="font-black text-[#16284c]">
+                      Q.1 &nbsp; Encircle the correct option.
+                    </span>
+                    <span className="font-mono text-[10.5px] font-black text-[#16284c]">
+                      {displayedMcqs.length} &times; {displayedMcqs[0]?.marks || 1} = {effectiveMcqMarks}
+                    </span>
+                    {languageMode !== "English" && (
+                      <span className="font-urdu text-[13px] font-bold text-[#16284c]" dir="rtl">
+                        درست جواب کے گرد دائرہ لگائیں۔
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                <>
                 <div
                   dir={languageMode === "Urdu" ? "rtl" : "ltr"}
                   className={`section-title border-b-2 border-black pb-0.5 mb-1 flex items-center justify-between font-black uppercase tracking-wider ${is2Up ? "text-[11px]" : "text-xs sm:text-sm"}`}
@@ -3935,9 +4100,11 @@ export default function PaperEditorPage() {
                     </span>
                   )}
                 </div>
+                </>
+                )}
 
                 {/* Compact OMR Bubble Sheet Grid (Color-Coded A/B/C/D matching reference) */}
-                {includeBubbleSheet && (
+                {headerStyle !== "style3" && includeBubbleSheet && (
                   <div className="bubble-sheet-container mb-2">
                     <table className="bubble-sheet-table">
                       <tbody>
@@ -4261,6 +4428,24 @@ export default function PaperEditorPage() {
 
                       return (
                         <div key={`short-group-${group.questionNumber}`} className={isBpGroup ? "mb-2.5" : ""}>
+                          {headerStyle === "style3" ? (
+                            <div
+                              className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 mb-2 text-[11px] sm:text-xs font-bold text-[#111827]"
+                              style={{ backgroundColor: "#e6ebf4", borderLeft: "4px solid #16284c" }}
+                            >
+                              <span className="font-black text-[#16284c]">
+                                Q.{group.questionNumber} &nbsp; Write short answers to {isBpGroup ? `any ${attempt}` : "the following"} questions.
+                              </span>
+                              <span className="font-mono text-[10.5px] font-black text-[#16284c]">
+                                {isBpGroup ? `${attempt} × ${group.marksPerQuestion} = ${groupMarks}` : `${groupShorts.length} × 2 = ${effectiveShortMarks}`}
+                              </span>
+                              {languageMode !== "English" && (
+                                <span className="font-urdu text-[13px] font-bold text-[#16284c]" dir="rtl">
+                                  مندرجہ ذیل سوالات کے مختصر جوابات لکھیں۔
+                                </span>
+                              )}
+                            </div>
+                          ) : (
                           <div
                             className={`${
                               languageMode === "Bilingual"
@@ -4287,6 +4472,7 @@ export default function PaperEditorPage() {
                               </span>
                             )}
                           </div>
+                          )}
 
                           {/* Rendering: Federal Board Table vs Punjab Board Bilingual Table */}
                           {headerStyle === "style2" ? (
@@ -4463,6 +4649,26 @@ export default function PaperEditorPage() {
                       </span>
                     </div>
 
+                    {headerStyle === "style3" ? (
+                      <div
+                        className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 mb-2 text-[11px] sm:text-xs font-bold text-[#111827]"
+                        style={{ backgroundColor: "#e6ebf4", borderLeft: "4px solid #16284c" }}
+                      >
+                        <span className="font-black text-[#16284c]">
+                          Q.3 &nbsp; Answer the following question{longs.length > 1 ? "s" : ""} in detail.
+                        </span>
+                        <span className="font-mono text-[10.5px] font-black text-[#16284c]">
+                          {boardBlueprint
+                            ? `${Math.min(longs.length, boardBlueprint.longSection.attemptCount)} × ${boardBlueprint.longSection.marksPerQuestion} = ${effectiveLongMarks}`
+                            : `${longs.length} × 5 = ${effectiveLongMarks}`}
+                        </span>
+                        {languageMode !== "English" && (
+                          <span className="font-urdu text-[13px] font-bold text-[#16284c]" dir="rtl">
+                            مندرجہ ذیل سوال کا تفصیلی جواب لکھیں۔
+                          </span>
+                        )}
+                      </div>
+                    ) : (
                     <div
                       className={`${
                         languageMode === "Bilingual"
@@ -4499,6 +4705,7 @@ export default function PaperEditorPage() {
                         </span>
                       )}
                     </div>
+                    )}
 
                     {/* Rendering: Federal Board Table vs Punjab Board Bilingual */}
                     {headerStyle === "style2" ? (
@@ -4615,6 +4822,121 @@ export default function PaperEditorPage() {
                 =================================================================== */}
             {includeMcqAnswerKey && displayedMcqs.length > 0 && (
               <div className="answer-key-section pt-5 page-break">
+                {headerStyle === "style3" ? (
+                  <div className="space-y-3 font-sans text-[#111827]">
+                    {/* Page 2 Top Institute Header */}
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div
+                        className="shrink-0 flex items-center justify-center rounded-xl overflow-hidden text-center"
+                        style={{
+                          width: "74px",
+                          height: "58px",
+                          border: logoBase64 ? "1px solid #cbd5e1" : "1.5px dashed #94a3b8",
+                          backgroundColor: "#f8fafc",
+                        }}
+                      >
+                        {logoBase64 ? (
+                          <img
+                            src={logoBase64}
+                            alt="Institute Logo"
+                            style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                          />
+                        ) : (
+                          <span className="text-[8.5px] leading-tight font-semibold text-[#64748b] px-1">
+                            Your institute&apos;s logo here
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col items-center text-center gap-1">
+                        <div
+                          style={{ border: "2px solid #16284c" }}
+                          className="rounded-xl px-5 py-1 text-base font-black text-[#16284c] uppercase tracking-tight leading-tight max-w-full"
+                        >
+                          {institutionName || "Your institute's name here"}
+                        </div>
+                        <div className="inline-flex items-center justify-center gap-1 text-[10px] italic text-[#64748b]">
+                          <span style={{ color: "#c89d34", fontStyle: "normal" }} aria-hidden="true">📍</span>
+                          <span>Your institute&apos;s address and phone number here</span>
+                        </div>
+                      </div>
+                      <div className="w-[74px] shrink-0" />
+                    </div>
+
+                    {/* Page 2 3-Part Ribbon Bar */}
+                    <div className="flex items-stretch overflow-hidden rounded-md text-[11px] leading-tight">
+                      <div
+                        className="px-2.5 py-1.5 font-black uppercase tracking-wide shrink-0 flex items-center"
+                        style={{ backgroundColor: "#c89d34", color: "#16284c" }}
+                      >
+                        {subjectTitle} &middot; {classNameText}
+                      </div>
+                      <div
+                        className="px-3 py-1.5 font-black uppercase tracking-wider text-white flex-1 text-center flex items-center justify-center"
+                        style={{ backgroundColor: "#16284c" }}
+                      >
+                        ANSWER KEY &middot; MCQS
+                      </div>
+                      <div
+                        className="px-2.5 py-1.5 font-bold text-white shrink-0 flex items-center"
+                        style={{ backgroundColor: "#2a3b5c" }}
+                      >
+                        For teachers
+                      </div>
+                    </div>
+
+                    {/* Horizontal Navy-Header Answer Key Table */}
+                    <div className="overflow-x-auto">
+                      <table
+                        className="w-full border-collapse text-center text-xs"
+                        style={{ border: "1.5px solid #16284c" }}
+                      >
+                        <thead>
+                          <tr style={{ backgroundColor: "#16284c", color: "#ffffff" }}>
+                            <th className="py-1.5 px-2.5 text-left font-black border-r border-white/20">
+                              Test
+                            </th>
+                            {displayedMcqs.map((_, idx) => (
+                              <th
+                                key={idx}
+                                className="py-1.5 px-2 font-black border-r border-white/20 last:border-r-0"
+                              >
+                                {idx + 1}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="bg-white text-[#111827] font-bold">
+                            <td
+                              className="py-2 px-2.5 text-left font-extrabold border-r border-[#cbd5e1] whitespace-nowrap"
+                              style={{ color: "#16284c" }}
+                            >
+                              {boardBlueprint ? "Board pattern" : "Chapter test"}
+                            </td>
+                            {displayedMcqs.map((q) => {
+                              const optIdx = (q.correct_option || 1) - 1;
+                              const letter = String.fromCharCode(65 + Math.max(0, optIdx));
+                              return (
+                                <td
+                                  key={q.id}
+                                  className="py-2 px-2 font-black border-r border-[#cbd5e1] last:border-r-0"
+                                >
+                                  {letter}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[10px] text-[#64748b] pt-2 border-t border-[#edf0f5]">
+                      <span>PaperWala &bull; paperwala.world</span>
+                      <span>Answer key &bull; Paper code {currentPaperCode}</span>
+                    </div>
+                  </div>
+                ) : (
+                <>
                 <div className="text-center font-black text-sm uppercase tracking-widest mb-0.5">
                   ANSWER KEY
                 </div>
@@ -4676,6 +4998,8 @@ export default function PaperEditorPage() {
                     );
                   })()}
                 </table>
+                </>
+                )}
               </div>
             )}
 
@@ -5004,7 +5328,7 @@ export default function PaperEditorPage() {
         className={classNameText}
         syllabus={syllabusText}
         languageMode={languageMode}
-        headerStyle={headerStyle}
+        headerStyle={headerStyle === "style3" ? "style1" : headerStyle}
         timeDuration={timeDuration}
         totalMarks={totalMarks}
         paperVersion={paperVersion}

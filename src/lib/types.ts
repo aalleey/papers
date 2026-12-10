@@ -180,7 +180,7 @@ export interface UserPaperTemplate {
   institutionName: string;
   logoBase64: string | null;
   logoSize: number;
-  headerStyle: "style1" | "style2";
+  headerStyle: "style1" | "style2" | "style3";
   paperTypeBanner: string;
   languageMode: "Bilingual" | "English" | "Urdu";
   paperSize: "a4" | "letter" | "legal";
