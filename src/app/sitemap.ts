@@ -101,6 +101,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : {}),
     })),
     { path: "/smart-syllabus", changeFrequency: "daily", priority: 0.95 },
+    { path: "/e-sheet", changeFrequency: "weekly", priority: 0.94 },
+    { path: "/e-sheet/institute", changeFrequency: "weekly", priority: 0.90 },
     ...SMART_SYLLABUS_SUBJECTS.map((s) => ({
       path: `/smart-syllabus/${s.slug}`,
       changeFrequency: "weekly" as const,

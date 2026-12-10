@@ -110,7 +110,10 @@ export function SupportChatWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const hideWidget = pathname.startsWith("/admin") || pathname === "/login";
+  const hideWidget =
+    pathname.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname.startsWith("/test-series");
 
   const saveAccountCache = useCallback(
     (

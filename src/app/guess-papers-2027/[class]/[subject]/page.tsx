@@ -84,12 +84,13 @@ export default async function SubjectGuessPaper2027Page({
     >
       <FAQPageJsonLd faqs={faqs} />
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
+      {/* Compact Hero + 4-Tile Unified Marks Strip */}
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">
             {cls.label} &bull; {subject.name} &bull; {marks.totalMarks} Marks ({marks.timeAllowed})
           </span>
-          <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
+          <span className="inline-block px-3 py-1 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-bold">
             All 9 Punjab BISE Boards &amp; FBISE
           </span>
         </div>
@@ -101,110 +102,154 @@ export default async function SubjectGuessPaper2027Page({
         <p
           dir="rtl"
           lang="ur"
-          className="font-urdu text-lg sm:text-xl font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-200 rounded-2xl px-4 py-3 leading-loose"
+          className="font-urdu text-lg sm:text-xl font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-200 rounded-2xl px-4 py-2.5 leading-loose"
         >
           {cls.urduLabel} {subject.urduName} گیس پیپر 2027 — پنجاب بورڈز اور فیڈرل بورڈ کے اہم ترین سوالات
         </p>
 
-        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-          Focused <strong>{cls.label} {subject.name} Guess Paper 2027</strong> for students and
-          teachers preparing for all 9 Punjab BISE boards and FBISE Islamabad. Review the most
-          repeated chapters, expected {marks.totalMarks}-mark MCQ/Short/Long weightage, and generate
-          a printable board-pattern guess paper with answer key in seconds.
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+          Focused <strong>{cls.label} {subject.name} Guess Paper 2027</strong> for all 9 Punjab BISE boards and FBISE Islamabad. Review high-yield chapters and generate a printable guess paper with answer key in seconds.
         </p>
 
-        <div className="flex flex-wrap gap-3 pt-1">
-          <Link
-            href={links.selectQuestions}
-            className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-sm transition-colors"
-          >
-            Generate Guess Paper Now &rarr;
-          </Link>
-          <Link
-            href={links.notes}
-            className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors"
-          >
-            Read Chapter Notes
-          </Link>
-          <Link
-            href={links.modelPapers}
-            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm transition-colors"
-          >
-            Model Papers 2027
-          </Link>
-          <Link
-            href={links.pairingScheme}
-            className="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-emerald-400 text-slate-800 font-bold text-sm transition-colors"
-          >
-            {cls.label} Pairing Scheme 2027
-          </Link>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          <div className="p-4">
+            <div className="text-xl font-black text-slate-900 tabular-nums">{marks.totalMarks}</div>
+            <div className="text-[11px] font-bold text-slate-600">Total Marks ({marks.timeAllowed})</div>
+          </div>
+          <div className="p-4 bg-emerald-50/70">
+            <div className="text-xl font-black text-emerald-800 tabular-nums">{marks.mcqMarks}</div>
+            <div className="text-[11px] font-bold text-emerald-900">Objective MCQs</div>
+          </div>
+          <div className="p-4">
+            <div className="text-xl font-black text-slate-900 tabular-nums">{marks.shortMarks}</div>
+            <div className="text-[11px] font-bold text-slate-600">Short Questions</div>
+          </div>
+          <div className="p-4">
+            <div className="text-xl font-black text-slate-900 tabular-nums">{marks.longMarks}</div>
+            <div className="text-[11px] font-bold text-slate-600">Long / Subjective</div>
+          </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
-          <div className="text-xs font-bold uppercase text-slate-500">Total Marks</div>
-          <div className="text-2xl font-black text-slate-900">{marks.totalMarks}</div>
-          <div className="text-xs text-slate-500">{marks.timeAllowed}</div>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
-          <div className="text-xs font-bold uppercase text-emerald-700">Objective MCQs</div>
-          <div className="text-2xl font-black text-emerald-700">{marks.mcqMarks}</div>
-          <div className="text-xs text-slate-500">Bubble sheet / OMR</div>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
-          <div className="text-xs font-bold uppercase text-indigo-700">Short Questions</div>
-          <div className="text-2xl font-black text-indigo-700">{marks.shortMarks}</div>
-          <div className="text-xs text-slate-500">2 marks each (standard)</div>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
-          <div className="text-xs font-bold uppercase text-amber-700">Long / Subjective</div>
-          <div className="text-2xl font-black text-amber-700">{marks.longMarks}</div>
-          <div className="text-xs text-slate-500">High-weightage section</div>
-        </div>
-      </section>
+      {/* Sticky Section Jump Pills */}
+      <nav
+        aria-label="Page sections"
+        className="sticky top-14 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-slate-50/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto no-scrollbar"
+      >
+        <a
+          href="#high-yield"
+          className="px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shrink-0"
+        >
+          High-Yield Chapters ({highYieldChapters.length})
+        </a>
+        <a
+          href="#generate-cta"
+          className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold shrink-0"
+        >
+          Generate Guess Paper
+        </a>
+        <a
+          href="#strategy"
+          className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold shrink-0"
+        >
+          Exam Strategy
+        </a>
+        <a
+          href="#faqs"
+          className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold shrink-0"
+        >
+          FAQs
+        </a>
+      </nav>
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-            High-Yield {cls.label} {subject.name} Chapters &amp; Topics for 2027
+      {/* Action-First Grouped High-Yield Chapters List */}
+      <section id="high-yield" className="space-y-3 scroll-mt-28">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-lg sm:text-xl font-black text-slate-900">
+            High-Yield {cls.label} {subject.name} Chapters
           </h2>
-          <p className="text-sm text-slate-600">
-            Priority topics selected from recurring Punjab BISE &amp; FBISE past papers and official pairing trends:
-          </p>
+          <span className="text-xs font-bold text-slate-600 tabular-nums">
+            {highYieldChapters.length} priority chapters
+          </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-3.5">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs divide-y divide-slate-200/80 overflow-hidden">
           {highYieldChapters.map((ch) => (
             <div
               key={`${ch.number}-${ch.title}`}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2"
+              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-black uppercase tracking-wide text-slate-500">
-                  {ch.number}
-                </span>
-                <span
-                  className={
-                    ch.priority === "Very High"
-                      ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold"
-                      : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold"
-                  }
-                >
-                  {ch.priority} Priority
-                </span>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-black uppercase tracking-wide text-slate-600">
+                    {ch.number}
+                  </span>
+                  <span
+                    className={
+                      ch.priority === "Very High"
+                        ? "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold"
+                        : "px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold"
+                    }
+                  >
+                    {ch.priority} Priority
+                  </span>
+                </div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900">{ch.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{ch.focus}</p>
+                <div className="text-xs font-bold text-emerald-800">
+                  Expected: {ch.expectedQuestions}
+                </div>
               </div>
-              <h3 className="text-sm sm:text-base font-black text-slate-900">{ch.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{ch.focus}</p>
-              <div className="text-xs font-bold text-emerald-800 pt-1">
-                Expected: {ch.expectedQuestions}
-              </div>
+              <Link
+                href={links.selectQuestions}
+                className="min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 transition-colors whitespace-nowrap"
+              >
+                Generate Test &rarr;
+              </Link>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+      {/* High-Contrast Dark Bulk CTA Card */}
+      <section
+        id="generate-cta"
+        className="bg-slate-950 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-lg scroll-mt-28"
+      >
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
+            1-Click Top 20 Important &amp; Full Guess Paper
+          </div>
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            Generate Complete {cls.label} {subject.name} 2027 Guess Paper
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-300">
+            Filter by Most Repeated BISE past paper questions, read solved chapter notes, or export A4 PDF &amp; Word (.docx).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <Link
+            href={links.selectQuestions}
+            className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition-colors whitespace-nowrap"
+          >
+            Generate Guess Paper Now &rarr;
+          </Link>
+          <Link
+            href={links.notes}
+            className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors whitespace-nowrap"
+          >
+            Read Chapter Notes
+          </Link>
+          <Link
+            href={links.pairingScheme}
+            className="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors whitespace-nowrap"
+          >
+            Pairing Scheme
+          </Link>
+        </div>
+      </section>
+
+      <section id="strategy" className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 scroll-mt-28">
         <h2 className="text-xl font-black text-slate-900">
           2027 Board Exam Preparation Strategy ({cls.label} {subject.name})
         </h2>
@@ -228,7 +273,7 @@ export default async function SubjectGuessPaper2027Page({
         </div>
       </section>
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h2 className="text-xl font-black text-slate-900">
           More {cls.label} Guess Papers 2027
         </h2>
@@ -253,7 +298,7 @@ export default async function SubjectGuessPaper2027Page({
         </div>
       </section>
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+      <section id="faqs" className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 scroll-mt-28">
         <h2 className="text-xl font-black text-slate-900">Frequently Asked Questions</h2>
         <div className="space-y-3">
           {faqs.map((faq) => (

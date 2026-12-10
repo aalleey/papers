@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
     "/privacy-policy",
     "/terms",
     "/smart-syllabus",
+    "/e-sheet",
     "/ads.txt",
     "/opengraph-image",
     "/twitter-image",

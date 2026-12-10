@@ -110,10 +110,10 @@ export default async function SubjectNotesPage({
 
       <SiteNavbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
         <nav
           aria-label="Breadcrumb"
-          className="text-xs font-medium text-slate-500 flex flex-wrap items-center gap-1.5"
+          className="text-xs font-medium text-slate-600 flex flex-wrap items-center gap-1.5"
         >
           <Link href="/" className="hover:text-emerald-700 hover:underline">
             Home
@@ -123,21 +123,21 @@ export default async function SubjectNotesPage({
             Study Notes
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-slate-800 font-semibold">
+          <span className="text-slate-900 font-semibold">
             {cls.name} {subject.name}
           </span>
         </nav>
 
-        {/* Subject Hero */}
-        <section className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 space-y-4 shadow-xs">
+        {/* Compact Subject Hero */}
+        <section className="space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{cls.displayName} &bull; Chapter-Wise Notes</span>
+            <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+            <span>{cls.displayName} &bull; Chapter-Wise Notes &amp; Tests</span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
-              {cls.name} {subject.name} Notes, Solved MCQs &amp; Important Questions
+              {cls.name} {subject.name} Notes &amp; Test Series
             </h1>
             {subject.nameUr && (
               <span className="font-urdu text-xl font-bold text-emerald-800" dir="rtl">
@@ -146,111 +146,168 @@ export default async function SubjectNotesPage({
             )}
           </div>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-            Select any unit below to study solved exercise &amp; conceptual MCQs, short questions, and long questions in Bilingual English + Urdu Nastaliq—or click Generate Paper to create a printable BISE/FBISE test.
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            Open any unit for solved MCQs, short &amp; long answers in English and Urdu Nastaliq, practice interactive MCQ quizzes, or generate a printable BISE/FBISE test.
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="text-lg font-black text-slate-900">{subject.chapters.length}</div>
-              <div className="text-[11px] font-semibold text-slate-500">Published Units</div>
+          {/* 4-Tile Unified Summary Strip */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+            <div className="p-4">
+              <div className="text-xl font-black text-slate-900 tabular-nums">{subject.chapters.length}</div>
+              <div className="text-[11px] font-bold text-slate-600">Published Units</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="text-lg font-black text-emerald-700">{subject.mcqCount}</div>
-              <div className="text-[11px] font-semibold text-slate-500">Solved MCQs</div>
+            <div className="p-4 bg-emerald-50/70">
+              <div className="text-xl font-black text-emerald-800 tabular-nums">{subject.mcqCount}</div>
+              <div className="text-[11px] font-bold text-emerald-900">Solved MCQs</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="text-lg font-black text-blue-700">{subject.shortCount}</div>
-              <div className="text-[11px] font-semibold text-slate-500">Short Questions</div>
+            <div className="p-4">
+              <div className="text-xl font-black text-slate-900 tabular-nums">{subject.shortCount}</div>
+              <div className="text-[11px] font-bold text-slate-600">Short Questions</div>
             </div>
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="text-lg font-black text-purple-700">{subject.longCount}</div>
-              <div className="text-[11px] font-semibold text-slate-500">Long Questions</div>
+            <div className="p-4">
+              <div className="text-xl font-black text-slate-900 tabular-nums">{subject.longCount}</div>
+              <div className="text-[11px] font-bold text-slate-600">Long Questions</div>
             </div>
           </div>
         </section>
 
-        {/* Units Grid */}
-        <section className="space-y-4" aria-labelledby="units-heading">
-          <h2 id="units-heading" className="text-xl font-black tracking-tight text-slate-900">
-            All {cls.name} {subject.name} Units ({subject.chapters.length})
-          </h2>
+        {/* Sticky Section Jump Pills */}
+        <nav
+          aria-label="Page sections"
+          className="sticky top-14 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-slate-50/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto no-scrollbar"
+        >
+          <a
+            href="#chapter-list"
+            className="px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shrink-0"
+          >
+            Chapter-Wise Notes ({subject.chapters.length})
+          </a>
+          <a
+            href="#full-book-cta"
+            className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold shrink-0"
+          >
+            Full-Book Test
+          </a>
+          <a
+            href="#study-guide"
+            className="px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-emerald-400 text-slate-800 text-xs font-bold shrink-0"
+          >
+            How to Use
+          </a>
+        </nav>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Action-First Grouped Chapter Row List */}
+        <section id="chapter-list" className="space-y-3 scroll-mt-28" aria-labelledby="units-heading">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 id="units-heading" className="text-lg sm:text-xl font-black tracking-tight text-slate-900">
+              Chapter-Wise Notes &amp; Tests
+            </h2>
+            <span className="text-xs font-bold text-slate-600 tabular-nums">
+              {subject.chapters.length} {subject.chapters.length === 1 ? "unit" : "units"}
+            </span>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs divide-y divide-slate-200/80 overflow-hidden">
             {subject.chapters.map((ch) => (
               <article
                 key={ch.id}
-                className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-slate-50/70 transition-colors"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      Unit {ch.number}
-                    </span>
-                    <span className="text-slate-500">{ch.totalQuestions} Total Questions</span>
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
+                    {String(ch.number).padStart(2, "0")}
                   </div>
-
-                  <Link
-                    href={`/notes/${cls.slug}/${subject.slug}/${ch.slug}`}
-                    className="block text-base sm:text-lg font-black text-slate-900 hover:text-emerald-700 transition-colors"
-                  >
-                    {ch.title}
-                  </Link>
-
-                  {ch.titleUr && (
-                    <div
-                      dir="rtl"
-                      className="font-urdu text-sm font-bold text-emerald-900/80 leading-relaxed text-right"
-                    >
-                      {ch.titleUr}
-                    </div>
-                  )}
-
-                  {ch.topics.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {ch.topics.slice(0, 4).map((t) => (
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <Link
+                        href={`/notes/${cls.slug}/${subject.slug}/${ch.slug}`}
+                        className="text-sm sm:text-base font-black text-slate-900 hover:text-emerald-700 transition-colors"
+                      >
+                        {ch.title}
+                      </Link>
+                      {ch.titleUr && (
                         <span
-                          key={t.id}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium text-slate-600"
+                          dir="rtl"
+                          className="font-urdu text-xs sm:text-sm font-bold text-emerald-900/85"
                         >
-                          {t.title}
-                        </span>
-                      ))}
-                      {ch.topics.length > 4 && (
-                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium text-slate-500">
-                          +{ch.topics.length - 4} more
+                          ({ch.titleUr})
                         </span>
                       )}
                     </div>
-                  )}
+                    <div className="text-xs font-medium text-slate-600 tabular-nums">
+                      Unit {ch.number} &bull; {ch.mcqCount} MCQs, {ch.shortCount} Short, {ch.longCount} Long &bull; Bilingual + Answer Key
+                    </div>
+                  </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-slate-600">
-                    {ch.mcqCount} MCQs &bull; {ch.shortCount} Shorts &bull; {ch.longCount} Longs
-                  </div>
-                  <div className="flex items-center gap-2">
+                {/* Mobile-friendly stacked/wrapped action buttons (>=44px touch height) */}
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 w-full sm:w-auto">
+                  <Link
+                    href={`/notes/${cls.slug}/${subject.slug}/${ch.slug}`}
+                    className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors whitespace-nowrap"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Open Notes</span>
+                  </Link>
+                  {ch.mcqCount > 0 && (
                     <Link
-                      href={`/notes/${cls.slug}/${subject.slug}/${ch.slug}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors"
+                      href={`/notes/${cls.slug}/${subject.slug}/${ch.slug}/quiz`}
+                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-emerald-500 text-slate-800 font-bold text-xs transition-colors whitespace-nowrap"
                     >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>Open Notes</span>
+                      <span>MCQ Quiz</span>
                     </Link>
-                    <Link
-                      href={`/select-questions?subject_id=${encodeURIComponent(
-                        ch.subjectId
-                      )}&chapter_id=${encodeURIComponent(ch.id)}`}
-                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
-                    >
-                      <span>Make Test</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
+                  )}
+                  <Link
+                    href={`/select-questions?subject_id=${encodeURIComponent(
+                      ch.subjectId
+                    )}&chapter_id=${encodeURIComponent(ch.id)}`}
+                    className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors whitespace-nowrap"
+                  >
+                    <span>Make Test</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </article>
             ))}
           </div>
+        </section>
+
+        {/* High-Contrast Dark Bulk CTA Card */}
+        <section
+          id="full-book-cta"
+          className="bg-slate-950 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-lg scroll-mt-28"
+        >
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
+              Full-Book &amp; Half-Book Paper Generator
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+              Generate Half-Book or Full-Book {cls.name} {subject.name} Paper
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300">
+              Includes Bilingual Urdu Nastaliq, OMR Bubble Sheet &amp; Solved Answer Key — ready for 1-click A4 PDF or Word (.docx).
+            </p>
+          </div>
+          <Link
+            href={`/select-questions?subject_id=${encodeURIComponent(subject.primarySubjectId)}`}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shrink-0 transition-colors whitespace-nowrap"
+          >
+            <span>Generate Full Paper</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+
+        {/* Supporting Study Guide Below Action Lists */}
+        <section
+          id="study-guide"
+          className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 scroll-mt-28"
+        >
+          <h2 className="text-lg font-black text-slate-900">
+            How to Use {cls.name} {subject.name} Notes &amp; Test Series
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Students can open any chapter to read solved exercise &amp; conceptual questions, download chapter PDFs, or take timed MCQ quizzes. Teachers can click <strong>Make Test</strong> on any unit or use the Full-Book Paper Generator above to assemble custom BISE/FBISE tests in under a minute.
+          </p>
         </section>
       </main>
 

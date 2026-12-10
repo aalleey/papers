@@ -1,0 +1,438 @@
+/* ============================================================================
+   PaperWala Test Series 2027 — Isolated Design System
+   Scoped under .ts-root / [data-ts-theme="dark"] so main AMOLED styles never leak.
+   ============================================================================ */
+
+.ts-root {
+  --ts-bg: #f4f6fb;
+  --ts-card: #ffffff;
+  --ts-desk: #e3e8f0;
+  --ts-ink: #13213f;
+  --ts-ink-2: #3a4766;
+  --ts-muted: #66708a;
+  --ts-line: #dfe4ed;
+  --ts-accent: #2350c8;
+  --ts-accent-2: #1a3c9c;
+  --ts-accent-soft: #e9eefc;
+  --ts-hero: #12224a;
+  --ts-ok: #0b7a55;
+  --ts-ok-soft: #e1f2ea;
+  --ts-gold: #a87416;
+  --ts-gold-soft: #fbf0db;
+  --ts-danger: #b4321f;
+  --ts-pdf: #b3261e;
+  --ts-word: #1f5fbf;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ts-bg);
+  color: var(--ts-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ts-root[data-ts-theme="dark"] {
+  --ts-bg: #0e1527;
+  --ts-card: #151e35;
+  --ts-desk: #0a101f;
+  --ts-hero: #1b2950;
+  --ts-ink: #e8ecf5;
+  --ts-ink-2: #c3cadb;
+  --ts-muted: #949db3;
+  --ts-line: #2a3450;
+  --ts-accent: #5179ea;
+  --ts-accent-2: #a8c0ff;
+  --ts-accent-soft: #1a2852;
+  --ts-ok: #34b583;
+  --ts-ok-soft: rgba(52, 181, 131, 0.16);
+  --ts-gold: #e9b453;
+  --ts-gold-soft: rgba(233, 180, 83, 0.16);
+  --ts-danger: #f87171;
+  --ts-pdf: #dc2626;
+  --ts-word: #3b82f6;
+  color-scheme: dark;
+}
+
+.ts-urdu {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  direction: rtl;
+  line-height: 1.9;
+}
+
+/* Top Early Bird Promo Strip */
+.ts-promo {
+  background: linear-gradient(90deg, #0b3d91 0%, #2350c8 52%, #c94a0a 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
+.ts-promo-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.ts-countdown-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(10, 16, 31, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* Sticky Header */
+.ts-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ts-card);
+  border-bottom: 1px solid var(--ts-line);
+  backdrop-filter: blur(10px);
+}
+
+.ts-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Main Container */
+.ts-container {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  flex: 1 1 auto;
+}
+
+/* Hero Banner (Navy with subtle circle-grid) */
+.ts-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ts-hero);
+  background-image:
+    radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%),
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 28px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Grids & Cards */
+.ts-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ts-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .ts-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .ts-grid-2,
+  .ts-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .ts-hero {
+    padding: 22px 18px;
+  }
+}
+
+.ts-card {
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 10px rgba(19, 33, 63, 0.04);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ts-card-interactive {
+  cursor: pointer;
+}
+
+.ts-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--ts-accent);
+  box-shadow: 0 10px 24px rgba(35, 80, 200, 0.1);
+}
+
+/* Buttons */
+.ts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.2;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ts-btn:active {
+  transform: scale(0.98);
+}
+
+.ts-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ts-btn-primary {
+  background: var(--ts-accent);
+  color: #ffffff;
+}
+
+.ts-btn-primary:hover:not(:disabled) {
+  background: var(--ts-accent-2);
+  color: #ffffff;
+}
+
+.ts-root[data-ts-theme="dark"] .ts-btn-primary:hover:not(:disabled) {
+  background: #3d66db;
+  color: #ffffff;
+}
+
+.ts-btn-outline {
+  background: var(--ts-card);
+  color: var(--ts-ink);
+  border-color: var(--ts-line);
+}
+
+.ts-btn-outline:hover:not(:disabled) {
+  border-color: var(--ts-accent);
+  background: var(--ts-accent-soft);
+  color: var(--ts-accent);
+}
+
+.ts-btn-ghost {
+  background: transparent;
+  color: var(--ts-ink-2);
+}
+
+.ts-btn-ghost:hover:not(:disabled) {
+  background: var(--ts-accent-soft);
+  color: var(--ts-accent);
+}
+
+.ts-btn-pdf {
+  background: var(--ts-pdf);
+  color: #ffffff;
+}
+
+.ts-btn-pdf:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ts-btn-word {
+  background: var(--ts-word);
+  color: #ffffff;
+}
+
+.ts-btn-word:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Badges / Pills */
+.ts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ts-badge-free {
+  background: var(--ts-ok-soft);
+  color: var(--ts-ok);
+}
+
+.ts-badge-pro {
+  background: var(--ts-gold-soft);
+  color: var(--ts-gold);
+}
+
+.ts-badge-accent {
+  background: var(--ts-accent-soft);
+  color: var(--ts-accent);
+}
+
+/* Tabs */
+.ts-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ts-desk);
+  border: 1px solid var(--ts-line);
+}
+
+.ts-tab {
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ts-ink-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ts-tab[aria-selected="true"],
+.ts-tab.active {
+  background: var(--ts-card);
+  color: var(--ts-accent);
+  box-shadow: 0 2px 6px rgba(19, 33, 63, 0.08);
+}
+
+/* Paper Desk & White A4 Sheet (Always Pure White Paper + Black Ink) */
+.ts-paper-desk {
+  background: var(--ts-desk);
+  border: 1px solid var(--ts-line);
+  border-radius: 16px;
+  padding: 24px 16px 88px;
+  overflow-x: auto;
+}
+
+.ts-a4-sheet {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  color-scheme: light !important;
+  padding: 12mm 14mm;
+  border-radius: 4px;
+  box-shadow: 0 14px 38px rgba(10, 16, 31, 0.18);
+  box-sizing: border-box;
+}
+
+.ts-a4-sheet * {
+  color-scheme: light;
+}
+
+/* Sticky Bottom Action Bar in Paper Viewer */
+.ts-bottom-bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 35;
+  max-width: 720px;
+  margin: 16px auto 0;
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 12px 32px rgba(10, 16, 31, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Floating Support Chat FAB */
+.ts-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 9999px;
+  background: var(--ts-accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 26px rgba(35, 80, 200, 0.38);
+  cursor: pointer;
+}
+
+.ts-fab:hover {
+  background: #1a3c9c;
+}
+
+/* Print Rules for A4 Paper & Schedule */
+@media print {
+  .ts-no-print,
+  .ts-promo,
+  .ts-header,
+  .ts-bottom-bar,
+  .ts-fab,
+  .ts-footer {
+    display: none !important;
+  }
+
+  .ts-root,
+  .ts-root[data-ts-theme="dark"] {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .ts-container,
+  .ts-paper-desk {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    border: none !important;
+  }
+
+  .ts-a4-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 4mm 6mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-after: always;
+  }
+
+  .ts-a4-sheet:last-child {
+    page-break-after: auto;
+  }
+}

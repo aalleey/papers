@@ -110,6 +110,7 @@ export function SiteNavbar({
   const isNotes = pathname === "/notes" || pathname.startsWith("/notes/");
   const isSmartSyllabus =
     pathname === "/smart-syllabus" || pathname.startsWith("/smart-syllabus/");
+  const isESheet = pathname === "/e-sheet" || pathname.startsWith("/e-sheet/");
   const isPricing = pathname === "/pricing";
 
   const howItWorksHref = isHome ? "#how-it-works" : "/#how-it-works";
@@ -181,6 +182,14 @@ export function SiteNavbar({
                 }`}
               >
                 Smart Syllabus
+              </Link>
+              <Link
+                href="/e-sheet"
+                className={`px-2.5 2xl:px-3 py-1.5 ${
+                  isESheet ? activeNavItem : navItemBase
+                }`}
+              >
+                E-Sheet 2027
               </Link>
               <Link
                 href={samplePaperHref}
@@ -442,6 +451,13 @@ export function SiteNavbar({
                   className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none transition-all"
                 >
                   Smart Syllabus 2026–27
+                </Link>
+                <Link
+                  href="/e-sheet"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-[0_2px_0_0_#a7f3d0,inset_0_1px_1px_#ffffff] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:shadow-none transition-all"
+                >
+                  E-Sheet 2027
                 </Link>
                 <Link
                   href={samplePaperHref}
