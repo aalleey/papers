@@ -1,19 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
   Clock,
+  Crown,
   FileCheck2,
   GraduationCap,
   Layers,
+  Lock,
   LogIn,
   Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
+import type { ClientUser } from "@/lib/types";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type {
   TestSeriesClassInfo,
   TestSeriesPaperData,
@@ -23,6 +26,8 @@ import type {
 export interface DashboardViewProps {
   classes: TestSeriesClassInfo[];
   recentTests: TestSeriesRecentItem[];
+  client: ClientUser | null;
+  access: ResolvedTestSeriesAccess;
   onNavigate: (hash: string) => void;
   onOpenRecentPaper: (paper: TestSeriesPaperData) => void;
 }
@@ -30,6 +35,8 @@ export interface DashboardViewProps {
 export function DashboardView({
   classes,
   recentTests,
+  client,
+  access,
   onNavigate,
   onOpenRecentPaper,
 }: DashboardViewProps) {
@@ -66,28 +73,64 @@ export function DashboardView({
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Link
-              href="/register"
-              className="ts-btn bg-white text-[#12224a] hover:bg-amber-100 font-extrabold"
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>Sign up free</span>
-            </Link>
-            <Link
-              href="/login"
-              className="ts-btn bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Log in</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => onNavigate("plans")}
-              className="ts-btn bg-transparent hover:bg-white/10 text-white/90 font-bold"
-            >
-              <span>View Early Bird Pro</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            {client ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(access.allowedClasses[0] || "class-9")}
+                  className="ts-btn bg-white text-[#12224a] hover:bg-amber-100 font-extrabold"
+                >
+                  {access.isPro ? (
+                    <>
+                      <Crown className="w-4 h-4 text-[#c94a0a]" />
+                      <span>Open Pro Test Series</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Continue Free Demo</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+                {!access.isPro && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("plans")}
+                    className="ts-btn bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold"
+                  >
+                    <Crown className="w-4 h-4 text-amber-300" />
+                    <span>Upgrade to Pro</span>
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("signup")}
+                  className="ts-btn bg-white text-[#12224a] hover:bg-amber-100 font-extrabold"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Sign up free</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("login")}
+                  className="ts-btn bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Log in</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("plans")}
+                  className="ts-btn bg-transparent hover:bg-white/10 text-white/90 font-bold"
+                >
+                  <span>View Early Bird Pro</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -126,9 +169,21 @@ export function DashboardView({
                     >
                       {cls.label}
                     </span>
-                    <span className="ts-badge ts-badge-free">
-                      {cls.freeTestsCount} free tests
-                    </span>
+                    {access.isPro && access.canAccessClass(cls.id) ? (
+                      <span className="ts-badge ts-badge-pro">
+                        <Crown className="w-3 h-3" />
+                        <span>Pro Unlocked</span>
+                      </span>
+                    ) : access.isPro ? (
+                      <span className="ts-badge ts-badge-accent">
+                        <Lock className="w-3 h-3" />
+                        <span>Demo Only</span>
+                      </span>
+                    ) : (
+                      <span className="ts-badge ts-badge-free">
+                        {cls.freeTestsCount} free tests
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs m-0" style={{ color: "var(--ts-muted)" }}>
                     {cls.boardNote}
@@ -317,10 +372,19 @@ export function DashboardView({
               >
                 Try Free Demo Test
               </button>
-              <Link href="/register" className="ts-btn ts-btn-primary">
-                <UserPlus className="w-4 h-4" />
-                <span>Sign Up Free</span>
-              </Link>
+              {!client && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEsheetModalOpen(false);
+                    onNavigate("signup");
+                  }}
+                  className="ts-btn ts-btn-primary"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Sign Up Free</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

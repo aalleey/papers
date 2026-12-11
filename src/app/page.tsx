@@ -39,7 +39,7 @@ import dynamic from "next/dynamic";
 import { UrduText } from "@/components/UrduText";
 import { BrandLogo, BrandEmblem } from "@/components/BrandLogo";
 import { SiteNavbar } from "@/components/SiteNavbar";
-import { GlassBadge, GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { GlassBadge, GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { sanitizeTagValue } from "@/lib/utils";
 import { ClientUser, isPaidSubscriber, Question } from "@/lib/types";
 import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
@@ -302,14 +302,14 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-emerald-500 selection:text-white font-sans">
+    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0e1527] text-[#13213f] dark:text-[#e8ecf5] flex flex-col selection:bg-[#2350c8] selection:text-white font-sans">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
       />
 
       {/* =========================================================================
-          TOP STICKY NAVBAR - Unified iOS Liquid Glass 3D Floating Bar
+          TOP STICKY NAVBAR
           ========================================================================= */}
       <SiteNavbar
         clientUser={clientUser}
@@ -321,50 +321,50 @@ export default function Home() {
           HERO SECTION: Clean, Welcoming, User-Friendly with 1-Click Generator
           ========================================================================= */}
       <main className="flex-1">
-        <section className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-gradient-to-b from-white via-slate-50 to-emerald-50/20">
+        <section className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-[#12224a] dark:bg-[#1b2950] text-white border-b border-white/10" style={{ backgroundImage: "radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)", backgroundSize: "100% 100%, 22px 22px" }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center max-w-4xl mx-auto space-y-6">
               {/* Badge Announcement */}
               <div className="inline-flex flex-wrap items-center justify-center gap-2">
-                <GlassBadge className="bg-emerald-600 text-white text-[11px] font-bold">
+                <GlassBadge className="bg-[#a87416] text-white text-[11px] font-bold">
                   New
                 </GlassBadge>
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-white/12 text-white border border-white/20">
+                  <Sparkles className="w-3.5 h-3.5 text-[#e9b453] animate-pulse" />
                   <span>Punjab Boards &amp; Federal Board (FBISE) New 2026-27 Syllabus</span>
                 </span>
               </div>
 
               {/* Main Headline */}
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.18]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.18]">
                 PaperWala – #1 Online Paper Maker &amp;{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-800">
+                <span className="text-[#a8c0ff]">
                   Board Pattern Exam Generator
                 </span>
               </h1>
 
               {/* Urdu Subtitle */}
-              <div className="font-urdu text-xl sm:text-2xl text-emerald-900 font-bold leading-relaxed max-w-2xl mx-auto" dir="rtl">
+              <div className="font-urdu text-xl sm:text-2xl text-white/90 font-bold leading-relaxed max-w-2xl mx-auto" dir="rtl">
                 پیپر والا (PaperWala) — سکول اور اکیڈمی کے بورڈ پیٹرن امتحانی پرچے آن لائن منٹوں میں تیار کریں!
               </div>
 
               {/* Simple description */}
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl mx-auto font-normal">
                 <strong>PaperWala (paperwala.world)</strong> lets Pakistani schools, colleges, and academies create official <strong>Punjab Board (BISE) &amp; Federal Board (FBISE)</strong> pattern test papers online for <strong>9th, 10th, 1st Year &amp; 2nd Year</strong>. Select from our verified question bank or use our <strong>AI Quick Paper Maker</strong> to export <strong>1-Page A4 PDF</strong> &amp; editable <strong>Microsoft Word (.docx)</strong> papers in <strong>Urdu Nastaliq</strong> and <strong>English</strong>.
               </p>
 
               {/* =================================================================
                   PORTAL SHOWCASE & SUBSCRIPTION ACCESS
                   ================================================================= */}
-              <GlassCard className="p-6 sm:p-8 rounded-3xl border border-slate-200/90 dark:border-white/15 max-w-3xl mx-auto text-left mt-8 space-y-5">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+              <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#151e35] dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_12px_30px_rgba(8,14,32,0.28)] max-w-3xl mx-auto text-left mt-8 space-y-5 text-[#13213f] dark:text-[#e8ecf5]">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-[#dfe4ed] dark:border-[#2a3450] gap-2">
                   <div className="flex items-center gap-3">
                     <BrandEmblem size="sm" />
                     <div>
-                      <h2 className="text-sm sm:text-base font-black text-slate-900">
+                      <h2 className="text-sm sm:text-base font-black text-[#13213f] dark:text-[#e8ecf5]">
                         Official BISE Examination Generation System
                       </h2>
-                      <span className="text-[11px] text-slate-500 font-medium">
+                      <span className="text-[11px] text-[#66708a] dark:text-[#949db3] font-medium">
                         For Registered Schools, Academies &amp; Tuition Centers
                       </span>
                     </div>
@@ -372,8 +372,8 @@ export default function Home() {
                   <span
                     className={`text-[11px] font-black px-3 py-1 rounded-full border ${
                       paywallEnabled
-                        ? "text-amber-800 bg-amber-50 border-amber-200/80"
-                        : "text-emerald-800 bg-emerald-50 border-emerald-200/80"
+                        ? "text-[#a87416] bg-[#fbf0db] border-[#a87416]/25"
+                        : "text-[#0b7a55] bg-[#e1f2ea] border-[#0b7a55]/25"
                     }`}
                   >
                     {paywallEnabled ? "Paid Subscription Required" : "100% Free • Ad-Supported"}
@@ -382,37 +382,37 @@ export default function Home() {
 
                 {/* Core Feature Pillars */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                      <span className="text-emerald-600 font-bold">✓</span> 785+ Verified Qs
+                  <div className="p-3.5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-1">
+                    <div className="text-xs font-black text-[#13213f] dark:text-[#e8ecf5] flex items-center gap-1.5">
+                      <span className="text-[#2350c8] dark:text-[#a8c0ff] font-bold">✓</span> 785+ Verified Qs
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-[#66708a] dark:text-[#949db3] leading-relaxed">
                       Punjab Board 2026-27 updated syllabus with authentic Urdu Nastaliq &amp; KaTeX Math formulas.
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                      <span className="text-emerald-600 font-bold">✓</span> 4 Shuffled Codes
+                  <div className="p-3.5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-1">
+                    <div className="text-xs font-black text-[#13213f] dark:text-[#e8ecf5] flex items-center gap-1.5">
+                      <span className="text-[#2350c8] dark:text-[#a8c0ff] font-bold">✓</span> 4 Shuffled Codes
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-[#66708a] dark:text-[#949db3] leading-relaxed">
                       Version A, B, C, D anti-cheating shuffled papers with automatic grading keys &amp; bubble sheets.
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                      <span className="text-emerald-600 font-bold">✓</span> Academy Crest
+                  <div className="p-3.5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-1">
+                    <div className="text-xs font-black text-[#13213f] dark:text-[#e8ecf5] flex items-center gap-1.5">
+                      <span className="text-[#2350c8] dark:text-[#a8c0ff] font-bold">✓</span> Academy Crest
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-[#66708a] dark:text-[#949db3] leading-relaxed">
                       Your customized academy/school name, exam heading, time duration, and watermark.
                     </p>
                   </div>
                 </div>
 
                 {/* Conditional CTAs based on login & subscription status */}
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100">
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#dfe4ed] dark:border-[#2a3450]">
+                  <div className="flex items-center gap-2 text-xs text-[#3a4766] dark:text-[#c3cadb]">
                     <Crown className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
                       {!paywallEnabled
@@ -433,7 +433,7 @@ export default function Home() {
                       material="tinted"
                       size="md"
                       icon={<ArrowRight className="w-4 h-4" />}
-                      className="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm px-6 shadow-md"
+                      className="rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs sm:text-sm px-6 shadow-md"
                     >
                       <Link href="/select-questions" id="hero-generate-paper-btn">
                         <Zap className="w-4 h-4 fill-white" />
@@ -446,7 +446,7 @@ export default function Home() {
                       material="tinted"
                       size="md"
                       icon={<ArrowRight className="w-4 h-4" />}
-                      className="rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs sm:text-sm px-6 shadow-md"
+                      className="rounded-xl bg-[#a87416] hover:bg-[#8f6212] text-white font-black text-xs sm:text-sm px-6 shadow-md"
                     >
                       <Link href="/pricing" id="hero-upgrade-plan-btn">
                         <Crown className="w-4 h-4 fill-white" />
@@ -460,7 +460,7 @@ export default function Home() {
                         material="tinted"
                         size="md"
                         icon={<ArrowRight className="w-3.5 h-3.5" />}
-                        className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-5 shadow-md"
+                        className="rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs px-5 shadow-md"
                       >
                         <Link href="/pricing" id="hero-pricing-btn">
                           <Crown className="w-3.5 h-3.5 fill-white" />
@@ -474,32 +474,32 @@ export default function Home() {
                         size="md"
                         icon={<LogIn className="w-3.5 h-3.5" />}
                         iconPosition="start"
-                        className="rounded-xl text-slate-800 dark:text-slate-100 font-bold text-xs px-4"
+                        className="rounded-xl text-[#13213f] dark:text-[#e8ecf5] font-bold text-xs px-4"
                       >
                         <span>Sign In</span>
                       </GlassButton>
                     </div>
                   )}
                 </div>
-              </GlassCard>
+              </div>
 
               {/* Trust Ribbon */}
               <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto text-center">
-                <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                  <div className="text-xl sm:text-2xl font-black text-emerald-700">785+</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Verified Questions</div>
+                <div className="bg-white dark:bg-[#151e35] p-3 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)]">
+                  <div className="text-xl sm:text-2xl font-black text-[#2350c8] dark:text-[#a8c0ff]">785+</div>
+                  <div className="text-[11px] text-[#66708a] dark:text-[#949db3] font-medium">Verified Questions</div>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                  <div className="text-xl sm:text-2xl font-black text-teal-700">9 Boards</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Punjab &amp; FBISE</div>
+                <div className="bg-white dark:bg-[#151e35] p-3 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)]">
+                  <div className="text-xl sm:text-2xl font-black text-[#2350c8] dark:text-[#a8c0ff]">9 Boards</div>
+                  <div className="text-[11px] text-[#66708a] dark:text-[#949db3] font-medium">Punjab &amp; FBISE</div>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                  <div className="text-xl sm:text-2xl font-black text-indigo-700">4 Versions</div>
-                  <div className="text-[11px] text-slate-500 font-medium">A, B, C, D Shuffled</div>
+                <div className="bg-white dark:bg-[#151e35] p-3 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)]">
+                  <div className="text-xl sm:text-2xl font-black text-[#2350c8] dark:text-[#a8c0ff]">4 Versions</div>
+                  <div className="text-[11px] text-[#66708a] dark:text-[#949db3] font-medium">A, B, C, D Shuffled</div>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-                  <div className="text-xl sm:text-2xl font-black text-emerald-700">Rs. 500–1,000</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Subject or All Papers / mo</div>
+                <div className="bg-white dark:bg-[#151e35] p-3 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)]">
+                  <div className="text-xl sm:text-2xl font-black text-[#2350c8] dark:text-[#a8c0ff]">Rs. 500–1,000</div>
+                  <div className="text-[11px] text-[#66708a] dark:text-[#949db3] font-medium">Subject or All Papers / mo</div>
                 </div>
               </div>
             </div>
@@ -511,20 +511,20 @@ export default function Home() {
             ========================================================================= */}
         <section
           id="e-sheet-2027"
-          className="py-10 bg-gradient-to-b from-emerald-50/20 to-slate-50 dark:from-transparent dark:to-transparent"
+          className="py-10"
           aria-labelledby="e-sheet-promo-heading"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden rounded-3xl border border-emerald-200/90 dark:border-emerald-500/30 bg-white dark:bg-slate-900/90 shadow-lg p-6 sm:p-8 lg:p-10">
+            <div className="relative overflow-hidden rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] dark:bg-[#151e35] shadow-[0_2px_10px_rgba(19,33,63,0.04)] p-6 sm:p-8 lg:p-10">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
                 <div className="space-y-4 max-w-2xl">
                   <div className="inline-flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#a87416] text-white">
                       <Sparkles className="w-3 h-3" />
                       <span>New 2027 Feature</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#e1f2ea] dark:bg-[#34b583]/15 text-[#0b7a55] dark:text-[#34b583] border border-[#0b7a55]/20 dark:border-[#34b583]/30">
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#2350c8] dark:text-[#a8c0ff]" />
                       <span>All 9 Punjab Boards &bull; Matric &amp; Inter OSM</span>
                     </span>
                   </div>
@@ -532,29 +532,29 @@ export default function Home() {
                   <div className="space-y-2">
                     <h2
                       id="e-sheet-promo-heading"
-                      className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight"
+                      className="text-xl sm:text-3xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight leading-tight"
                     >
                       34-Page Punjab Board E-Sheet &amp;{" "}
-                      <span className="text-emerald-700 dark:text-emerald-400">
+                      <span className="text-[#2350c8] dark:text-[#a8c0ff]">
                         Custom Institute E-Sheet Maker
                       </span>
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                       Prepare students for Punjab Boards&apos; 2027 On-Screen Marking (OSM) exams. Download or preview the free <strong>34-page Practice E-Sheet</strong>, or generate a custom <strong>branded E-Sheet PDF</strong> with your school/academy name, logo, address, phone number, and 9 colour themes.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#3a4766] dark:text-[#c3cadb]">
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
                       <span>34-Page Exact Board Layout</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
                       <span>Your Logo, Address &amp; 9 Themes</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
                       <span>Instant A4 PDF &amp; Online Viewer</span>
                     </span>
                   </div>
@@ -564,7 +564,7 @@ export default function Home() {
                   <Link
                     href="/e-sheet/institute"
                     id="home-esheet-institute-btn"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-md transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs sm:text-sm transition-colors"
                   >
                     <School className="w-4 h-4 shrink-0" />
                     <span>Make Institute E-Sheet</span>
@@ -573,9 +573,9 @@ export default function Home() {
                   <Link
                     href="/e-sheet"
                     id="home-esheet-hub-btn"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-emerald-50 dark:bg-white/10 dark:hover:bg-emerald-500/20 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white font-bold text-xs sm:text-sm transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[10px] bg-[#f4f6fb] hover:bg-[#e9eefc] dark:bg-[#0e1527] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] text-[#13213f] dark:text-[#e8ecf5] font-bold text-xs sm:text-sm transition-colors"
                   >
-                    <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <FileText className="w-4 h-4 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
                     <span>Free 34-Page Practice E-Sheet</span>
                   </Link>
                 </div>
@@ -587,7 +587,7 @@ export default function Home() {
         {/* =========================================================================
             AI TOPIC SEARCH & LIVE QUESTION DISCOVERY ENGINE
             ========================================================================= */}
-        <section id="ai-topic-search" className="py-14 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white relative overflow-hidden border-y border-emerald-500/30">
+        <section id="ai-topic-search" className="py-14 bg-[#12224a] dark:bg-[#1b2950] text-white relative overflow-hidden border-y border-white/10" style={{ backgroundImage: "radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)", backgroundSize: "100% 100%, 22px 22px" }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
@@ -603,7 +603,7 @@ export default function Home() {
             </div>
 
             {/* Search Input Card */}
-            <div className="max-w-4xl mx-auto bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+            <div className="max-w-4xl mx-auto bg-white/10 border border-white/20 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
               <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -626,7 +626,7 @@ export default function Home() {
                         setHomeTopicQuery("");
                         setHomeAiResult(null);
                       }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#66708a] dark:text-[#949db3] hover:text-white"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -650,7 +650,7 @@ export default function Home() {
                 <button
                   onClick={() => handleHomeAiSearch()}
                   disabled={homeAiLoading || !homeTopicQuery.trim()}
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-black font-black text-xs sm:text-sm shadow-[0_4px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="px-6 py-3 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] border border-white/15 disabled:opacity-50 text-white font-black text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
                   {homeAiLoading ? (
                     <>
@@ -697,11 +697,11 @@ export default function Home() {
 
             {/* Live AI Topic Search Results Display */}
             {homeAiResult && (
-              <div className="max-w-6xl mx-auto bg-white text-slate-900 rounded-3xl p-5 sm:p-8 shadow-2xl border border-emerald-200 space-y-6 animate-in fade-in duration-200">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div className="max-w-6xl mx-auto bg-white dark:bg-[#151e35] dark:bg-[#151e35] text-[#13213f] dark:text-[#e8ecf5] rounded-2xl p-5 sm:p-8 shadow-[0_12px_30px_rgba(8,14,32,0.28)] border border-[#dfe4ed] dark:border-[#2a3450] space-y-6 animate-in fade-in duration-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#dfe4ed] dark:border-[#2a3450]">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#e9eefc] dark:bg-[#1a2852] text-[#2350c8] dark:text-[#a8c0ff] text-[11px] font-black uppercase">
                         {homeAiResult.boardImportance}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[11px] font-black">
@@ -709,22 +709,22 @@ export default function Home() {
                       </span>
                     </div>
                     <div className="flex flex-wrap items-baseline gap-3">
-                      <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                      <h3 className="text-xl sm:text-2xl font-black text-[#13213f] dark:text-[#e8ecf5]">
                         {homeAiResult.topicTitleEn}
                       </h3>
                       {homeAiResult.topicTitleUr && (
-                        <span className="font-urdu text-lg text-emerald-700 font-bold">
+                        <span className="font-urdu text-lg text-[#2350c8] dark:text-[#a8c0ff] font-bold">
                           {homeAiResult.topicTitleUr}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">{homeAiResult.summaryEn}</p>
+                    <p className="text-xs text-[#66708a] dark:text-[#949db3] mt-1">{homeAiResult.summaryEn}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                       href={`/select-questions?ai_topic=${encodeURIComponent(homeAiResult.query)}`}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-md flex items-center gap-1.5"
+                      className="px-4 py-2.5 rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs flex items-center gap-1.5"
                     >
                       <span>Open Topic in Paper Maker</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -741,7 +741,7 @@ export default function Home() {
                     return (
                       <div
                         key={q.id}
-                        className="rounded-2xl border border-slate-200 p-4 bg-slate-50/70 hover:bg-white hover:border-emerald-300 transition-all flex flex-col justify-between space-y-3"
+                        className="rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] p-4 bg-[#f4f6fb] dark:bg-[#0e1527] hover:bg-white hover:border-[#2350c8] hover:-translate-y-0.5 transition-all flex flex-col justify-between space-y-3"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -750,7 +750,7 @@ export default function Home() {
                                 q.type === "mcq"
                                   ? "bg-blue-100 text-blue-800"
                                   : q.type === "short"
-                                  ? "bg-emerald-100 text-emerald-800"
+                                  ? "bg-[#e9eefc] dark:bg-[#1a2852] text-[#2350c8] dark:text-[#a8c0ff]"
                                   : "bg-purple-100 text-purple-800"
                               }`}
                             >
@@ -759,14 +759,14 @@ export default function Home() {
                             {(() => {
                               const sourceRef = sanitizeTagValue(q.source_ref);
                               return sourceRef ? (
-                                <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                                <span className="text-[10px] font-bold text-[#66708a] dark:text-[#949db3] bg-white dark:bg-[#151e35] px-2 py-0.5 rounded border border-[#dfe4ed] dark:border-[#2a3450]">
                                   {sourceRef}
                                 </span>
                               ) : null;
                             })()}
                           </div>
 
-                          <div className="text-xs font-bold text-slate-900 leading-relaxed">
+                          <div className="text-xs font-bold text-[#13213f] dark:text-[#e8ecf5] leading-relaxed">
                             <MathRenderer content={enT?.text || ""} />
                           </div>
 
@@ -778,7 +778,7 @@ export default function Home() {
                         </div>
 
                         {q.type === "mcq" && optsEn.length > 0 && (
-                          <div className="pt-2 border-t border-slate-200/80 grid grid-cols-2 gap-1.5 text-[11px]">
+                          <div className="pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450] grid grid-cols-2 gap-1.5 text-[11px]">
                             {optsEn.map((opt, oIdx) => {
                               const isCorrect = q.correct_option === oIdx + 1;
                               return (
@@ -786,8 +786,8 @@ export default function Home() {
                                   key={oIdx}
                                   className={`px-2 py-1 rounded-lg border truncate ${
                                     isCorrect
-                                      ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold"
-                                      : "bg-white border-slate-200 text-slate-600"
+                                      ? "bg-[#e9eefc] dark:bg-[#1a2852] border-emerald-400 text-[#2350c8] dark:text-[#a8c0ff] font-bold"
+                                      : "bg-white dark:bg-[#151e35] border-[#dfe4ed] dark:border-[#2a3450] text-[#3a4766] dark:text-[#c3cadb]"
                                   }`}
                                 >
                                   <span className="font-black mr-1">
@@ -811,47 +811,47 @@ export default function Home() {
         {/* =========================================================================
              SIMPLE 3-STEP GUIDE: How It Works
             ========================================================================= */}
-        <section id="how-it-works" className="py-16 bg-white border-y border-slate-200/80">
+        <section id="how-it-works" className="py-16 bg-white dark:bg-[#151e35] border-y border-[#dfe4ed] dark:border-[#2a3450]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
                 Simple &amp; Fast
               </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-4xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
                 How to Generate an Exam Paper in 3 Steps
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-[#66708a] dark:text-[#949db3]">
                 Designed for busy school teachers, principals, and academy owners.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3 relative hover:border-emerald-300 transition-all">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-black flex items-center justify-center text-base shadow-sm">
+              <div className="bg-[#f4f6fb] dark:bg-[#0e1527] p-6 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] space-y-3 relative hover:border-[#2350c8] hover:-translate-y-0.5 transition-all">
+                <div className="w-10 h-10 rounded-2xl bg-[#2350c8] text-white font-black flex items-center justify-center text-base shadow-sm">
                   1
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Choose Questions</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h3 className="text-lg font-bold text-[#13213f] dark:text-[#e8ecf5]">Choose Questions</h3>
+                <p className="text-xs text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                   Select your chapter and tick the MCQs, Short Questions, and Long Questions you want, or click <strong>1-Click Auto Pattern</strong> to pick balanced board questions automatically.
                 </p>
               </div>
 
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3 relative hover:border-emerald-300 transition-all">
-                <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-black flex items-center justify-center text-base shadow-sm">
+              <div className="bg-[#f4f6fb] dark:bg-[#0e1527] p-6 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] space-y-3 relative hover:border-[#2350c8] hover:-translate-y-0.5 transition-all">
+                <div className="w-10 h-10 rounded-2xl bg-[#2350c8] text-white font-black flex items-center justify-center text-base shadow-sm">
                   2
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Add School Name &amp; Crest</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h3 className="text-lg font-bold text-[#13213f] dark:text-[#e8ecf5]">Add School Name &amp; Crest</h3>
+                <p className="text-xs text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                   Customize the paper header with your Academy or School name, term exam title, time allowed (e.g. 2 hours), and total marks.
                 </p>
               </div>
 
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3 relative hover:border-emerald-300 transition-all">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-black flex items-center justify-center text-base shadow-sm">
+              <div className="bg-[#f4f6fb] dark:bg-[#0e1527] p-6 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] space-y-3 relative hover:border-[#2350c8] hover:-translate-y-0.5 transition-all">
+                <div className="w-10 h-10 rounded-2xl bg-[#2350c8] text-white font-black flex items-center justify-center text-base shadow-sm">
                   3
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Print or Download PDF</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h3 className="text-lg font-bold text-[#13213f] dark:text-[#e8ecf5]">Print or Download PDF</h3>
+                <p className="text-xs text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                   Instantly print clean photocopy-ready papers on A4 or Legal, with automatic teacher answer keys and student bubble sheets.
                 </p>
               </div>
@@ -863,11 +863,11 @@ export default function Home() {
             LONG-FORM SEO INTRO: WHAT IS AN ONLINE PAPER MAKER
             ========================================================================= */}
         <section id="what-is-paper-maker" className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6" aria-labelledby="what-is-heading">
-          <h2 id="what-is-heading" className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h2 id="what-is-heading" className="text-2xl sm:text-3xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
             What Is an Online Paper Maker for Pakistani Schools?
           </h2>
 
-          <div className="space-y-4 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+          <div className="space-y-4 text-sm sm:text-[15px] text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
             <p>
               An <strong>online paper maker</strong> is a web-based tool that builds a complete examination paper — header, instructions, MCQs, short questions, long questions, marks, and answer key — from a ready question bank instead of typing everything from scratch in InPage or Microsoft Word. Teachers choose a class, a board, a subject, and a chapter; the software arranges the questions into the official <strong>board pattern</strong> format and lets them download the final paper as a PDF or an editable Word file.
             </p>
@@ -883,11 +883,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-xs">
-            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-              <a href="#how-it-works" className="font-extrabold text-emerald-800 hover:underline">
+            <div className="p-4 rounded-2xl bg-[#e9eefc] dark:bg-[#1a2852] border border-[#2350c8]/20">
+              <a href="#how-it-works" className="font-extrabold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                 3-Step Paper Generation
               </a>
-              <p className="text-slate-600 mt-1 leading-relaxed">
+              <p className="text-[#3a4766] dark:text-[#c3cadb] mt-1 leading-relaxed">
                 Choose questions, add your school header, then print or download the paper.
               </p>
             </div>
@@ -895,7 +895,7 @@ export default function Home() {
               <a href="#board-comparison" className="font-extrabold text-indigo-800 hover:underline">
                 Board Pattern vs InPage
               </a>
-              <p className="text-slate-600 mt-1 leading-relaxed">
+              <p className="text-[#3a4766] dark:text-[#c3cadb] mt-1 leading-relaxed">
                 See why teachers are moving from manual Urdu typesetting to an online generator.
               </p>
             </div>
@@ -903,7 +903,7 @@ export default function Home() {
               <a href="#classes-subjects" className="font-extrabold text-amber-800 hover:underline">
                 Classes &amp; Subjects Covered
               </a>
-              <p className="text-slate-600 mt-1 leading-relaxed">
+              <p className="text-[#3a4766] dark:text-[#c3cadb] mt-1 leading-relaxed">
                 9th, 10th, 1st Year &amp; 2nd Year across science, computer, and general subjects.
               </p>
             </div>
@@ -915,32 +915,32 @@ export default function Home() {
             ========================================================================= */}
         <section id="active-chapters" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
               Active Question Bank
             </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
               Class 10th Computer Science (New 2026-27)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
+            <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb]">
               Explore board-aligned units. Active paid subscribers can generate complete papers directly from any unit.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Unit 3 (New) */}
-            <div className="bg-white p-5 rounded-3xl border-2 border-emerald-500 shadow-md space-y-4 hover:shadow-lg transition-all relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 bg-emerald-700 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-bl-xl tracking-wider">
+            <div className="bg-white dark:bg-[#151e35] p-5 rounded-2xl border border-[#2350c8] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-4 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(35,80,200,0.1)] transition-all relative overflow-hidden flex flex-col justify-between">
+              <div className="absolute top-0 right-0 bg-[#a87416] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-bl-xl tracking-wider">
                 New Unit
               </div>
               <div className="space-y-2">
-                <span className="text-xs font-bold text-emerald-700">Unit 3</span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <span className="text-xs font-bold text-[#2350c8] dark:text-[#a8c0ff]">Unit 3</span>
+                <h3 className="text-base font-extrabold text-[#13213f] dark:text-[#e8ecf5]">
                   Introduction to Python Programming
                 </h3>
-                <span className="font-urdu text-slate-600 text-xs block">
+                <span className="font-urdu text-[#3a4766] dark:text-[#c3cadb] text-xs block">
                   پائتھن پروگرامنگ کا تعارف
                 </span>
-                <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
+                <div className="text-[11px] text-[#3a4766] dark:text-[#c3cadb] pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
                   <strong>147 Questions</strong> &bull; 70 MCQs, 69 Short, 8 Long
                 </div>
               </div>
@@ -948,7 +948,7 @@ export default function Home() {
                 <Link
                   href="/notes/10th-class/computer-science/unit-3-introduction-to-python-programming"
                   aria-label="View Study Notes & MCQs for Unit 3: Introduction to Python Programming"
-                  className="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold text-center block transition-colors"
+                  className="w-full py-2 rounded-xl bg-[#e9eefc] dark:bg-[#1a2852] hover:bg-[#e9eefc] dark:hover:bg-[#1a2852] border border-[#2350c8]/20 text-[#2350c8] dark:text-[#a8c0ff] text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
                 </Link>
@@ -956,8 +956,8 @@ export default function Home() {
                   href={clientUser && isPaidSubscriber(clientUser) ? "/select-questions?chapter=3" : "/pricing"}
                   className={`w-full py-2.5 rounded-xl text-white text-xs font-bold text-center block transition-colors ${
                     clientUser && isPaidSubscriber(clientUser)
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-slate-900 hover:bg-slate-800"
+                      ? "bg-[#2350c8] hover:bg-[#1a3c9c]"
+                      : "bg-[#12224a] hover:bg-[#1b2950] dark:bg-[#5179ea] dark:hover:bg-[#3d66db]"
                   }`}
                 >
                   {clientUser && isPaidSubscriber(clientUser) ? "Generate Unit Paper →" : "Subscribe to Generate →"}
@@ -966,16 +966,16 @@ export default function Home() {
             </div>
 
             {/* Unit 2 */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4 hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#151e35] p-5 rounded-2xl border border-[#dfe4ed] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-4 hover:border-[#2350c8] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(35,80,200,0.1)] transition-all flex flex-col justify-between">
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-500">Unit 2</span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <span className="text-xs font-bold text-[#66708a] dark:text-[#949db3]">Unit 2</span>
+                <h3 className="text-base font-extrabold text-[#13213f] dark:text-[#e8ecf5]">
                   System Recovery &amp; Maintenance
                 </h3>
-                <span className="font-urdu text-slate-500 text-xs block">
+                <span className="font-urdu text-[#66708a] dark:text-[#949db3] text-xs block">
                   سسٹم ریکوری اور مینٹیننس
                 </span>
-                <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
+                <div className="text-[11px] text-[#3a4766] dark:text-[#c3cadb] pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
                   <strong>210 Questions</strong> &bull; 103 MCQs, 102 Short, 5 Long
                 </div>
               </div>
@@ -983,7 +983,7 @@ export default function Home() {
                 <Link
                   href="/notes/10th-class/computer-science/unit-2-system-recovery-and-advanced-maintenance"
                   aria-label="View Study Notes & MCQs for Unit 2: System Recovery & Maintenance"
-                  className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
+                  className="w-full py-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] hover:bg-[#e9eefc] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8]/40 text-[#3a4766] dark:text-[#c3cadb] hover:text-[#2350c8] dark:hover:text-[#a8c0ff] text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
                 </Link>
@@ -991,8 +991,8 @@ export default function Home() {
                   href={clientUser && isPaidSubscriber(clientUser) ? "/select-questions?chapter=2" : "/pricing"}
                   className={`w-full py-2.5 rounded-xl text-white text-xs font-bold text-center block transition-colors ${
                     clientUser && isPaidSubscriber(clientUser)
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-slate-900 hover:bg-slate-800"
+                      ? "bg-[#2350c8] hover:bg-[#1a3c9c]"
+                      : "bg-[#12224a] hover:bg-[#1b2950] dark:bg-[#5179ea] dark:hover:bg-[#3d66db]"
                   }`}
                 >
                   {clientUser && isPaidSubscriber(clientUser) ? "Generate Unit Paper →" : "Subscribe to Generate →"}
@@ -1001,16 +1001,16 @@ export default function Home() {
             </div>
 
             {/* Unit 1 */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4 hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#151e35] p-5 rounded-2xl border border-[#dfe4ed] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-4 hover:border-[#2350c8] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(35,80,200,0.1)] transition-all flex flex-col justify-between">
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-500">Unit 1</span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <span className="text-xs font-bold text-[#66708a] dark:text-[#949db3]">Unit 1</span>
+                <h3 className="text-base font-extrabold text-[#13213f] dark:text-[#e8ecf5]">
                   Operating Systems: Structure &amp; Services
                 </h3>
-                <span className="font-urdu text-slate-500 text-xs block">
+                <span className="font-urdu text-[#66708a] dark:text-[#949db3] text-xs block">
                   آپریٹنگ سسٹمز: ساخت اور خدمات
                 </span>
-                <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
+                <div className="text-[11px] text-[#3a4766] dark:text-[#c3cadb] pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
                   <strong>223 Questions</strong> &bull; 108 MCQs, 110 Short, 5 Long
                 </div>
               </div>
@@ -1018,7 +1018,7 @@ export default function Home() {
                 <Link
                   href="/notes/10th-class/computer-science/unit-1-operating-systems-structure-and-services"
                   aria-label="View Study Notes & MCQs for Unit 1: Operating Systems: Structure & Services"
-                  className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
+                  className="w-full py-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] hover:bg-[#e9eefc] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8]/40 text-[#3a4766] dark:text-[#c3cadb] hover:text-[#2350c8] dark:hover:text-[#a8c0ff] text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
                 </Link>
@@ -1026,8 +1026,8 @@ export default function Home() {
                   href={clientUser && isPaidSubscriber(clientUser) ? "/select-questions?chapter=1" : "/pricing"}
                   className={`w-full py-2.5 rounded-xl text-white text-xs font-bold text-center block transition-colors ${
                     clientUser && isPaidSubscriber(clientUser)
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-slate-900 hover:bg-slate-800"
+                      ? "bg-[#2350c8] hover:bg-[#1a3c9c]"
+                      : "bg-[#12224a] hover:bg-[#1b2950] dark:bg-[#5179ea] dark:hover:bg-[#3d66db]"
                   }`}
                 >
                   {clientUser && isPaidSubscriber(clientUser) ? "Generate Unit Paper →" : "Subscribe to Generate →"}
@@ -1036,16 +1036,16 @@ export default function Home() {
             </div>
 
             {/* Unit 8 */}
-            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4 hover:shadow-md transition-all flex flex-col justify-between">
+            <div className="bg-white dark:bg-[#151e35] p-5 rounded-2xl border border-[#dfe4ed] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-4 hover:border-[#2350c8] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(35,80,200,0.1)] transition-all flex flex-col justify-between">
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-500">Unit 8</span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <span className="text-xs font-bold text-[#66708a] dark:text-[#949db3]">Unit 8</span>
+                <h3 className="text-base font-extrabold text-[#13213f] dark:text-[#e8ecf5]">
                   Digital Entrepreneurship
                 </h3>
-                <span className="font-urdu text-slate-500 text-xs block">
+                <span className="font-urdu text-[#66708a] dark:text-[#949db3] text-xs block">
                   ڈیجیٹل انٹرپرینیورشپ
                 </span>
-                <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
+                <div className="text-[11px] text-[#3a4766] dark:text-[#c3cadb] pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
                   <strong>180 Questions</strong> &bull; 80 MCQs, 85 Short, 15 Long
                 </div>
               </div>
@@ -1053,7 +1053,7 @@ export default function Home() {
                 <Link
                   href="/notes/10th-class/computer-science/unit-8-digital-entrepreneurship"
                   aria-label="View Study Notes & MCQs for Unit 8: Digital Entrepreneurship"
-                  className="w-full py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-800 text-xs font-bold text-center block transition-colors"
+                  className="w-full py-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] hover:bg-[#e9eefc] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8]/40 text-[#3a4766] dark:text-[#c3cadb] hover:text-[#2350c8] dark:hover:text-[#a8c0ff] text-xs font-bold text-center block transition-colors"
                 >
                   View Study Notes &amp; MCQs →
                 </Link>
@@ -1061,8 +1061,8 @@ export default function Home() {
                   href={clientUser && isPaidSubscriber(clientUser) ? "/select-questions?chapter=8" : "/pricing"}
                   className={`w-full py-2.5 rounded-xl text-white text-xs font-bold text-center block transition-colors ${
                     clientUser && isPaidSubscriber(clientUser)
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-slate-900 hover:bg-slate-800"
+                      ? "bg-[#2350c8] hover:bg-[#1a3c9c]"
+                      : "bg-[#12224a] hover:bg-[#1b2950] dark:bg-[#5179ea] dark:hover:bg-[#3d66db]"
                   }`}
                 >
                   {clientUser && isPaidSubscriber(clientUser) ? "Generate Unit Paper →" : "Subscribe to Generate →"}
@@ -1074,10 +1074,10 @@ export default function Home() {
           <div className="text-center pt-1">
             <Link
               href="/notes"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-800 hover:text-emerald-800 text-xs font-extrabold shadow-2xs transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white dark:bg-[#151e35] hover:bg-[#e9eefc] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] hover:-translate-y-0.5 text-[#13213f] dark:text-[#e8ecf5] hover:text-[#2350c8] dark:hover:text-[#a8c0ff] text-xs font-extrabold shadow-[0_2px_10px_rgba(19,33,63,0.04)] transition-all"
             >
               <span>Browse All Chapter-Wise Study Notes &amp; Solved MCQs</span>
-              <ArrowRight className="w-3.5 h-3.5 text-emerald-600" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#2350c8] dark:text-[#a8c0ff]" />
             </Link>
           </div>
         </section>
@@ -1085,13 +1085,13 @@ export default function Home() {
         {/* =========================================================================
             SAMPLE PAPER SHOWCASE (Light & Realistic)
             ========================================================================= */}
-        <section id="sample-paper" className="py-16 bg-slate-100/70 border-t border-slate-200/80">
+        <section id="sample-paper" className="py-16 bg-[#e3e8f0]/50 dark:bg-[#0a101f] border-t border-[#dfe4ed] dark:border-[#2a3450]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
                 Authentic Board Paper Layout
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb]">
                 Every generated paper matches official Pakistani examination standards. Toggle language mode to see how authentic Urdu Nastaliq and English typeset side-by-side.
               </p>
 
@@ -1102,7 +1102,7 @@ export default function Home() {
                   value={heroLang}
                   onValueChange={setHeroLang}
                   size="sm"
-                  highlightClassName="bg-emerald-700 text-white"
+                  highlightClassName="bg-[#2350c8] text-white"
                   options={[
                     { value: "Bilingual", label: "Bilingual (Both)" },
                     { value: "English", label: "English Only" },
@@ -1223,13 +1223,13 @@ export default function Home() {
             ========================================================================= */}
         <section id="features" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10" aria-labelledby="features-heading">
           <div className="text-center max-w-3xl mx-auto space-y-2">
-            <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
               Features
             </span>
-            <h2 id="features-heading" className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 id="features-heading" className="text-2xl sm:text-4xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
               Everything a Pakistani Teacher Needs in One Paper Maker
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
               From authentic Urdu Nastaliq typography to editable Word export, every part of PaperWala is designed around the way exam papers are actually prepared, printed, and marked in Pakistan.
             </p>
           </div>
@@ -1238,7 +1238,7 @@ export default function Home() {
             {[
               {
                 icon: <FileText className="w-5 h-5" />,
-                tint: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                tint: "bg-[#e9eefc] dark:bg-[#1a2852] text-[#2350c8] dark:text-[#a8c0ff] border-[#2350c8]/20",
                 title: "Urdu Nastaliq Without InPage",
                 body: "Urdu questions render in authentic Noto Nastaliq Urdu directly in the browser. No InPage license, no font installation, and no broken ligatures after copying text between computers.",
               },
@@ -1273,12 +1273,12 @@ export default function Home() {
                 body: "Each paper can ship with a teacher grading key and a standard four-circle OMR bubble sheet, so marking MCQs takes minutes and results are easy to tally for the whole class.",
               },
             ].map((f) => (
-              <article key={f.title} className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-emerald-300 transition-all space-y-3">
+              <article key={f.title} className="bg-white dark:bg-[#151e35] p-6 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)] hover:shadow-md hover:border-[#2350c8] hover:-translate-y-0.5 transition-all space-y-3">
                 <div className={`w-10 h-10 rounded-2xl border flex items-center justify-center ${f.tint}`}>
                   {f.icon}
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900">{f.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{f.body}</p>
+                <h3 className="text-base font-extrabold text-[#13213f] dark:text-[#e8ecf5]">{f.title}</h3>
+                <p className="text-xs text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">{f.body}</p>
               </article>
             ))}
           </div>
@@ -1287,35 +1287,35 @@ export default function Home() {
         {/* =========================================================================
             COMPARISON TABLE (SEO CONTENT)
             ========================================================================= */}
-        <section id="board-comparison" className="py-16 bg-slate-100/70 border-y border-slate-200/80" aria-labelledby="comparison-heading">
+        <section id="board-comparison" className="py-16 bg-[#e3e8f0]/50 dark:bg-[#0a101f] border-y border-[#dfe4ed] dark:border-[#2a3450]" aria-labelledby="comparison-heading">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center max-w-3xl mx-auto space-y-2">
-              <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
                 Comparison
               </span>
-              <h2 id="comparison-heading" className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 id="comparison-heading" className="text-2xl sm:text-3xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
                 Online Paper Maker vs. InPage, Word Templates &amp; Manual Typing
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                 A quick comparison of how most academies prepare papers today and what changes when the whole process runs online.
               </p>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <div className="overflow-x-auto rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] shadow-[0_2px_10px_rgba(19,33,63,0.04)]">
               <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[640px]">
                 <caption className="sr-only">
                   Comparison of InPage, Microsoft Word templates, manual typing, and PaperWala online paper maker
                 </caption>
                 <thead>
-                  <tr className="bg-slate-900 text-white text-xs">
+                  <tr className="bg-[#12224a] text-white text-xs">
                     <th scope="col" className="p-3.5 font-extrabold">Factor</th>
                     <th scope="col" className="p-3.5 font-extrabold">InPage</th>
                     <th scope="col" className="p-3.5 font-extrabold">Word Templates</th>
                     <th scope="col" className="p-3.5 font-extrabold">Outsourced Typing</th>
-                    <th scope="col" className="p-3.5 font-extrabold text-emerald-300">PaperWala Online</th>
+                    <th scope="col" className="p-3.5 font-extrabold text-[#a8c0ff]">PaperWala Online</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-600">
+                <tbody className="divide-y divide-[#dfe4ed] dark:divide-[#2a3450] text-[#3a4766] dark:text-[#c3cadb]">
                   {[
                     ["Setup required", "InPage license & Nastaliq fonts", "Saved template per class", "None (but paid per paper)", "None — browser only"],
                     ["Urdu quality", "Manual formatting", "Depends on fonts installed", "Depends on typist", "Native Noto Nastaliq"],
@@ -1327,11 +1327,11 @@ export default function Home() {
                     ["Time per paper", "2–4 hours", "1–2 hours", "1–3 days wait", "Under a minute"],
                   ].map((row) => (
                     <tr key={row[0]} className="hover:bg-slate-50/80">
-                      <th scope="row" className="p-3.5 font-bold text-slate-900 bg-slate-50/60">{row[0]}</th>
+                      <th scope="row" className="p-3.5 font-bold text-[#13213f] dark:text-[#e8ecf5] bg-[#f4f6fb] dark:bg-[#0e1527]">{row[0]}</th>
                       <td className="p-3.5">{row[1]}</td>
                       <td className="p-3.5">{row[2]}</td>
                       <td className="p-3.5">{row[3]}</td>
-                      <td className="p-3.5 font-semibold text-emerald-800 bg-emerald-50/50">{row[4]}</td>
+                      <td className="p-3.5 font-semibold text-[#2350c8] dark:text-[#a8c0ff] bg-[#e9eefc] dark:bg-[#1a2852]">{row[4]}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1345,13 +1345,13 @@ export default function Home() {
             ========================================================================= */}
         <section id="classes-subjects" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10" aria-labelledby="classes-heading">
           <div className="text-center max-w-3xl mx-auto space-y-2">
-            <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
               Syllabus Coverage
             </span>
-            <h2 id="classes-heading" className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 id="classes-heading" className="text-2xl sm:text-4xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
               Built for 9th, 10th, 1st Year &amp; 2nd Year — Punjab BISE and FBISE
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#66708a] dark:text-[#949db3] leading-relaxed">
               PaperWala is designed for the classes where test-paper preparation takes the most time: Matric (9th and 10th) and Intermediate (1st Year and 2nd Year), including FSc and ICS streams. The same school header can be reused across every class in an academy.
             </p>
           </div>
@@ -1375,29 +1375,29 @@ export default function Home() {
                 desc: "Pre-board and annual exam papers with sectioned marks distribution, time allowed, and teacher answer keys.",
               },
             ].map((c) => (
-              <article key={c.title} className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-2">
-                <h3 className="text-sm font-extrabold text-slate-900">{c.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{c.desc}</p>
+              <article key={c.title} className="bg-white dark:bg-[#151e35] p-5 rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-2">
+                <h3 className="text-sm font-extrabold text-[#13213f] dark:text-[#e8ecf5]">{c.title}</h3>
+                <p className="text-xs text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">{c.desc}</p>
               </article>
             ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
-            <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-              <h3 className="font-extrabold text-slate-900 text-sm">For School Principals</h3>
-              <p className="text-slate-600 leading-relaxed">
+            <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2">
+              <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">For School Principals</h3>
+              <p className="text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                 Standardise the paper format across every teacher and class. The same header, crest, and instructions can be used for first term, mid-term, send-up, and annual examinations, which keeps the school&apos;s printed papers visually consistent.
               </p>
             </article>
-            <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-              <h3 className="font-extrabold text-slate-900 text-sm">For Academy Owners</h3>
-              <p className="text-slate-600 leading-relaxed">
+            <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2">
+              <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">For Academy Owners</h3>
+              <p className="text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                 Run weekly tests for multiple batches without asking a typist each time. Auto-generated shuffled paper codes and answer keys let an academy handle large batches with the same staff that already manage admissions and fees.
               </p>
             </article>
-            <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-              <h3 className="font-extrabold text-slate-900 text-sm">For Individual Teachers</h3>
-              <p className="text-slate-600 leading-relaxed">
+            <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2">
+              <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">For Individual Teachers</h3>
+              <p className="text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                 Prepare class tests in the gaps between lectures instead of late at night. Choose questions from the unit you are teaching, download the Word file, and adjust any wording your students need.
               </p>
             </article>
@@ -1416,13 +1416,13 @@ export default function Home() {
             ========================================================================= */}
         <section id="faq" className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center space-y-2">
-            <span className="text-xs font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
               FAQs
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
               Frequently Asked Questions
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-[#66708a] dark:text-[#949db3]">
               Clear answers to common questions asked by Pakistani teachers.
             </p>
           </div>
@@ -1480,21 +1480,21 @@ export default function Home() {
             ].map((faq, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs transition-colors"
+                className="bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(19,33,63,0.04)] transition-colors"
               >
                 <button
                   onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                  className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-sm text-slate-900 hover:text-emerald-700 transition-colors"
+                  className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-sm text-[#13213f] dark:text-[#e8ecf5] hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors"
                 >
                   <span>{faq.q}</span>
                   {activeFaq === idx ? (
-                    <ChevronUp className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-[#66708a] dark:text-[#949db3] shrink-0" />
                   )}
                 </button>
                 {activeFaq === idx && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb] leading-relaxed border-t border-[#dfe4ed] dark:border-[#2a3450] pt-3">
                     {faq.a}
                   </div>
                 )}
@@ -1506,137 +1506,137 @@ export default function Home() {
         {/* =========================================================================
             SEO DIRECTORY: SUPPORTED BOARDS, CLASSES & ONLINE PAPER MAKING TOOLS
             ========================================================================= */}
-        <section className="py-14 bg-white border-y border-slate-200/80" aria-labelledby="seo-directory-heading">
+        <section className="py-14 bg-white dark:bg-[#151e35] border-y border-[#dfe4ed] dark:border-[#2a3450]" aria-labelledby="seo-directory-heading">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="max-w-3xl space-y-2">
-              <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              <span className="text-[11px] font-black text-[#2350c8] dark:text-[#a8c0ff] uppercase tracking-wider bg-[#e9eefc] dark:bg-[#1a2852] px-3 py-1 rounded-full border border-[#2350c8]/20">
                 Complete Pakistan Board Coverage
               </span>
-              <h2 id="seo-directory-heading" className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h2 id="seo-directory-heading" className="text-xl sm:text-2xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
                 Online Paper Maker for All Punjab Boards (BISE), Federal Board (FBISE) &amp; Classes
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#3a4766] dark:text-[#c3cadb] leading-relaxed">
                 PaperWala is built for Pakistani schools, colleges, and coaching academies searching for a fast, accurate <strong>online paper maker with board pattern</strong> (آن لائن پیپر بنانے والی ویب سائٹ). Generate bilingual English &amp; Urdu Nastaliq question papers for daily class tests, weekly quizzes, monthly assessments, send-up exams, and pre-board papers.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
-              <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <h3 className="font-extrabold text-slate-900 text-sm">
+              <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2.5">
+                <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">
                   Punjab BISE &amp; FBISE Boards
                 </h3>
-                <ul className="space-y-1.5 text-slate-600">
-                  <li>&bull; <Link href="/paper-maker/bise-lahore-paper-maker" className="hover:text-emerald-700"><strong>BISE Lahore</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-gujranwala-paper-maker" className="hover:text-emerald-700"><strong>BISE Gujranwala</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="hover:text-emerald-700"><strong>BISE Rawalpindi</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-faisalabad-paper-maker" className="hover:text-emerald-700"><strong>BISE Faisalabad</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-multan-paper-maker" className="hover:text-emerald-700"><strong>BISE Multan</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-sargodha-paper-maker" className="hover:text-emerald-700"><strong>BISE Sargodha</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="hover:text-emerald-700"><strong>BISE Bahawalpur</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-dg-khan-paper-maker" className="hover:text-emerald-700"><strong>BISE DG Khan</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-sahiwal-paper-maker" className="hover:text-emerald-700"><strong>BISE Sahiwal</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/fbise-federal-board-paper-maker" className="hover:text-emerald-700"><strong>FBISE Islamabad</strong> SLO Paper Maker</Link></li>
+                <ul className="space-y-1.5 text-[#3a4766] dark:text-[#c3cadb]">
+                  <li>&bull; <Link href="/paper-maker/bise-lahore-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Lahore</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-gujranwala-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Gujranwala</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Rawalpindi</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-faisalabad-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Faisalabad</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-multan-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Multan</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-sargodha-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Sargodha</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Bahawalpur</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-dg-khan-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE DG Khan</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-sahiwal-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>BISE Sahiwal</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/fbise-federal-board-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>FBISE Islamabad</strong> SLO Paper Maker</Link></li>
                 </ul>
               </article>
 
-              <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <h3 className="font-extrabold text-slate-900 text-sm">
+              <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2.5">
+                <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">
                   Classes &amp; Streams
                 </h3>
-                <ul className="space-y-1.5 text-slate-600">
-                  <li>&bull; <Link href="/paper-maker/9th-class-paper-maker" className="hover:text-emerald-700"><strong>9th Class (Matric Part-I)</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/10th-class-paper-maker" className="hover:text-emerald-700"><strong>10th Class (Matric Part-II)</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="hover:text-emerald-700"><strong>1st Year (11th Class)</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="hover:text-emerald-700"><strong>2nd Year (12th Class)</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/fsc-ics-paper-maker" className="hover:text-emerald-700"><strong>FSc &amp; ICS Intermediate</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bise-punjab-board-paper-maker" className="hover:text-emerald-700"><strong>All 9 Punjab Boards</strong> Overview</Link></li>
-                  <li>&bull; <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="hover:text-emerald-700"><strong>Bilingual Urdu &amp; English</strong> Studio</Link></li>
-                  <li>&bull; <Link href="/paper-maker/word-docx-exam-paper-generator" className="hover:text-emerald-700"><strong>Word (.docx) &amp; 1-Page PDF</strong> Export</Link></li>
+                <ul className="space-y-1.5 text-[#3a4766] dark:text-[#c3cadb]">
+                  <li>&bull; <Link href="/paper-maker/9th-class-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>9th Class (Matric Part-I)</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/10th-class-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>10th Class (Matric Part-II)</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>1st Year (11th Class)</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>2nd Year (12th Class)</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/fsc-ics-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>FSc &amp; ICS Intermediate</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bise-punjab-board-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>All 9 Punjab Boards</strong> Overview</Link></li>
+                  <li>&bull; <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Bilingual Urdu &amp; English</strong> Studio</Link></li>
+                  <li>&bull; <Link href="/paper-maker/word-docx-exam-paper-generator" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Word (.docx) &amp; 1-Page PDF</strong> Export</Link></li>
                 </ul>
               </article>
 
-              <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <h3 className="font-extrabold text-slate-900 text-sm">
+              <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2.5">
+                <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">
                   Subject-Wise Paper Makers
                 </h3>
-                <ul className="space-y-1.5 text-slate-600">
-                  <li>&bull; <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="hover:text-emerald-700"><strong>10th Computer Science</strong> (Python &amp; OS)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="hover:text-emerald-700"><strong>9th Computer Science</strong> Paper Maker</Link></li>
-                  <li>&bull; <Link href="/paper-maker/mathematics-paper-maker" className="hover:text-emerald-700"><strong>Mathematics</strong> (KaTeX Equations)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/physics-paper-maker" className="hover:text-emerald-700"><strong>Physics</strong> (Theory &amp; Numericals)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/chemistry-paper-maker" className="hover:text-emerald-700"><strong>Chemistry</strong> (Reactions &amp; Formulas)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/biology-paper-maker" className="hover:text-emerald-700"><strong>Biology</strong> (Matric &amp; FSc Pre-Med)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/english-paper-maker" className="hover:text-emerald-700"><strong>English</strong> (Grammar &amp; Translation)</Link></li>
-                  <li>&bull; <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="hover:text-emerald-700"><strong>Urdu, Islamiat &amp; Pak Studies</strong></Link></li>
+                <ul className="space-y-1.5 text-[#3a4766] dark:text-[#c3cadb]">
+                  <li>&bull; <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>10th Computer Science</strong> (Python &amp; OS)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>9th Computer Science</strong> Paper Maker</Link></li>
+                  <li>&bull; <Link href="/paper-maker/mathematics-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Mathematics</strong> (KaTeX Equations)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/physics-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Physics</strong> (Theory &amp; Numericals)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/chemistry-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Chemistry</strong> (Reactions &amp; Formulas)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/biology-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Biology</strong> (Matric &amp; FSc Pre-Med)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/english-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>English</strong> (Grammar &amp; Translation)</Link></li>
+                  <li>&bull; <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff]"><strong>Urdu, Islamiat &amp; Pak Studies</strong></Link></li>
                 </ul>
               </article>
 
-              <article className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <h3 className="font-extrabold text-slate-900 text-sm">
+              <article className="p-5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2.5">
+                <h3 className="font-extrabold text-[#13213f] dark:text-[#e8ecf5] text-sm">
                   Direct Online Paper Making Tools
                 </h3>
-                <ul className="space-y-2 text-slate-600">
+                <ul className="space-y-2 text-[#3a4766] dark:text-[#c3cadb]">
                   <li>
-                    <Link href="/quick-paper" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/quick-paper" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       AI Quick Paper Maker &amp; OCR Scanner →
                     </Link>{" "}
                     Paste raw text, upload book photos, or enter any topic to generate a formatted bilingual board paper.
                   </li>
                   <li>
-                    <Link href="/select-questions" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/select-questions" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Chapter-Wise Question Bank &amp; AI Topic Search →
                     </Link>{" "}
                     Pick verified MCQs, Short Questions, and Long Questions or search any topic with AI.
                   </li>
                   <li>
-                    <Link href="/paper-editor" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/paper-editor" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Live Paper Studio, AI Bilingual &amp; Word/PDF →
                     </Link>{" "}
                     Convert English↔Urdu with AI, customize school header, and export Word (.docx) or 1-page PDF.
                   </li>
                   <li>
-                    <Link href="/notes" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/notes" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Chapter-Wise Study Notes &amp; Solved MCQs →
                     </Link>{" "}
                     Preview solved bilingual English &amp; Urdu Nastaliq MCQs, Short Questions, and Long Questions online (full chapters unlocked for paid subscribers).
                   </li>
                   <li>
-                    <Link href="/smart-syllabus" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/smart-syllabus" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Smart Syllabus 2026–27 (ALP) PDFs →
                     </Link>{" "}
                     Official PECTAA deleted topics, 2027 annual exam pairing schemes, and model papers for Physics, Chemistry, Math, Biology, English, Urdu &amp; Islamiyat.
                   </li>
                   <li>
-                    <Link href="/e-sheet" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/e-sheet" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Punjab Board E-Sheet 2027 (34 Pages) →
                     </Link>{" "}
                     &amp;{" "}
-                    <Link href="/e-sheet/institute" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/e-sheet/institute" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Custom Institute E-Sheet Maker →
                     </Link>{" "}
                     Free practice E-Sheet PDF + branded OSM answer booklet generator for schools &amp; academies.
                   </li>
                   <li>
-                    <Link href="/punjab-smart-syllabus-2027" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/punjab-smart-syllabus-2027" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Punjab Smart Syllabus 2027 Hub (9th–12th) →
                     </Link>{" "}
                     Class-wise &amp; subject-wise PECTAA 2027 syllabus summaries with 1-click paper generation.
                   </li>
                   <li>
-                    <Link href="/pairing-scheme-2027" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/pairing-scheme-2027" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       2027 Board Pairing Schemes →
                     </Link>{" "}
                     &amp;{" "}
-                    <Link href="/model-papers-2027" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/model-papers-2027" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       2027 BISE Model Papers →
                     </Link>
                   </li>
                   <li>
-                    <Link href="/paper-generator" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/paper-generator" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       Online Paper Generator for Teachers →
                     </Link>{" "}
                     &bull;{" "}
-                    <Link href="/paper-maker" className="font-bold text-emerald-700 hover:underline">
+                    <Link href="/paper-maker" className="font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">
                       All 27 Board &amp; Subject Paper Makers →
                     </Link>
                   </li>
@@ -1650,12 +1650,12 @@ export default function Home() {
             BOTTOM CALL TO ACTION
             ========================================================================= */}
         <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 rounded-3xl p-8 sm:p-12 text-center text-white space-y-6 shadow-xl">
+          <div className="bg-[#12224a] dark:bg-[#1b2950] border border-white/10 rounded-2xl p-8 sm:p-12 text-center text-white space-y-6" style={{ backgroundImage: "radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)", backgroundSize: "100% 100%, 22px 22px" }}>
             <div className="max-w-2xl mx-auto space-y-2">
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
                 Start Generating Exam Papers Today
               </h2>
-              <p className="text-xs sm:text-sm text-emerald-100">
+              <p className="text-xs sm:text-sm text-white/80">
                 Join thousands of Pakistani schools &amp; academies saving 10+ hours every examination cycle. Plans start at Rs. 500/subject/mo or Rs. 1,000/month for unlimited papers across all subjects.
               </p>
             </div>
@@ -1664,24 +1664,24 @@ export default function Home() {
               {clientUser && isPaidSubscriber(clientUser) ? (
                 <Link
                   href="/select-questions"
-                  className="px-8 py-3.5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-black text-sm shadow-md transition-all flex items-center gap-2"
+                  className="px-8 py-3.5 rounded-[10px] bg-white text-[#12224a] hover:bg-[#e9eefc] font-black text-sm transition-colors flex items-center gap-2"
                 >
-                  <Zap className="w-4 h-4 fill-emerald-900" />
+                  <Zap className="w-4 h-4 fill-[#12224a]" />
                   <span>Open Question Generator</span>
                 </Link>
               ) : (
                 <Link
                   href="/pricing"
-                  className="px-8 py-3.5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-black text-sm shadow-md transition-all flex items-center gap-2"
+                  className="px-8 py-3.5 rounded-[10px] bg-white text-[#12224a] hover:bg-[#e9eefc] font-black text-sm transition-colors flex items-center gap-2"
                 >
-                  <Crown className="w-4 h-4 text-emerald-900 fill-emerald-900" />
+                  <Crown className="w-4 h-4 text-[#12224a] fill-[#12224a]" />
                   <span>View Plans (From Rs. 500/mo)</span>
                 </Link>
               )}
               {!clientUser && (
                 <Link
                   href="/register"
-                  className="px-6 py-3.5 rounded-2xl bg-emerald-800/80 hover:bg-emerald-800 text-white font-bold text-sm border border-emerald-500/40 transition-all inline-flex items-center justify-center"
+                  className="px-6 py-3.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/25 transition-colors inline-flex items-center justify-center"
                 >
                   Register Educator Account
                 </Link>
@@ -1694,97 +1694,97 @@ export default function Home() {
       {/* =========================================================================
           FOOTER
           ========================================================================= */}
-      <footer className="border-t border-slate-200 bg-white py-12 text-xs text-slate-500">
+      <footer className="border-t border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] py-12 text-xs text-[#66708a] dark:text-[#949db3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <BrandLogo size="sm" subtitle="Pakistani School Exam Paper Generator" />
 
-            <div className="flex flex-wrap items-center justify-center gap-5 text-slate-600 font-semibold text-xs">
-              <Link href="/quick-paper" className="hover:text-emerald-700 transition-colors">
+            <div className="flex flex-wrap items-center justify-center gap-5 text-[#3a4766] dark:text-[#c3cadb] font-semibold text-xs">
+              <Link href="/quick-paper" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 AI Quick Paper Maker
               </Link>
-              <Link href="/select-questions" className="hover:text-emerald-700 transition-colors">
+              <Link href="/select-questions" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Board Question Bank
               </Link>
-              <Link href="/notes" className="hover:text-emerald-700 transition-colors">
+              <Link href="/notes" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Study Notes
               </Link>
-              <Link href="/smart-syllabus" className="hover:text-emerald-700 transition-colors">
+              <Link href="/smart-syllabus" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Smart Syllabus 2026–27
               </Link>
-              <Link href="/e-sheet" className="hover:text-emerald-700 transition-colors">
+              <Link href="/e-sheet" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 E-Sheet 2027
               </Link>
-              <Link href="/paper-editor" className="hover:text-emerald-700 transition-colors">
+              <Link href="/paper-editor" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Paper Editor &amp; Word Export
               </Link>
-              <Link href="/pricing" className="hover:text-emerald-700 transition-colors">
+              <Link href="/pricing" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Pricing
               </Link>
-              <Link href="/login" className="hover:text-emerald-700 transition-colors">
+              <Link href="/login" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Sign In
               </Link>
-              <Link href="/register" className="hover:text-emerald-700 transition-colors">
+              <Link href="/register" className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">
                 Register Account
               </Link>
             </div>
           </div>
 
-          <nav aria-label="Paper makers" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-medium">
-            <Link href="/paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">All Paper Makers</Link>
-            <Link href="/paper-maker/9th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Class</Link>
-            <Link href="/paper-maker/10th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">10th Class</Link>
-            <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">1st Year</Link>
-            <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">2nd Year</Link>
-            <Link href="/paper-maker/fsc-ics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">FSc &amp; ICS</Link>
-            <Link href="/paper-maker/bise-lahore-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Lahore</Link>
-            <Link href="/paper-maker/bise-gujranwala-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Gujranwala</Link>
-            <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Rawalpindi</Link>
-            <Link href="/paper-maker/bise-faisalabad-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Faisalabad</Link>
-            <Link href="/paper-maker/bise-multan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Multan</Link>
-            <Link href="/paper-maker/bise-sargodha-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Sargodha</Link>
-            <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Bahawalpur</Link>
-            <Link href="/paper-maker/bise-dg-khan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE DG Khan</Link>
-            <Link href="/paper-maker/bise-sahiwal-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">BISE Sahiwal</Link>
-            <Link href="/paper-maker/fbise-federal-board-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">FBISE Islamabad</Link>
-            <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">10th Computer</Link>
-            <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Computer</Link>
-            <Link href="/paper-maker/mathematics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Mathematics</Link>
-            <Link href="/paper-maker/physics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Physics</Link>
-            <Link href="/paper-maker/chemistry-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Chemistry</Link>
-            <Link href="/paper-maker/biology-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Biology</Link>
-            <Link href="/paper-maker/english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">English</Link>
-            <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Urdu &amp; Islamiat</Link>
-            <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Bilingual Urdu/English</Link>
-            <Link href="/paper-maker/word-docx-exam-paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Word (.docx) &amp; PDF</Link>
-            <Link href="/paper-maker/online-paper-maker-pakistan" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">Online Paper Maker PK</Link>
+          <nav aria-label="Paper makers" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-[#3a4766] dark:text-[#c3cadb] text-[11px] font-medium">
+            <Link href="/paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">All Paper Makers</Link>
+            <Link href="/paper-maker/9th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Class</Link>
+            <Link href="/paper-maker/10th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">10th Class</Link>
+            <Link href="/paper-maker/1st-year-11th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">1st Year</Link>
+            <Link href="/paper-maker/2nd-year-12th-class-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">2nd Year</Link>
+            <Link href="/paper-maker/fsc-ics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">FSc &amp; ICS</Link>
+            <Link href="/paper-maker/bise-lahore-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Lahore</Link>
+            <Link href="/paper-maker/bise-gujranwala-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Gujranwala</Link>
+            <Link href="/paper-maker/bise-rawalpindi-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Rawalpindi</Link>
+            <Link href="/paper-maker/bise-faisalabad-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Faisalabad</Link>
+            <Link href="/paper-maker/bise-multan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Multan</Link>
+            <Link href="/paper-maker/bise-sargodha-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Sargodha</Link>
+            <Link href="/paper-maker/bise-bahawalpur-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Bahawalpur</Link>
+            <Link href="/paper-maker/bise-dg-khan-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE DG Khan</Link>
+            <Link href="/paper-maker/bise-sahiwal-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">BISE Sahiwal</Link>
+            <Link href="/paper-maker/fbise-federal-board-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">FBISE Islamabad</Link>
+            <Link href="/paper-maker/10th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">10th Computer</Link>
+            <Link href="/paper-maker/9th-class-computer-science-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Computer</Link>
+            <Link href="/paper-maker/mathematics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Mathematics</Link>
+            <Link href="/paper-maker/physics-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Physics</Link>
+            <Link href="/paper-maker/chemistry-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Chemistry</Link>
+            <Link href="/paper-maker/biology-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Biology</Link>
+            <Link href="/paper-maker/english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">English</Link>
+            <Link href="/paper-maker/urdu-islamiat-pak-studies-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Urdu &amp; Islamiat</Link>
+            <Link href="/paper-maker/bilingual-urdu-english-paper-maker" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Bilingual Urdu/English</Link>
+            <Link href="/paper-maker/word-docx-exam-paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Word (.docx) &amp; PDF</Link>
+            <Link href="/paper-maker/online-paper-maker-pakistan" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">Online Paper Maker PK</Link>
           </nav>
 
-          <nav aria-label="Company and legal" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-semibold pt-2 border-t border-slate-100">
-            <Link href="/about" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">About Us</Link>
-            <Link href="/contact" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Contact Us</Link>
-            <Link href="/privacy-policy" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700 transition-colors">Terms of Service</Link>
+          <nav aria-label="Company and legal" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-[#3a4766] dark:text-[#c3cadb] text-[11px] font-semibold pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
+            <Link href="/about" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">About Us</Link>
+            <Link href="/contact" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">Contact Us</Link>
+            <Link href="/privacy-policy" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors">Terms of Service</Link>
           </nav>
 
-          <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-slate-600 text-[11px] font-medium pt-2 border-t border-slate-100">
-            <Link href="/smart-syllabus" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
-            <Link href="/e-sheet" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">E-Sheet 2027</Link>
-            <Link href="/e-sheet/institute" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Institute E-Sheet Maker</Link>
-            <Link href="/punjab-smart-syllabus-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Punjab Smart Syllabus 2027</Link>
-            <Link href="/pairing-scheme-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Pairing Scheme 2027</Link>
-            <Link href="/model-papers-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Model Papers 2027</Link>
-            <Link href="/paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-emerald-700 hover:underline">Online Paper Generator</Link>
-            <Link href="/smart-syllabus/9th-class-physics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Physics ALP</Link>
-            <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Chemistry ALP</Link>
-            <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Math ALP</Link>
-            <Link href="/smart-syllabus/9th-class-biology-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Biology ALP</Link>
-            <Link href="/smart-syllabus/9th-class-english-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th English ALP</Link>
-            <Link href="/smart-syllabus/9th-class-urdu-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Urdu ALP</Link>
-            <Link href="/smart-syllabus/9th-class-islamiyat-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-emerald-700">9th Islamiyat ALP</Link>
+          <nav aria-label="Smart Syllabus 2026-27" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-[#3a4766] dark:text-[#c3cadb] text-[11px] font-medium pt-2 border-t border-[#dfe4ed] dark:border-[#2a3450]">
+            <Link href="/smart-syllabus" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Smart Syllabus 2026–27 (ALP)</Link>
+            <Link href="/e-sheet" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">E-Sheet 2027</Link>
+            <Link href="/e-sheet/institute" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Institute E-Sheet Maker</Link>
+            <Link href="/punjab-smart-syllabus-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Punjab Smart Syllabus 2027</Link>
+            <Link href="/pairing-scheme-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Pairing Scheme 2027</Link>
+            <Link href="/model-papers-2027" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Model Papers 2027</Link>
+            <Link href="/paper-generator" className="inline-flex items-center px-2 py-1.5 rounded-md font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline">Online Paper Generator</Link>
+            <Link href="/smart-syllabus/9th-class-physics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Physics ALP</Link>
+            <Link href="/smart-syllabus/9th-class-chemistry-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Chemistry ALP</Link>
+            <Link href="/smart-syllabus/9th-class-mathematics-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Math ALP</Link>
+            <Link href="/smart-syllabus/9th-class-biology-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Biology ALP</Link>
+            <Link href="/smart-syllabus/9th-class-english-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th English ALP</Link>
+            <Link href="/smart-syllabus/9th-class-urdu-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Urdu ALP</Link>
+            <Link href="/smart-syllabus/9th-class-islamiyat-2026-27" className="inline-flex items-center px-2 py-1.5 rounded-md hover:text-[#2350c8] dark:hover:text-[#a8c0ff]">9th Islamiyat ALP</Link>
           </nav>
 
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-600 text-[11px]">
+          <div className="pt-6 border-t border-[#dfe4ed] dark:border-[#2a3450] flex flex-col sm:flex-row items-center justify-between gap-3 text-[#3a4766] dark:text-[#c3cadb] text-[11px]">
             <div>
               &copy; {new Date().getFullYear()} PaperWala PK. All rights reserved. Designed for Punjab Boards, Federal Board (FBISE), and Pakistani Schools.
             </div>

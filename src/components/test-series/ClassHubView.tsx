@@ -1,18 +1,22 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, BookOpen, CalendarDays, Layers } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Crown, Layers, Lock } from "lucide-react";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type { TestSeriesClassInfo, TestSeriesSubject } from "@/lib/test-series/types";
 
 export interface ClassHubViewProps {
   classInfo: TestSeriesClassInfo;
   subjects: TestSeriesSubject[];
+  access: ResolvedTestSeriesAccess;
   onNavigate: (hash: string) => void;
+  onOpenPlans: () => void;
 }
 
 export function ClassHubView({
   classInfo,
   subjects,
+  access,
   onNavigate,
 }: ClassHubViewProps) {
   return (
@@ -101,6 +105,7 @@ export function ClassHubView({
         <div className="ts-grid-3">
           {subjects.map((sub) => {
             const freeChapters = sub.chapters.filter((ch) => ch.isFree).length;
+            const subjectProUnlocked = access.isPro && access.canAccessSubject(classInfo.id, sub.key);
             return (
               <button
                 key={sub.key}
@@ -125,7 +130,19 @@ export function ClassHubView({
                       </div>
                     </div>
                   </div>
-                  <span className="ts-badge ts-badge-free shrink-0">{freeChapters} free</span>
+                  {subjectProUnlocked ? (
+                    <span className="ts-badge ts-badge-pro shrink-0">
+                      <Crown className="w-3 h-3" />
+                      <span>Pro</span>
+                    </span>
+                  ) : access.isPro ? (
+                    <span className="ts-badge ts-badge-accent shrink-0">
+                      <Lock className="w-3 h-3" />
+                      <span>Demo</span>
+                    </span>
+                  ) : (
+                    <span className="ts-badge ts-badge-free shrink-0">{freeChapters} free</span>
+                  )}
                 </div>
 
                 <div

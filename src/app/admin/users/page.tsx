@@ -54,7 +54,13 @@ import {
   ClassItem,
   Course,
   Subject,
+  TestSeriesPermissions,
 } from "@/lib/types";
+import {
+  DEFAULT_TEST_SERIES_PERMISSIONS,
+  sanitizeTestSeriesPermissions,
+} from "@/lib/test-series/permissions";
+import { TestSeriesAccessPicker } from "@/components/admin/TestSeriesAccessPicker";
 import type { SupportConversation } from "@/lib/support-chat";
 import { ClientProfileView } from "@/components/ClientProfileView";
 import {
@@ -146,6 +152,9 @@ export default function AdminUsersPage() {
   const [permAllowedClassIds, setPermAllowedClassIds] = useState<string[]>([]);
   const [permAllowedSubjectIds, setPermAllowedSubjectIds] = useState<string[]>([]);
   const [permMaxQuestions, setPermMaxQuestions] = useState(10);
+  const [permTestSeriesAccess, setPermTestSeriesAccess] = useState<TestSeriesPermissions>(
+    DEFAULT_TEST_SERIES_PERMISSIONS
+  );
 
   // Curriculum metadata for Class-wise & Subject-wise access picker
   const [curriculumClasses, setCurriculumClasses] = useState<ClassItem[]>([]);
@@ -311,6 +320,9 @@ export default function AdminUsersPage() {
       Array.isArray(c.subscription.allowedSubjectIds) ? c.subscription.allowedSubjectIds : []
     );
     setPermMaxQuestions(c.subscription.maxQuestionsPerPaper || 10);
+    setPermTestSeriesAccess(
+      sanitizeTestSeriesPermissions(c.subscription.testSeriesAccess)
+    );
   };
 
   const toggleRevealPassword = (id: string) => {
@@ -409,6 +421,7 @@ export default function AdminUsersPage() {
             allowedClassIds: permAllowedClassIds,
             allowedSubjectIds: permAllowedSubjectIds,
             maxQuestionsPerPaper: Number(permMaxQuestions) || 10,
+            testSeriesAccess: permTestSeriesAccess,
           },
         }),
       });
@@ -1701,6 +1714,11 @@ export default function AdminUsersPage() {
                                     ACTIVE
                                   </span>
                                 )}
+                                {c.subscription.testSeriesAccess?.enabled && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 tracking-wider">
+                                    TS PRO
+                                  </span>
+                                )}
                               </div>
 
                               <div className="text-[11px] text-slate-600 font-semibold flex items-start gap-1.5">
@@ -2579,6 +2597,13 @@ export default function AdminUsersPage() {
                       classes={curriculumClasses}
                       courses={curriculumCourses}
                       subjects={curriculumSubjects}
+                    />
+
+                    {/* Granular /test-series Pro Access Control */}
+                    <TestSeriesAccessPicker
+                      value={permTestSeriesAccess}
+                      onChange={setPermTestSeriesAccess}
+                      compact
                     />
 
                     <div className="p-3 rounded-xl border border-slate-200 flex items-center justify-between">

@@ -248,21 +248,7 @@ export default function PricingPage() {
       : `/register?plan=${selectedPlan}`;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-100 via-emerald-50/40 to-cyan-50/40 text-slate-900 font-sans pb-24 selection:bg-emerald-500 selection:text-white">
-      {/* Ambient Liquid Glass Orbs */}
-      <div
-        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[760px] h-[380px] rounded-full bg-gradient-to-tr from-emerald-400/25 via-teal-300/20 to-indigo-400/20 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute top-1/3 -left-24 w-96 h-96 rounded-full bg-emerald-300/20 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-10 -right-24 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl"
-        aria-hidden="true"
-      />
-
+    <div className="relative min-h-screen overflow-x-hidden bg-[#f4f6fb] dark:bg-[#0e1527] text-[#13213f] dark:text-[#e8ecf5] font-sans pb-24 selection:bg-[#2350c8] selection:text-white">
       {/* Top Header */}
       <SiteNavbar
         clientUser={clientUser}
@@ -270,55 +256,62 @@ export default function PricingPage() {
       />
 
       {/* Hero Banner */}
-      <section className="relative z-10 pt-8 sm:pt-10 pb-6 px-4 sm:px-6 text-center max-w-4xl mx-auto space-y-4">
+      <section
+        className="relative z-10 overflow-hidden mt-6 mx-4 sm:mx-6 lg:mx-auto max-w-5xl rounded-[18px] border border-white/10 bg-[#12224a] dark:bg-[#1b2950] text-white px-4 sm:px-8 py-8 sm:py-10 text-center space-y-4"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 22px 22px",
+        }}
+      >
         {!paywallEnabled && (
-          <div className="rounded-2xl bg-emerald-50/90 border border-emerald-300/80 px-4 py-3 text-left sm:text-center shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#e1f2ea] border border-[#0b7a55]/30 px-4 py-3 text-left sm:text-center flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="text-xs sm:text-sm text-emerald-950 font-semibold">
-              <span className="font-black text-emerald-700">100% Free Paper Making (Ad-Supported):</span>{" "}
+              <span className="font-black text-[#0b7a55]">100% Free Paper Making (Ad-Supported):</span>{" "}
               Board Blueprints, PDF Print, and Word (.docx) Export are now free for all teachers. Upgrade below only if you want an{" "}
               <strong className="text-emerald-800">Ad-Free Academy Pro</strong> experience.
             </div>
             <Link
               href="/select-questions"
-              className="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-colors"
+              className="shrink-0 px-4 py-2 rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] text-white text-xs font-black transition-colors"
             >
               Start Free Paper &rarr;
             </Link>
           </div>
         )}
 
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold bg-white/85 backdrop-blur-xl text-emerald-800 border border-emerald-300/80 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold bg-white/15 text-white border border-white/20">
+          <Sparkles className="w-3.5 h-3.5 text-[#e9b453]" />
           <span>{paywallEnabled ? "Simple & Affordable Educator Pricing" : "Optional Ad-Free & Academy Pro Plans"}</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12]">
+        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.12]">
           Simple Plans for Every Teacher <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 bg-clip-text text-transparent">
+          <span className="text-[#a8c0ff]">
             &amp; Academy in Pakistan
           </span>
         </h1>
 
-        <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed font-medium">
+        <p className="text-sm sm:text-base text-white/80 max-w-2xl mx-auto leading-relaxed font-medium">
           Choose <strong>Per Subject Unlimited (Rs. 500/month)</strong> for unlimited papers in a single subject, or unlock{" "}
           <strong>All Papers Monthly (Rs. 1,000/month)</strong> for unlimited papers across every class and subject.
         </p>
 
         {/* Trust Metrics Bar */}
-        <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs font-bold text-slate-700">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/85 border border-white shadow-xs">
-            <School className="w-4 h-4 text-emerald-600" />
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs font-bold text-white">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/12 border border-white/20">
+            <School className="w-4 h-4 text-[#a8c0ff]" />
             <span>1,480+ Pakistani Schools &amp; Academies</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/85 border border-white shadow-xs">
-            <Award className="w-4 h-4 text-indigo-600" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/12 border border-white/20">
+            <Award className="w-4 h-4 text-[#e9b453]" />
             <span>All 9 Punjab Boards + FBISE</span>
           </div>
           <a
             href={`https://wa.me/${OFFICIAL_WHATSAPP_INTL}?text=${encodeURIComponent(whatsappBuyText)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#25d366] hover:bg-[#1ebe5b] text-[#06351a] font-black transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span>WhatsApp Support: {OFFICIAL_WHATSAPP}</span>
@@ -335,16 +328,16 @@ export default function PricingPage() {
               setSelectedPlan("per_subject");
               setError(null);
             }}
-            className={`relative rounded-[28px] p-6 sm:p-8 flex flex-col justify-between transition-all cursor-pointer border-2 ${
+            className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all cursor-pointer border ${
               selectedPlan === "per_subject"
-                ? "bg-white border-indigo-600 shadow-[0_24px_60px_-15px_rgba(79,70,229,0.22)] ring-4 ring-indigo-500/15"
-                : "bg-white/85 hover:bg-white border-slate-200/90 hover:border-indigo-300 shadow-lg"
+                ? "bg-white dark:bg-[#151e35] border-[#2350c8] ring-2 ring-[#2350c8]/25 shadow-[0_10px_24px_rgba(35,80,200,0.12)]"
+                : "bg-white dark:bg-[#151e35] border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] hover:-translate-y-0.5 shadow-[0_2px_10px_rgba(19,33,63,0.04)]"
             }`}
           >
             <div>
               <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-200/80">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-black uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e9eefc] text-[#2350c8] border border-[#2350c8]/20 text-[11px] font-black uppercase tracking-wider">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Per Subject Plan</span>
                   </span>
@@ -358,7 +351,7 @@ export default function PricingPage() {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center border-2 shrink-0 mt-1 transition-colors ${
                     selectedPlan === "per_subject"
-                      ? "bg-indigo-600 border-indigo-600 text-white"
+                      ? "bg-[#2350c8] border-[#2350c8] text-white"
                       : "border-slate-300 bg-white"
                   }`}
                 >
@@ -367,19 +360,19 @@ export default function PricingPage() {
               </div>
 
               {/* Price Box */}
-              <div className="my-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white flex items-center justify-between gap-3 shadow-md">
+              <div className="my-5 p-4 sm:p-5 rounded-2xl bg-[#12224a] dark:bg-[#1b2950] text-white flex items-center justify-between gap-3 shadow-md">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300 block">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#a8c0ff] block">
                     Per Subject Pricing
                   </span>
                   <div className="flex items-baseline gap-1.5 mt-0.5">
                     <span className="text-3xl sm:text-4xl font-black text-white">Rs. 500</span>
-                    <span className="text-xs font-bold text-indigo-200">/ subject / mo</span>
+                    <span className="text-xs font-bold text-white/70">/ subject / mo</span>
                   </div>
                 </div>
                 <div className="text-right text-[11px] text-slate-300 space-y-0.5">
-                  <div className="font-black text-indigo-300 flex items-center justify-end gap-1">
-                    <Zap className="w-3.5 h-3.5 fill-indigo-300" />
+                  <div className="font-black text-[#a8c0ff] flex items-center justify-end gap-1">
+                    <Zap className="w-3.5 h-3.5 fill-[#a8c0ff]" />
                     <span>Unlimited Papers</span>
                   </div>
                   <div>30 days for chosen subject</div>
@@ -390,7 +383,7 @@ export default function PricingPage() {
               <ul className="space-y-2.5 text-xs sm:text-sm">
                 {SUBSCRIPTION_PLANS.per_subject.features.map((f, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-[#e9eefc] text-[#2350c8] flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </div>
                     <span className="text-slate-700 font-semibold leading-snug">{f.text}</span>
@@ -406,10 +399,10 @@ export default function PricingPage() {
                 setSelectedPlan("per_subject");
                 setError(null);
               }}
-              className={`mt-6 w-full py-3.5 px-5 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`mt-6 w-full py-3.5 px-5 rounded-[10px] font-black text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                 selectedPlan === "per_subject"
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/25"
-                  : "bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200"
+                  ? "bg-[#2350c8] hover:bg-[#1a3c9c] text-white"
+                  : "bg-[#e9eefc] hover:bg-[#d5e0fa] text-[#2350c8] border border-[#2350c8]/20"
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -427,22 +420,22 @@ export default function PricingPage() {
               setSelectedPlan("monthly");
               setError(null);
             }}
-            className={`relative rounded-[28px] p-6 sm:p-8 flex flex-col justify-between transition-all cursor-pointer border-2 ${
+            className={`relative rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all cursor-pointer border ${
               selectedPlan === "monthly"
-                ? "bg-gradient-to-b from-white via-white to-emerald-50/50 border-emerald-600 shadow-[0_24px_60px_-15px_rgba(16,185,129,0.28)] ring-4 ring-emerald-500/15"
-                : "bg-white/90 hover:bg-white border-emerald-300/80 shadow-lg"
+                ? "bg-white dark:bg-[#151e35] border-[#2350c8] ring-2 ring-[#2350c8]/25 shadow-[0_10px_24px_rgba(35,80,200,0.12)]"
+                : "bg-white dark:bg-[#151e35] border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] hover:-translate-y-0.5 shadow-[0_2px_10px_rgba(19,33,63,0.04)]"
             }`}
           >
             {/* Most Popular Pill */}
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[10px] sm:text-[11px] font-black uppercase px-4 py-1 rounded-full shadow-md tracking-wider whitespace-nowrap">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#a87416] text-white text-[10px] sm:text-[11px] font-black uppercase px-4 py-1 rounded-full tracking-wider whitespace-nowrap">
               MOST POPULAR &bull; ALL PAPERS UNLIMITED
             </div>
 
             <div>
               <div className="flex items-start justify-between gap-2 pb-4 border-b border-slate-200/80 pt-1">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase tracking-wider">
-                    <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fbf0db] text-[#a87416] text-[11px] font-black uppercase tracking-wider">
+                    <Crown className="w-3.5 h-3.5 text-[#a87416] fill-[#a87416]" />
                     <span>All Classes &amp; Subjects</span>
                   </span>
                   <h2 className="text-2xl font-black text-slate-900 mt-2.5">
@@ -455,7 +448,7 @@ export default function PricingPage() {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center border-2 shrink-0 mt-1 transition-colors ${
                     selectedPlan === "monthly"
-                      ? "bg-emerald-600 border-emerald-600 text-white"
+                      ? "bg-[#2350c8] border-[#2350c8] text-white"
                       : "border-slate-300 bg-white"
                   }`}
                 >
@@ -464,19 +457,19 @@ export default function PricingPage() {
               </div>
 
               {/* Price Box */}
-              <div className="my-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-900 text-white flex items-center justify-between gap-3 shadow-md">
+              <div className="my-5 p-4 sm:p-5 rounded-2xl bg-[#12224a] dark:bg-[#1b2950] text-white flex items-center justify-between gap-3 shadow-md">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#e9b453] block">
                     All-Inclusive Monthly Pass
                   </span>
                   <div className="flex items-baseline gap-1.5 mt-0.5">
                     <span className="text-3xl sm:text-4xl font-black text-white">Rs. 1,000</span>
-                    <span className="text-xs font-bold text-emerald-300">/ month</span>
+                    <span className="text-xs font-bold text-white/70">/ month</span>
                   </div>
                 </div>
                 <div className="text-right text-[11px] text-slate-300 space-y-0.5">
-                  <div className="font-black text-emerald-300 flex items-center justify-end gap-1">
-                    <Zap className="w-3.5 h-3.5 fill-emerald-300" />
+                  <div className="font-black text-[#e9b453] flex items-center justify-end gap-1">
+                    <Zap className="w-3.5 h-3.5 fill-[#e9b453]" />
                     <span>Every Subject Included</span>
                   </div>
                   <div>30 days unlimited generation</div>
@@ -487,7 +480,7 @@ export default function PricingPage() {
               <ul className="space-y-2.5 text-xs sm:text-sm">
                 {SUBSCRIPTION_PLANS.monthly.features.map((f, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-[#e9eefc] text-[#2350c8] flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </div>
                     <span className="text-slate-800 font-semibold leading-snug">{f.text}</span>
@@ -503,10 +496,10 @@ export default function PricingPage() {
                 setSelectedPlan("monthly");
                 setError(null);
               }}
-              className={`mt-6 w-full py-3.5 px-5 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`mt-6 w-full py-3.5 px-5 rounded-[10px] font-black text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                 selectedPlan === "monthly"
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25"
-                  : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200"
+                  ? "bg-[#2350c8] hover:bg-[#1a3c9c] text-white"
+                  : "bg-[#e9eefc] hover:bg-[#d5e0fa] text-[#2350c8] border border-[#2350c8]/20"
               }`}
             >
               <Crown className="w-4 h-4" />
@@ -521,7 +514,7 @@ export default function PricingPage() {
 
         {/* EXPANDED SUBJECT PICKER WHEN PER SUBJECT PLAN IS SELECTED */}
         {selectedPlan === "per_subject" && (
-          <div className="mt-6 bg-white/95 backdrop-blur-2xl rounded-3xl border-2 border-indigo-200 shadow-xl p-5 sm:p-7 space-y-5 animate-in fade-in duration-200">
+          <div className="mt-6 bg-white dark:bg-[#151e35] rounded-2xl border border-[#2350c8]/40 shadow-[0_2px_10px_rgba(19,33,63,0.04)] p-5 sm:p-7 space-y-5 animate-in fade-in duration-200">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
@@ -545,7 +538,7 @@ export default function PricingPage() {
             </div>
 
             {selectedSubjectIds.length >= 2 && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#e1f2ea] border border-[#0b7a55]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="font-bold text-emerald-950">
                   Selecting {selectedSubjectIds.length} subjects costs{" "}
                   <strong>Rs. {formattedAmount}/mo</strong> — for just{" "}
@@ -555,7 +548,7 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("monthly")}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shrink-0 cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs shrink-0 cursor-pointer"
                 >
                   Switch to All Papers (Rs. 1,000) &rarr;
                 </button>
@@ -622,10 +615,10 @@ export default function PricingPage() {
       <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Selected Plan Summary & Direct WhatsApp */}
-          <div className="lg:col-span-5 bg-white/95 backdrop-blur-2xl rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-7 space-y-5">
+          <div className="lg:col-span-5 bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)] p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 block">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#2350c8] dark:text-[#a8c0ff] block">
                   Selected Plan Summary
                 </span>
                 <h3 className="text-xl font-black text-slate-900 mt-0.5">
@@ -633,7 +626,7 @@ export default function PricingPage() {
                 </h3>
               </div>
               <div className="text-right">
-                <span className="text-2xl font-black text-emerald-700 block">
+                <span className="text-2xl font-black text-[#2350c8] dark:text-[#a8c0ff] block">
                   Rs. {formattedAmount}
                 </span>
                 <span className="text-[11px] font-bold text-slate-500">
@@ -679,7 +672,7 @@ export default function PricingPage() {
             )}
 
             {/* Direct WhatsApp Contact Card */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#e1f2ea] border border-[#0b7a55]/25 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
@@ -703,7 +696,7 @@ export default function PricingPage() {
                 href={`https://wa.me/${OFFICIAL_WHATSAPP_INTL}?text=${encodeURIComponent(whatsappBuyText)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs inline-flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#25d366] hover:bg-[#1ebe5b] text-[#06351a] font-black text-xs inline-flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Send Screenshot on WhatsApp</span>
@@ -714,7 +707,7 @@ export default function PricingPage() {
           {/* Right Column: QR Payment + Instant Verification Checkout */}
           <div className="lg:col-span-7 space-y-5">
             {isAlreadyActivePaid ? (
-              <div className="bg-white rounded-[32px] border border-slate-200/90 shadow-xl p-8 text-center space-y-4">
+              <div className="bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)] p-8 text-center space-y-4">
                 <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
@@ -726,7 +719,7 @@ export default function PricingPage() {
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <Link
                     href="/select-questions"
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg"
+                    className="px-6 py-3 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs sm:text-sm"
                   >
                     Open Question Bank &rarr;
                   </Link>
@@ -752,17 +745,17 @@ export default function PricingPage() {
                 />
 
                 {/* Payment Submission Card */}
-                <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-slate-200/90 shadow-xl p-5 sm:p-6 space-y-4">
+                <div className="bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_2px_10px_rgba(19,33,63,0.04)] p-5 sm:p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#2350c8] dark:text-[#a8c0ff]">
                         Instant Verification
                       </span>
                       <h3 className="text-base sm:text-lg font-black text-slate-900">
                         Pay Rs. {formattedAmount} &amp; Submit Receipt
                       </h3>
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-black uppercase">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#fbf0db] border border-[#a87416]/25 text-[#a87416] text-[10px] font-black uppercase">
                       TID Optional
                     </span>
                   </div>
@@ -785,7 +778,7 @@ export default function PricingPage() {
                             );
                           }
                         }}
-                        className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all"
+                        className="w-full py-3.5 px-5 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-sm flex items-center justify-center gap-2 transition-all"
                       >
                         <Crown className="w-4 h-4 fill-white" />
                         <span>
@@ -811,7 +804,7 @@ export default function PricingPage() {
                             placeholder="0300-1234567"
                             value={senderPhone}
                             onChange={(e) => setSenderPhone(e.target.value)}
-                            className="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl outline-none text-xs font-semibold"
+                            className="w-full px-3 py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] rounded-[10px] text-[#13213f] dark:text-[#e8ecf5] outline-none text-xs font-semibold"
                           />
                         </div>
                         <div>
@@ -821,7 +814,7 @@ export default function PricingPage() {
                             placeholder="Account Holder Name"
                             value={senderName}
                             onChange={(e) => setSenderName(e.target.value)}
-                            className="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl outline-none text-xs font-semibold"
+                            className="w-full px-3 py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] rounded-[10px] text-[#13213f] dark:text-[#e8ecf5] outline-none text-xs font-semibold"
                           />
                         </div>
                       </div>
@@ -836,14 +829,14 @@ export default function PricingPage() {
                           placeholder="Optional — you can skip and send screenshot on WhatsApp 03473576122"
                           value={transactionRef}
                           onChange={(e) => setTransactionRef(e.target.value)}
-                          className="w-full px-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl outline-none font-mono text-xs font-semibold"
+                          className="w-full px-3.5 py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] rounded-[10px] text-[#13213f] dark:text-[#e8ecf5] outline-none font-mono text-xs font-semibold"
                         />
                       </div>
 
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                        className="w-full py-3.5 px-5 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                       >
                         <CreditCard className="w-4 h-4" />
                         <span>

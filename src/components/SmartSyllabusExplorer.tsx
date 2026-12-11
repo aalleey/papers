@@ -21,13 +21,13 @@ import {
 } from "@/lib/smart-syllabus";
 
 const BADGE_STYLES: Record<SmartSyllabusSubject["badgeColor"], string> = {
-  blue: "bg-blue-50 text-blue-800 border-blue-200",
-  emerald: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  indigo: "bg-indigo-50 text-indigo-800 border-indigo-200",
-  teal: "bg-teal-50 text-teal-800 border-teal-200",
-  violet: "bg-violet-50 text-violet-800 border-violet-200",
-  amber: "bg-amber-50 text-amber-900 border-amber-200",
-  rose: "bg-rose-50 text-rose-800 border-rose-200",
+  blue: "bg-[#e9eefc] dark:bg-[#1a2852] text-[#2350c8] dark:text-[#a8c0ff] border-[#2350c8]/20 dark:border-[#5179ea]/30",
+  emerald: "bg-[#e1f2ea] dark:bg-[#34b583]/15 text-[#0b7a55] dark:text-[#34b583] border-[#0b7a55]/25 dark:border-[#34b583]/30",
+  indigo: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30",
+  teal: "bg-[#e9eefc] dark:bg-[#1a2852] text-[#1a3c9c] dark:text-[#a8c0ff] border-[#2350c8]/20 dark:border-[#5179ea]/30",
+  violet: "bg-violet-50 dark:bg-violet-500/15 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-500/30",
+  amber: "bg-[#fbf0db] dark:bg-[#e9b453]/15 text-[#a87416] dark:text-[#e9b453] border-[#a87416]/25 dark:border-[#e9b453]/30",
+  rose: "bg-rose-50 dark:bg-rose-500/15 text-[#b4321f] dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
 };
 
 export function SmartSyllabusExplorer() {
@@ -94,16 +94,16 @@ export function SmartSyllabusExplorer() {
   return (
     <div className="space-y-8">
       {/* Interactive Filter & Search Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#66708a] dark:text-[#949db3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search deleted chapter, topic, or exercise (e.g. Logic, Biostatistics, Unit 5, Hooke's law)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 focus:bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-[10px] bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] text-xs sm:text-sm font-semibold text-[#13213f] dark:text-[#e8ecf5] placeholder:text-[#66708a] dark:placeholder:text-[#949db3] focus:outline-none focus:ring-2 focus:ring-[#2350c8]/25 dark:focus:ring-[#5179ea]/30 focus:border-[#2350c8] dark:focus:border-[#5179ea]"
             />
           </div>
 
@@ -111,7 +111,7 @@ export function SmartSyllabusExplorer() {
             <button
               type="button"
               onClick={() => setShowPdfPreview((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-[10px] bg-[#e9eefc] dark:bg-[#1a2852] hover:bg-[#d5e0fa] dark:hover:bg-[#23366d] border border-[#2350c8]/25 dark:border-[#5179ea]/35 text-[#2350c8] dark:text-[#a8c0ff] text-xs font-extrabold transition-colors cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>{showPdfPreview ? "Hide PDF Viewer" : "Preview Official PDF"}</span>
@@ -120,7 +120,7 @@ export function SmartSyllabusExplorer() {
             <a
               href={activeNotification.pdfUrl}
               download={activeNotification.pdfFilename}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-[#b3261e] hover:bg-[#991f18] dark:bg-[#dc2626] dark:hover:bg-[#b91c1c] text-white text-xs font-black shadow-sm transition-all"
             >
               <Download className="w-4 h-4" />
               <span>Download {activeNotification.label} PDF</span>
@@ -129,7 +129,7 @@ export function SmartSyllabusExplorer() {
         </div>
 
         {/* Class Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-slate-100">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#e3e8f0] dark:bg-[#0a101f] border border-[#dfe4ed] dark:border-[#2a3450]">
           {(["all", "Class 9th", "Class 10th", "Class 11th", "Class 12th"] as const).map((cls) => (
             <button
               key={cls}
@@ -138,10 +138,10 @@ export function SmartSyllabusExplorer() {
                 setSelectedClass(cls);
                 setSelectedSlug("all");
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-black border transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-[9px] text-xs font-black transition-all cursor-pointer ${
                 selectedClass === cls
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-400"
+                  ? "bg-white dark:bg-[#151e35] text-[#2350c8] dark:text-[#a8c0ff] shadow-[0_2px_6px_rgba(19,33,63,0.08)]"
+                  : "text-[#3a4766] dark:text-[#c3cadb] hover:text-[#13213f] dark:hover:text-[#e8ecf5]"
               }`}
             >
               {cls === "all"
@@ -162,10 +162,10 @@ export function SmartSyllabusExplorer() {
           <button
             type="button"
             onClick={() => setSelectedSlug("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-[10px] text-xs font-extrabold border transition-all cursor-pointer ${
               selectedSlug === "all"
-                ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-                : "bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400"
+                ? "bg-[#12224a] dark:bg-[#5179ea] text-white border-[#12224a] dark:border-[#5179ea] shadow-xs"
+                : "bg-[#f4f6fb] dark:bg-[#0e1527] text-[#3a4766] dark:text-[#c3cadb] border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] dark:hover:border-[#5179ea]"
             }`}
           >
             All Subjects
@@ -177,10 +177,10 @@ export function SmartSyllabusExplorer() {
               key={sub.slug}
               type="button"
               onClick={() => setSelectedSlug(sub.slug)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[10px] text-xs font-extrabold border transition-all cursor-pointer ${
                 selectedSlug === sub.slug
-                  ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-emerald-400"
+                  ? "bg-[#2350c8] dark:bg-[#5179ea] text-white border-[#2350c8] dark:border-[#5179ea] shadow-xs"
+                  : "bg-white dark:bg-[#151e35] text-[#3a4766] dark:text-[#c3cadb] border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] dark:hover:border-[#5179ea]"
               }`}
             >
               {selectedClass === "all" ? `${sub.classLabel.replace("Class ", "")} ${sub.subjectName}` : sub.subjectName}
@@ -191,10 +191,10 @@ export function SmartSyllabusExplorer() {
 
       {/* Inline Official PDF Viewer */}
       {showPdfPreview && (
-        <div className="bg-white rounded-3xl border border-indigo-200 shadow-md overflow-hidden">
-          <div className="px-5 py-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] shadow-md overflow-hidden">
+          <div className="px-5 py-3 bg-[#12224a] dark:bg-[#1b2950] text-white flex flex-wrap items-center justify-between gap-2 text-xs border-b border-white/10">
             <div className="font-black flex items-center gap-2">
-              <FileText className="w-4 h-4 text-emerald-400" />
+              <FileText className="w-4 h-4 text-[#a8c0ff]" />
               <span>
                 Official PECTAA Notification ({activeNotification.notificationNo}) — {activeNotification.label} ALP 2026–27
               </span>
@@ -203,7 +203,7 @@ export function SmartSyllabusExplorer() {
               href={activeNotification.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 font-bold"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-[10px] bg-white/10 hover:bg-white/20 text-[#a8c0ff] font-bold"
             >
               <span>Open in New Tab</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -212,15 +212,15 @@ export function SmartSyllabusExplorer() {
           <iframe
             src={`${activeNotification.pdfUrl}#view=FitH`}
             title={`PECTAA ${activeNotification.label} Smart Syllabus 2026-27 Official PDF`}
-            className="w-full h-[72vh] min-h-[520px] border-0 bg-slate-100"
+            className="w-full h-[72vh] min-h-[520px] border-0 bg-[#e3e8f0] dark:bg-[#0a101f]"
           />
         </div>
       )}
 
       {/* Subject Cards Grid */}
       {filteredSubjects.length === 0 ? (
-        <div className="p-10 rounded-3xl bg-white border border-slate-200 text-center space-y-2">
-          <p className="text-sm font-black text-slate-800">
+        <div className="p-10 rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] text-center space-y-2">
+          <p className="text-sm font-black text-[#13213f] dark:text-[#e8ecf5]">
             No matching topics found for &ldquo;{searchTerm}&rdquo;
           </p>
           <button
@@ -229,7 +229,7 @@ export function SmartSyllabusExplorer() {
               setSearchTerm("");
               setSelectedSlug("all");
             }}
-            className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#2350c8] dark:text-[#a8c0ff] hover:underline cursor-pointer"
           >
             Reset search &amp; show all 7 subjects
           </button>
@@ -241,7 +241,7 @@ export function SmartSyllabusExplorer() {
             return (
               <article
                 key={sub.slug}
-                className="bg-white rounded-3xl border border-slate-200/90 hover:border-emerald-400 shadow-xs hover:shadow-md transition-all p-5 sm:p-6 flex flex-col justify-between gap-5"
+                className="bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] dark:hover:border-[#5179ea] shadow-[0_2px_10px_rgba(19,33,63,0.04)] hover:shadow-[0_10px_24px_rgba(35,80,200,0.1)] hover:-translate-y-0.5 transition-all p-5 sm:p-6 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-4">
                   {/* Top Meta */}
@@ -253,19 +253,19 @@ export function SmartSyllabusExplorer() {
                         >
                           {sub.classLabel} &bull; ALP {sub.session}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f6fb] dark:bg-[#0e1527] text-[#3a4766] dark:text-[#c3cadb] border border-[#dfe4ed] dark:border-[#2a3450]">
                           {sub.totalMarks} Marks
                         </span>
                       </div>
-                      <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                      <h2 className="text-lg sm:text-xl font-black text-[#13213f] dark:text-[#e8ecf5] tracking-tight">
                         <Link
                           href={`/smart-syllabus/${sub.slug}`}
-                          className="hover:text-emerald-700 transition-colors"
+                          className="hover:text-[#2350c8] dark:hover:text-[#a8c0ff] transition-colors"
                         >
                           {sub.classLabel} {sub.subjectName} Smart Syllabus {sub.session}
                         </Link>
                       </h2>
-                      <p className="font-urdu text-sm font-bold text-emerald-700">
+                      <p className="font-urdu text-sm font-bold text-[#2350c8] dark:text-[#a8c0ff]">
                         {sub.subjectNameUr}
                       </p>
                     </div>
@@ -273,27 +273,27 @@ export function SmartSyllabusExplorer() {
 
                   {/* Quick Stats Strip */}
                   <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-                    <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                      <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                    <div className="p-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450]">
+                      <span className="text-[10px] font-bold uppercase text-[#66708a] dark:text-[#949db3] block">
                         Objective
                       </span>
-                      <strong className="text-slate-900 font-black">
+                      <strong className="text-[#13213f] dark:text-[#e8ecf5] font-black">
                         {sub.objectiveMarks} MCQs
                       </strong>
                     </div>
-                    <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                      <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                    <div className="p-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450]">
+                      <span className="text-[10px] font-bold uppercase text-[#66708a] dark:text-[#949db3] block">
                         Subjective
                       </span>
-                      <strong className="text-slate-900 font-black">
+                      <strong className="text-[#13213f] dark:text-[#e8ecf5] font-black">
                         {sub.subjectiveMarks} Marks
                       </strong>
                     </div>
-                    <div className="p-2 rounded-xl bg-rose-50/70 border border-rose-200/80">
-                      <span className="text-[10px] font-bold uppercase text-rose-700 block">
+                    <div className="p-2 rounded-xl bg-rose-50/80 dark:bg-rose-500/15 border border-rose-200/80 dark:border-rose-500/30">
+                      <span className="text-[10px] font-bold uppercase text-[#b4321f] dark:text-rose-300 block">
                         Reduced Units
                       </span>
-                      <strong className="text-rose-900 font-black">
+                      <strong className="text-[#b4321f] dark:text-rose-200 font-black">
                         {sub.exclusions.length} Chapters
                       </strong>
                     </div>
@@ -301,31 +301,31 @@ export function SmartSyllabusExplorer() {
 
                   {/* Preview of Deleted Chapters/Topics */}
                   <div className="space-y-2">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                      <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                    <div className="text-[11px] font-black uppercase tracking-wider text-[#66708a] dark:text-[#949db3] flex items-center gap-1.5">
+                      <Trash2 className="w-3.5 h-3.5 text-[#b4321f] dark:text-rose-400" />
                       <span>
                         Key Excluded / Deleted Content
                         {fullDeletedCount > 0 ? ` (${fullDeletedCount} Full Units Excluded)` : ""}
                       </span>
                     </div>
-                    <ul className="space-y-1.5 text-xs text-slate-700">
+                    <ul className="space-y-1.5 text-xs text-[#3a4766] dark:text-[#c3cadb]">
                       {sub.exclusions.slice(0, 4).map((ex) => (
                         <li
                           key={ex.chapterNo}
-                          className="flex items-start gap-2 p-2 rounded-xl bg-slate-50/90 border border-slate-100"
+                          className="flex items-start gap-2 p-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed]/80 dark:border-[#2a3450]"
                         >
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-black shrink-0 ${
                               ex.fullChapterDeleted
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-amber-100 text-amber-900"
+                                ? "bg-rose-100 dark:bg-rose-500/20 text-[#b4321f] dark:text-rose-300"
+                                : "bg-[#fbf0db] dark:bg-[#e9b453]/15 text-[#a87416] dark:text-[#e9b453]"
                             }`}
                           >
                             {ex.chapterNo}
                           </span>
                           <div className="min-w-0">
-                            <span className="font-bold text-slate-900">{ex.chapterName}: </span>
-                            <span className="text-slate-600">
+                            <span className="font-bold text-[#13213f] dark:text-[#e8ecf5]">{ex.chapterName}: </span>
+                            <span className="text-[#3a4766] dark:text-[#c3cadb]">
                               {ex.fullChapterDeleted
                                 ? "Full chapter excluded"
                                 : ex.deletedTopics[0]}
@@ -338,10 +338,10 @@ export function SmartSyllabusExplorer() {
                 </div>
 
                 {/* Actions */}
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <div className="pt-3 border-t border-[#dfe4ed]/80 dark:border-[#2a3450] flex flex-wrap items-center gap-2">
                   <Link
                     href={`/smart-syllabus/${sub.slug}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-black transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white text-xs font-black transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Full Deleted List &amp; Pairing Scheme</span>
@@ -352,7 +352,7 @@ export function SmartSyllabusExplorer() {
                     href={`${getNotificationForSubject(sub).pdfUrl}#page=${sub.pdfStartPage}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-[10px] bg-[#e9eefc] dark:bg-[#1a2852] hover:bg-[#d5e0fa] dark:hover:bg-[#23366d] border border-[#2350c8]/25 dark:border-[#5179ea]/35 text-[#2350c8] dark:text-[#a8c0ff] text-xs font-extrabold transition-colors"
                     title={`Open official PDF at Page ${sub.pdfStartPage}`}
                   >
                     <FileText className="w-3.5 h-3.5" />
@@ -366,29 +366,36 @@ export function SmartSyllabusExplorer() {
       )}
 
       {/* CTA to Generate Smart Syllabus ALP Papers */}
-      <div className="rounded-3xl bg-gradient-to-r from-slate-950 via-indigo-950 to-emerald-950 text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-lg">
+      <div
+        className="rounded-[18px] bg-[#12224a] dark:bg-[#1b2950] border border-white/10 text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-lg"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 88% 20%, rgba(81,121,234,0.28) 0%, transparent 45%), radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 22px 22px",
+        }}
+      >
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5179ea]/20 border border-[#a8c0ff]/30 text-[#a8c0ff] text-[11px] font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Built-In &ldquo;Skip ALP&rdquo; Paper Generator</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black tracking-tight">
             Generate Official 2026–27 Smart Syllabus (ALP) Exam Papers in 60 Seconds
           </h3>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#c3cadb] leading-relaxed">
             PaperWala includes a 1-click <strong>Skip ALP</strong> filter and Punjab Board pairing schemes so teachers and academies can generate 100% Smart Syllabus compliant papers in Bilingual English &amp; Urdu Nastaliq with PDF &amp; Word (.docx) export.
           </p>
-          <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-bold text-emerald-200">
+          <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-bold text-[#e8ecf5]">
             <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#34b583]" />
               All 9 Punjab Boards Supported
             </span>
             <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#34b583]" />
               2027 Pairing Schemes Ready
             </span>
             <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#34b583]" />
               Auto Answer Keys &amp; OMR Sheets
             </span>
           </div>
@@ -397,14 +404,14 @@ export function SmartSyllabusExplorer() {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             href="/select-questions"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs sm:text-sm shadow-lg transition-colors"
           >
             <span>Open Paper Generator</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-[10px] bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm transition-colors"
           >
             <span>View Plans</span>
           </Link>

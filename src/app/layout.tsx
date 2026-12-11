@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Noto_Nastaliq_Urdu, Geist } from "next/font/google";
+import { Noto_Nastaliq_Urdu, Geist } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
@@ -46,7 +46,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#059669",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2350c8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1527" },
+  ],
   colorScheme: "light dark",
 };
 
@@ -348,7 +351,7 @@ export default function RootLayout({
         )}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('pw-theme');var r=document.documentElement;var isA=t==='amoled';r.setAttribute('data-theme',isA?'amoled':'light');if(isA){r.classList.add('dark','amoled');r.style.colorScheme='dark';}else{r.classList.remove('dark','amoled');r.style.colorScheme='light';}var c=isA?'#000000':'#059669';var ms=document.querySelectorAll('meta[name="theme-color"]');if(ms.length){ms.forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}else{var m=document.createElement('meta');m.name='theme-color';m.content=c;document.head.appendChild(m);}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('pw-theme');var r=document.documentElement;var isA=t==='amoled';r.setAttribute('data-theme',isA?'amoled':'light');if(isA){r.classList.add('dark','amoled');r.style.colorScheme='dark';}else{r.classList.remove('dark','amoled');r.style.colorScheme='light';}var c=isA?'#0e1527':'#2350c8';var ms=document.querySelectorAll('meta[name="theme-color"]');if(ms.length){ms.forEach(function(m){m.removeAttribute('media');m.setAttribute('content',c);});}else{var m=document.createElement('meta');m.name='theme-color';m.content=c;document.head.appendChild(m);}}catch(e){}})();`,
           }}
         />
         <script
@@ -377,7 +380,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-slate-50 dark:bg-black text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-500/35 dark:selection:text-emerald-50"
+        className="min-h-full flex flex-col bg-[#f4f6fb] dark:bg-[#0e1527] text-[#13213f] dark:text-[#e8ecf5] font-sans selection:bg-[#d5e0fa] selection:text-[#12224a] dark:selection:bg-[#5179ea]/35 dark:selection:text-[#e8ecf5]"
       >
         <GlassStyles />
         <MotionProvider>

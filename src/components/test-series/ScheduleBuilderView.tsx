@@ -18,10 +18,12 @@ import type {
   TestSeriesClassInfo,
   TestSeriesSubject,
 } from "@/lib/test-series/types";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 
 export interface ScheduleBuilderViewProps {
   classInfo: TestSeriesClassInfo;
   subjects: TestSeriesSubject[];
+  access?: ResolvedTestSeriesAccess;
   onNavigate?: (hash: string) => void;
   onOpenPlans: () => void;
   onBack?: () => void;
@@ -59,10 +61,15 @@ function formatReadableDate(d: Date): { dateStr: string; dayStr: string } {
 export function ScheduleBuilderView({
   classInfo,
   subjects,
+  access,
   onNavigate,
   onOpenPlans,
   onBack,
 }: ScheduleBuilderViewProps) {
+  const isPro = Boolean(access?.isPro);
+  const canExportWord = Boolean(access?.canExportWord);
+  const canCustomBranding = Boolean(access?.canCustomBranding);
+
   const handleBack = () => {
     if (onBack) onBack();
     else onNavigate?.(`#${classInfo.id}`);
@@ -111,7 +118,8 @@ export function ScheduleBuilderView({
 
     const maxChapters = Math.max(...activeSubjects.map((s) => s.chapters.length), 1);
     const result: ScheduleRow[] = [];
-    const cursor = new Date(startDate ? `${startDate}T09:00:00` : Date.now());
+    if (!startDate) return [];
+    const cursor = new Date(`${startDate}T09:00:00`);
     if (Number.isNaN(cursor.getTime())) return [];
 
     let testNum = 1;
@@ -176,7 +184,7 @@ export function ScheduleBuilderView({
         </div>
         <span className="ts-badge ts-badge-free">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Free PDF Schedule</span>
+          <span>{isPro ? "Pro Schedule" : "Free PDF Schedule"}</span>
         </span>
       </div>
 
@@ -372,12 +380,19 @@ export function ScheduleBuilderView({
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => window.print()} className="ts-btn ts-btn-pdf">
                 <Printer className="w-4 h-4" />
-                <span>Print / PDF (Free)</span>
+                <span>{isPro ? "Print / PDF" : "Print / PDF (Free)"}</span>
               </button>
-              <button type="button" onClick={onOpenPlans} className="ts-btn ts-btn-word">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Word (.docx) · Pro</span>
-              </button>
+              {canExportWord ? (
+                <button type="button" onClick={() => window.print()} className="ts-btn ts-btn-word">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Word (.docx)</span>
+                </button>
+              ) : (
+                <button type="button" onClick={onOpenPlans} className="ts-btn ts-btn-word">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Word (.docx) · Pro</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -400,7 +415,9 @@ export function ScheduleBuilderView({
                     </div>
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-widest text-amber-700">
-                        FREE SAMPLE · PAPERWALA TEST SERIES 2027
+                        {isPro || canCustomBranding
+                          ? "PAPERWALA TEST SERIES 2027"
+                          : "FREE SAMPLE · PAPERWALA TEST SERIES 2027"}
                       </div>
                       <h2 className="text-lg font-black text-slate-900">
                         Your Academy / School Name
@@ -462,7 +479,11 @@ export function ScheduleBuilderView({
 
                 <div className="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
                   <span>Generated with PaperWala Test Series 2027</span>
-                  <span>Upgrade to Pro to add your custom logo &amp; Word export</span>
+                  <span>
+                    {isPro || canCustomBranding
+                      ? "Official Test Schedule"
+                      : "Upgrade to Pro to add your custom logo & Word export"}
+                  </span>
                 </div>
               </div>
             ))}

@@ -2037,7 +2037,7 @@ export default function QuickPaperPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-x-clip print:overflow-visible print:min-h-0 print:h-auto bg-slate-100 print:bg-white text-slate-900 flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-[100dvh] w-full overflow-x-clip print:overflow-visible print:min-h-0 print:h-auto bg-[#e3e8f0] dark:bg-[#0a101f] print:bg-white text-[#13213f] dark:text-[#e8ecf5] flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="no-print fixed bottom-5 right-5 z-50 bg-slate-900/95 backdrop-blur-xl text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold border border-white/15 flex items-center gap-2 animate-in fade-in">
@@ -2049,7 +2049,7 @@ export default function QuickPaperPage() {
       {/* =====================================================================
           TOP 3D LIQUID GLASS COMMAND HEADER
           ===================================================================== */}
-      <header className="no-print sticky top-0 z-40 bg-gradient-to-b from-white/90 via-white/80 to-white/90 backdrop-blur-2xl saturate-150 border-b border-white/90 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.1),0_4px_0_0_rgba(226,232,240,0.85),inset_0_2px_2px_0_#ffffff] px-3 sm:px-6 py-2.5">
+      <header className="no-print sticky top-0 z-40 bg-white/95 dark:bg-[#151e35]/95 backdrop-blur-md border-b border-[#dfe4ed] dark:border-[#2a3450] px-3 sm:px-6 py-2.5">
         <div className="max-w-[1800px] mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
           {/* Top Row on Mobile/Tablet: Back + Brand + Compact View Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
@@ -2121,7 +2121,7 @@ export default function QuickPaperPage() {
             <button
               type="button"
               onClick={() => openAddSectionModal("new_section")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-[0_3px_0_0_#312e81] active:translate-y-0.5 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm active:translate-y-0.5 transition-all cursor-pointer"
               title="Add a new section with Question No. and Questions"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -2588,7 +2588,7 @@ export default function QuickPaperPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Add to Paper</span>
@@ -2687,7 +2687,7 @@ export default function QuickPaperPage() {
             }`}
           >
             {/* 1. AI Topic / Chapter Exam Generator Card */}
-            <div className="p-3.5 sm:p-4 bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-cyan-50/40 border-b border-emerald-200/70">
+            <div className="p-3.5 sm:p-4 bg-emerald-50 dark:bg-[#1a2852] border-b border-emerald-200/70">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
                   <Wand2 className="w-4 h-4 text-emerald-600" />
@@ -2710,7 +2710,7 @@ export default function QuickPaperPage() {
                   <button
                     type="submit"
                     disabled={isGeneratingTopic}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs shadow-[0_3px_0_0_#065f46] active:translate-y-0.5 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 shrink-0 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-xs shadow-sm active:translate-y-0.5 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 shrink-0 cursor-pointer"
                   >
                     {isGeneratingTopic ? (
                       <>

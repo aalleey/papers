@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getDemoQuestions } from "@/lib/test-series/catalog-data";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type {
   QuestionsApiResponse,
   TestSeriesClassInfo,
@@ -21,6 +22,7 @@ import type {
 export interface McqBankViewProps {
   classInfo: TestSeriesClassInfo;
   subject: TestSeriesSubject;
+  access?: ResolvedTestSeriesAccess;
   onOpenPaper: (paper: TestSeriesPaperData) => void;
   onOpenPlans: () => void;
   onNavigate?: (hash: string) => void;
@@ -32,6 +34,7 @@ type McqMode = "chapter" | "multi";
 export function McqBankView({
   classInfo,
   subject,
+  access,
   onOpenPaper,
   onOpenPlans,
   onNavigate,
@@ -47,7 +50,9 @@ export function McqBankView({
   const [paperCodePrefix, setPaperCodePrefix] = useState("MCQ");
   const [generating, setGenerating] = useState(false);
 
-  const hasProChapter = selectedChapters.some((ch) => ch > 2);
+  const hasProChapter = access
+    ? selectedChapters.some((ch) => !access.canAccessChapter(classInfo.id, subject.key, ch, "mcq_bank"))
+    : selectedChapters.some((ch) => ch > 2);
 
   const handleModeSwitch = (next: McqMode) => {
     setMcqMode(next);

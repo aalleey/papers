@@ -68,7 +68,7 @@ export function BrandEmblem({
 
   return (
     <div
-      className={`relative ${dimensions.outer} bg-gradient-to-br from-emerald-400 via-emerald-600 to-teal-900 flex items-center justify-center text-white shadow-[0_4px_0_0_#064e3b,0_10px_22px_-3px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(6,78,59,0.7)] group-hover:-translate-y-0.5 group-active:translate-y-0.5 transition-all duration-150 shrink-0 select-none ${className}`}
+      className={`relative ${dimensions.outer} bg-gradient-to-br from-[#12224a] to-[#2350c8] flex items-center justify-center text-white shadow-[0_6px_16px_-4px_rgba(35,80,200,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)] border border-white/10 group-hover:-translate-y-0.5 group-active:translate-y-0 transition-all duration-150 shrink-0 select-none ${className}`}
     >
       {/* Top iOS Liquid Glass Specular Crown */}
       <span
@@ -78,13 +78,13 @@ export function BrandEmblem({
 
       {/* Inner Gold Academic Crest Filigree Frame */}
       <span
-        className={`pointer-events-none absolute ${dimensions.innerRing} border border-amber-300/60 bg-gradient-to-b from-white/10 via-transparent to-emerald-950/35 shadow-[inset_0_1px_1px_rgba(253,224,71,0.35)]`}
+        className={`pointer-events-none absolute ${dimensions.innerRing} border border-amber-300/60 bg-gradient-to-b from-white/10 via-transparent to-[#0e1527]/35 shadow-[inset_0_1px_1px_rgba(253,224,71,0.35)]`}
         aria-hidden="true"
       />
 
       {/* Primary Center Motif: Open Examination Syllabus Book */}
       <BookOpen
-        className={`${dimensions.book} relative z-10 text-white drop-shadow-[0_2px_3px_rgba(6,78,59,0.75)] translate-y-[1px]`}
+        className={`${dimensions.book} relative z-10 text-white drop-shadow-[0_2px_3px_rgba(14,21,39,0.75)] translate-y-[1px]`}
       />
 
       {/* Floating 3D Gold Fountain Pen Nib Corner Crest */}
@@ -97,7 +97,7 @@ export function BrandEmblem({
 
       {/* Bottom-Left Verified Board Standard Micro-Seal */}
       <span
-        className={`absolute ${dimensions.sealBadge} z-20 bg-gradient-to-b from-white via-emerald-50 to-emerald-200 border border-emerald-700/40 flex items-center justify-center text-emerald-800 shadow-[0_1.5px_3px_rgba(6,78,59,0.45)]`}
+        className={`absolute ${dimensions.sealBadge} z-20 bg-gradient-to-b from-white via-[#e9eefc] to-[#b2c5f6] border border-[#2350c8]/40 flex items-center justify-center text-[#1a3c9c] shadow-[0_1.5px_3px_rgba(14,21,39,0.45)]`}
         aria-hidden="true"
       >
         <Check className={`${dimensions.sealIcon} stroke-[3.2]`} />
@@ -158,16 +158,16 @@ export function BrandLogo({
             <span
               className={`font-black ${textSize.eng} tracking-tight ${
                 isDark
-                  ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
-                  : "text-slate-900 drop-shadow-[0_1px_0_rgba(255,255,255,0.95)]"
+                  ? "text-white"
+                  : "text-[#13213f]"
               }`}
             >
               Paper
               <span
                 className={
                   isDark
-                    ? "text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300"
-                    : "text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-800"
+                    ? "text-transparent bg-clip-text bg-gradient-to-r from-[#a8c0ff] via-[#82a1f0] to-[#5179ea]"
+                    : "text-transparent bg-clip-text bg-gradient-to-r from-[#12224a] to-[#2350c8]"
                 }
               >
                 Wala
@@ -185,8 +185,8 @@ export function BrandLogo({
                 <span
                   className={`font-urdu font-bold ${textSize.urdu} leading-none ${
                     isDark
-                      ? "text-emerald-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
-                      : "text-emerald-700 drop-shadow-[0_1px_0_rgba(255,255,255,0.95)]"
+                      ? "text-[#a8c0ff]"
+                      : "text-[#2350c8]"
                   }`}
                 >
                   پیپر والا
@@ -208,7 +208,7 @@ export function BrandLogo({
               <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />
               <span
                 className={`${textSize.sub} font-extrabold uppercase tracking-wider leading-none ${
-                  isDark ? "text-emerald-400/90" : "text-emerald-800/80"
+                  isDark ? "text-[#a8c0ff]" : "text-[#1a3c9c]/80"
                 }`}
               >
                 Board Exam Studio
@@ -277,9 +277,9 @@ export function generatePaperWalaCrestDataUrl(): string {
   }
   ctx.closePath();
   const sealGrad = ctx.createLinearGradient(0, 0, size, size);
-  sealGrad.addColorStop(0, "#047857");
-  sealGrad.addColorStop(0.5, "#065f46");
-  sealGrad.addColorStop(1, "#0f172a");
+  sealGrad.addColorStop(0, "#2350c8");
+  sealGrad.addColorStop(0.5, "#1a3c9c");
+  sealGrad.addColorStop(1, "#12224a");
   ctx.fillStyle = sealGrad;
   ctx.fill();
   ctx.lineWidth = 5;
@@ -299,9 +299,9 @@ export function generatePaperWalaCrestDataUrl(): string {
   ctx.beginPath();
   ctx.arc(cx, cy, 122, 0, Math.PI * 2);
   const centerGrad = ctx.createRadialGradient(cx, cy - 25, 15, cx, cy, 125);
-  centerGrad.addColorStop(0, "#10b981");
-  centerGrad.addColorStop(0.65, "#047857");
-  centerGrad.addColorStop(1, "#064e3b");
+  centerGrad.addColorStop(0, "#5179ea");
+  centerGrad.addColorStop(0.65, "#2350c8");
+  centerGrad.addColorStop(1, "#12224a");
   ctx.fillStyle = centerGrad;
   ctx.fill();
   ctx.lineWidth = 3.5;
@@ -327,7 +327,7 @@ export function generatePaperWalaCrestDataUrl(): string {
   // 4. Open Syllabus Book in Center
   ctx.save();
   ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#064e3b";
+  ctx.strokeStyle = "#12224a";
   ctx.lineWidth = 3;
 
   // Left page
@@ -384,7 +384,7 @@ export function generatePaperWalaCrestDataUrl(): string {
 
   // 5. Top & Bottom Banner Text inside the White Ring
   ctx.save();
-  ctx.fillStyle = "#064e3b";
+  ctx.fillStyle = "#12224a";
   ctx.font = "900 22px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

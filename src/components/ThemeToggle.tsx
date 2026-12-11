@@ -21,12 +21,12 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
         size="sm"
         material="clear"
         onClick={toggleTheme}
-        aria-label={isAmoled ? "Switch to Light Theme" : "Switch to AMOLED Black Theme"}
-        title={isAmoled ? "Switch to Light Theme" : "Switch to AMOLED Black Theme"}
-        className={`!px-0 w-9 h-9 rounded-xl ${
+        aria-label={isAmoled ? "Switch to Light Theme" : "Switch to Dark Navy Theme"}
+        title={isAmoled ? "Switch to Light Theme" : "Switch to Dark Navy Theme"}
+        className={`!px-0 w-9 h-9 rounded-xl border ${
           isAmoled
-            ? "text-emerald-400 border-white/20"
-            : "text-slate-700 hover:text-slate-950 border-slate-200/80"
+            ? "text-[#a8c0ff] border-[#2a3450]"
+            : "text-[#13213f] hover:text-[#2350c8] border-[#dfe4ed]"
         } ${className}`}
       >
         {isAmoled ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -41,7 +41,7 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
         value={theme}
         onValueChange={setTheme}
         size="sm"
-        highlightClassName={isAmoled ? "bg-emerald-600 text-white" : "bg-white text-slate-900 shadow-xs"}
+        highlightClassName={isAmoled ? "bg-[#5179ea] text-white" : "bg-white text-[#13213f] shadow-xs"}
         className={`!grid grid-cols-2 w-full rounded-xl ${className}`}
         options={[
           {
@@ -51,7 +51,7 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
           },
           {
             value: "amoled",
-            label: "AMOLED",
+            label: "Dark Navy",
             icon: <Moon className="w-3.5 h-3.5" />,
           },
         ]}
@@ -65,17 +65,17 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
       size="sm"
       material="clear"
       onClick={toggleTheme}
-      aria-label={isAmoled ? "Switch to Light Theme" : "Switch to AMOLED Black Theme"}
-      title={isAmoled ? "Switch to Light Theme" : "Switch to AMOLED Black Theme"}
-      icon={isAmoled ? <Moon className="w-3.5 h-3.5 text-emerald-400" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
+      aria-label={isAmoled ? "Switch to Light Theme" : "Switch to Dark Navy Theme"}
+      title={isAmoled ? "Switch to Light Theme" : "Switch to Dark Navy Theme"}
+      icon={isAmoled ? <Moon className="w-3.5 h-3.5 text-[#a8c0ff]" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
       iconPosition="start"
-      className={`px-2.5 sm:px-3 rounded-xl text-xs font-extrabold ${
+      className={`px-2.5 sm:px-3 rounded-xl border text-xs font-extrabold ${
         isAmoled
-          ? "text-emerald-400 border-emerald-500/40"
-          : "text-slate-700 hover:text-slate-950 border-slate-200/80"
+          ? "text-[#a8c0ff] border-[#2a3450]"
+          : "text-[#13213f] hover:text-[#2350c8] border-[#dfe4ed]"
       } ${className}`}
     >
-      <span className="hidden sm:inline">{isAmoled ? "AMOLED" : "Light"}</span>
+      <span className="hidden sm:inline">{isAmoled ? "Dark Navy" : "Light"}</span>
     </GlassButton>
   );
 }

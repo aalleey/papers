@@ -186,7 +186,7 @@ function HeroMiniPagePreview({
   return (
     <div className="relative w-full max-w-[330px] h-[255px] sm:h-[275px] mx-auto select-none">
       {/* Back Card: Page 3 MCQ & Award Sheet */}
-      <div className="paper-sheet absolute right-0 top-5 w-[185px] sm:w-[200px] h-[240px] rounded-xl bg-white border border-slate-200/90 shadow-2xl p-2.5 rotate-[4deg] transition-transform duration-300 hover:rotate-[2deg]">
+      <div className="paper-sheet absolute right-0 top-5 w-[185px] sm:w-[200px] h-[240px] rounded-xl bg-white border border-[#dfe4ed] dark:border-[#2a3450] shadow-2xl p-2.5 rotate-[4deg] transition-transform duration-300 hover:rotate-[2deg]">
         <div
           className="text-[7px] font-serif font-bold uppercase text-center truncate"
           style={{ color: primaryHex }}
@@ -201,18 +201,18 @@ function HeroMiniPagePreview({
           className="h-[1px] w-full mt-[1px]"
           style={{ backgroundColor: primaryHex }}
         />
-        <div className="mt-2 text-[6px] font-extrabold text-center text-slate-900">
+        <div className="mt-2 text-[6px] font-extrabold text-center text-[#13213f] dark:text-[#e8ecf5]">
           MCQs RESPONSE PART
         </div>
         <div className="mt-1 border border-slate-700 p-1 grid grid-cols-2 gap-1">
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div key={n} className="flex items-center justify-between text-[5px]">
-              <span className="font-bold text-slate-700">{n}.</span>
+              <span className="font-bold text-[#3a4766] dark:text-[#c3cadb]">{n}.</span>
               <div className="flex gap-0.5">
                 {["A", "B", "C", "D"].map((o) => (
                   <span
                     key={o}
-                    className="w-2 h-2 rounded-full border border-slate-500 flex items-center justify-center text-[4px] text-slate-600"
+                    className="w-2 h-2 rounded-full border border-slate-500 flex items-center justify-center text-[4px] text-[#66708a] dark:text-[#949db3]"
                   >
                     {o}
                   </span>
@@ -221,13 +221,13 @@ function HeroMiniPagePreview({
             </div>
           ))}
         </div>
-        <div className="mt-2 text-[6px] font-extrabold text-center text-slate-900">
+        <div className="mt-2 text-[6px] font-extrabold text-center text-[#13213f] dark:text-[#e8ecf5]">
           AWARD SHEET
         </div>
         <div className="mt-1 border border-slate-700 p-1 grid grid-cols-5 gap-0.5">
           {["MCQ", "Q2", "Q3", "Q4", "Tot"].map((col) => (
             <div key={col} className="border border-slate-400 p-0.5 text-center">
-              <div className="text-[4.5px] font-bold text-slate-800">{col}</div>
+              <div className="text-[4.5px] font-bold text-[#3a4766] dark:text-[#c3cadb]">{col}</div>
               <div className="mt-0.5 space-y-[1.5px]">
                 {[0, 1, 2, 3, 4].map((d) => (
                   <div key={d} className="flex justify-center gap-[1px]">
@@ -239,13 +239,13 @@ function HeroMiniPagePreview({
             </div>
           ))}
         </div>
-        <div className="mt-2 text-[5px] text-center text-slate-500">
+        <div className="mt-2 text-[5px] text-center text-[#66708a] dark:text-[#949db3]">
           Page 3 of 34 · MCQ &amp; Award Sheet
         </div>
       </div>
 
       {/* Front Card: Page 1 Title Page */}
-      <div className="paper-sheet absolute left-0 top-0 w-[195px] sm:w-[210px] h-[252px] rounded-xl bg-white border border-slate-200 shadow-2xl p-3 -rotate-[3deg] transition-transform duration-300 hover:rotate-0">
+      <div className="paper-sheet absolute left-0 top-0 w-[195px] sm:w-[210px] h-[252px] rounded-xl bg-white border border-[#dfe4ed] dark:border-[#2a3450] shadow-2xl p-3 -rotate-[3deg] transition-transform duration-300 hover:rotate-0">
         <div
           className="text-[8.5px] font-serif font-bold uppercase text-center tracking-wide truncate"
           style={{ color: primaryHex }}
@@ -257,7 +257,7 @@ function HeroMiniPagePreview({
             className="w-6 h-[1px]"
             style={{ backgroundColor: accentHex }}
           />
-          <span className="text-[5px] text-slate-600">
+          <span className="text-[5px] text-[#66708a] dark:text-[#949db3]">
             Main Road • 0300-1234567
           </span>
           <span
@@ -289,7 +289,7 @@ function HeroMiniPagePreview({
         {/* Mini OMR Roll No + Paper Code */}
         <div className="mt-2 grid grid-cols-[1fr_0.7fr] gap-1.5">
           <div className="border border-slate-700 p-1">
-            <div className="text-[5px] font-bold text-center border-b border-slate-500 pb-0.5 mb-0.5 text-slate-800">
+            <div className="text-[5px] font-bold text-center border-b border-slate-500 pb-0.5 mb-0.5 text-[#3a4766] dark:text-[#c3cadb]">
               Roll No.
             </div>
             <div className="space-y-[2px]">
@@ -312,7 +312,7 @@ function HeroMiniPagePreview({
             </div>
           </div>
           <div className="border border-slate-700 p-1">
-            <div className="text-[5px] font-bold text-center border-b border-slate-500 pb-0.5 mb-0.5 text-slate-800">
+            <div className="text-[5px] font-bold text-center border-b border-slate-500 pb-0.5 mb-0.5 text-[#3a4766] dark:text-[#c3cadb]">
               Paper Code
             </div>
             <div className="space-y-[2px]">
@@ -333,12 +333,12 @@ function HeroMiniPagePreview({
         </div>
 
         {/* Mini Candidate Info Box */}
-        <div className="mt-2 border border-slate-700 divide-y divide-slate-400 text-[5px] text-slate-700">
+        <div className="mt-2 border border-slate-700 divide-y divide-slate-400 text-[5px] text-[#3a4766] dark:text-[#c3cadb]">
           <div className="px-1 py-0.5">Name: ________________________</div>
           <div className="px-1 py-0.5">Father&apos;s Name: _______________</div>
           <div className="px-1 py-0.5">Signature of Candidate: ________</div>
         </div>
-        <div className="mt-1.5 text-[5px] text-center text-slate-500">
+        <div className="mt-1.5 text-[5px] text-center text-[#66708a] dark:text-[#949db3]">
           Page 1 of 34 · Title &amp; OMR
         </div>
       </div>
@@ -423,7 +423,7 @@ export function ESheetHubClient() {
   return (
     <div className="space-y-10">
       {/* 1. Hero CTA Card: Your Institute's Own E-Sheet */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#121d3b] to-slate-950 text-white border border-slate-800 shadow-xl p-6 sm:p-10">
+      <section className="relative overflow-hidden rounded-[18px] bg-[#12224a] dark:bg-[#1b2950] bg-[radial-gradient(circle_at_88%_20%,rgba(81,121,234,0.28)_0%,transparent_45%),radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] bg-[length:100%_100%,22px_22px] text-white border border-white/10 p-6 sm:p-10">
         {/* Subtle decorative radial glow */}
         <div
           aria-hidden="true"
@@ -536,7 +536,7 @@ export function ESheetHubClient() {
       </section>
 
       {/* 2. Students' Practice E-Sheet Card */}
-      <section className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 shadow-xs">
+      <section className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
@@ -544,15 +544,15 @@ export function ESheetHubClient() {
                 <FileText className="w-3.5 h-3.5" />
                 <span>Free PDF · 34 Pages A4</span>
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e3e8f0] dark:bg-[#0e1527] text-[#3a4766] dark:text-[#c3cadb] border border-[#dfe4ed] dark:border-[#2a3450]">
                 Matric &amp; Inter · All Punjab Boards
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
               Students&apos; Practice E-Sheet (2027 Pattern)
             </h2>
-            <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-sm text-[#66708a] dark:text-[#949db3] leading-relaxed">
               Complete 34-page practice answer booklet with Page 1 Title &amp;
               Roll No. OMR grid, Page 3 24-MCQ Response &amp; Sub-Examiner Award
               Sheet, 27 numbered Short Question spaces (Q.2–Q.4), 5 Long Question
@@ -562,14 +562,14 @@ export function ESheetHubClient() {
             {/* Inline Progress Bar when generating */}
             {isGenerating && progress && (
               <div className="pt-2 space-y-1.5 max-w-md">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-zinc-300">
+                <div className="flex items-center justify-between text-xs font-bold text-[#3a4766] dark:text-[#c3cadb]">
                   <span className="inline-flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
                     <span>{progress.label}</span>
                   </span>
                   <span className="tabular-nums">{progress.percent}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#dfe4ed] dark:bg-[#1a2852] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-emerald-600 transition-all duration-200"
                     style={{ width: `${progress.percent}%` }}
@@ -602,7 +602,7 @@ export function ESheetHubClient() {
             <button
               type="button"
               onClick={() => openViewerAtPage(1)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 text-sm font-bold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#e3e8f0] hover:bg-[#d5dbe8] dark:bg-[#0e1527] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] text-[#13213f] dark:text-[#e8ecf5] text-sm font-bold transition-colors"
             >
               <Eye className="w-4 h-4" />
               <span>View Online</span>
@@ -615,10 +615,10 @@ export function ESheetHubClient() {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
               Official E-Sheets by Board
             </h2>
-            <p className="text-sm text-slate-600 dark:text-zinc-400 mt-0.5">
+            <p className="text-sm text-[#66708a] dark:text-[#949db3] mt-0.5">
               Boards that have published specimen E-Sheets for 2027 On-Screen
               Marking. All 9 Punjab Boards follow the same 34-page PBCC pattern.
             </p>
@@ -629,7 +629,7 @@ export function ESheetHubClient() {
           {BOARD_SPECIMENS.map((board) => (
             <div
               key={board.code}
-              className="rounded-2xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-5 flex flex-col justify-between gap-4 shadow-xs"
+              className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-5 flex flex-col justify-between gap-4 shadow-xs"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -638,21 +638,21 @@ export function ESheetHubClient() {
                   >
                     {board.code}
                   </span>
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#e3e8f0] dark:bg-[#0e1527] text-[#3a4766] dark:text-[#c3cadb] border border-[#dfe4ed] dark:border-[#2a3450]">
                     {board.badge}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base font-black text-[#13213f] dark:text-white">
                     {board.name}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  <p className="text-xs text-[#66708a] dark:text-[#949db3] mt-0.5">
                     {board.region}
                   </p>
                 </div>
 
-                <ul className="space-y-1.5 text-xs text-slate-600 dark:text-zinc-300">
+                <ul className="space-y-1.5 text-xs text-[#66708a] dark:text-[#c3cadb]">
                   {board.details.map((line) => (
                     <li key={line} className="flex items-start gap-1.5">
                       <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -662,7 +662,7 @@ export function ESheetHubClient() {
                 </ul>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-3 border-t border-slate-100 dark:border-[#2a3450] flex flex-wrap items-center justify-between gap-2">
                 <a
                   href={board.officialUrl}
                   target="_blank"
@@ -676,7 +676,7 @@ export function ESheetHubClient() {
                   <button
                     type="button"
                     onClick={() => openViewerAtPage(1)}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-bold transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#e3e8f0] hover:bg-[#d5dbe8] dark:bg-[#0e1527] dark:hover:bg-[#1a2852] text-[#3a4766] dark:text-[#e8ecf5] text-xs font-bold transition-colors"
                   >
                     Preview
                   </button>
@@ -698,15 +698,15 @@ export function ESheetHubClient() {
       {/* 4. Educational Guide */}
       <section className="space-y-6">
         {/* What is the E-Sheet? */}
-        <div className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 space-y-4 shadow-xs">
           <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
             <Info className="w-4 h-4" />
             <span>Complete Student &amp; Teacher Guide</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
             What is the E-Sheet?
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#66708a] dark:text-[#c3cadb] leading-relaxed">
             The <strong>E-Sheet</strong> is Punjab Boards&apos; new 34-page
             OMR-enabled answer booklet designed for{" "}
             <strong>On-Screen Marking (OSM)</strong>. Instead of blank lined
@@ -729,23 +729,23 @@ export function ESheetHubClient() {
         </div>
 
         {/* How On-Screen Marking (OSM) works */}
-        <div className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 space-y-5 shadow-xs">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 space-y-5 shadow-xs">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
             How On-Screen Marking (OSM) works
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {OSM_STEPS.map((step) => (
               <div
                 key={step.num}
-                className="rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-zinc-800 p-5 space-y-2.5"
+                className="rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527]/70 border border-[#dfe4ed] dark:border-[#2a3450] p-5 space-y-2.5"
               >
                 <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center">
                   {step.num}
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
+                <h3 className="text-base font-black text-[#13213f] dark:text-white">
                   {step.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#66708a] dark:text-[#949db3] leading-relaxed">
                   {step.desc}
                 </p>
               </div>
@@ -754,10 +754,10 @@ export function ESheetHubClient() {
         </div>
 
         {/* Rules for candidates (6 numbered rules) */}
-        <div className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 space-y-5 shadow-xs">
+        <div className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 space-y-5 shadow-xs">
           <div className="flex items-center gap-2.5">
             <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
               Rules for candidates
             </h2>
           </div>
@@ -765,16 +765,16 @@ export function ESheetHubClient() {
             {CANDIDATE_RULES.map((rule, idx) => (
               <div
                 key={rule.title}
-                className="flex items-start gap-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-zinc-800 p-4"
+                className="flex items-start gap-3.5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527]/70 border border-[#dfe4ed] dark:border-[#2a3450] p-4"
               >
                 <span className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-black text-[#13213f] dark:text-white">
                     {rule.title}
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[#66708a] dark:text-[#949db3] leading-relaxed">
                     {rule.desc}
                   </p>
                 </div>
@@ -784,10 +784,10 @@ export function ESheetHubClient() {
         </div>
 
         {/* How to practise (3 numbered steps) */}
-        <div className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 space-y-5 shadow-xs">
+        <div className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 space-y-5 shadow-xs">
           <div className="flex items-center gap-2.5">
             <Printer className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
               How to practise
             </h2>
           </div>
@@ -795,15 +795,15 @@ export function ESheetHubClient() {
             {PRACTICE_STEPS.map((step) => (
               <div
                 key={step.num}
-                className="rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-zinc-800 p-5 space-y-2.5"
+                className="rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527]/70 border border-[#dfe4ed] dark:border-[#2a3450] p-5 space-y-2.5"
               >
                 <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">
                   {step.num}
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
+                <h3 className="text-base font-black text-[#13213f] dark:text-white">
                   {step.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#66708a] dark:text-[#949db3] leading-relaxed">
                   {step.desc}
                 </p>
               </div>
@@ -812,35 +812,35 @@ export function ESheetHubClient() {
         </div>
 
         {/* Interactive 6-Question FAQ Accordion */}
-        <div className="rounded-3xl bg-white dark:bg-zinc-950 border border-slate-200/90 dark:border-zinc-800 p-6 sm:p-8 space-y-4 shadow-xs">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+        <div className="rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] p-6 sm:p-8 space-y-4 shadow-xs">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#13213f] dark:text-white">
             Frequently Asked Questions — Punjab Board E-Sheet 2027
           </h2>
-          <div className="divide-y divide-slate-200 dark:divide-zinc-800 border border-slate-200/80 dark:border-zinc-800 rounded-2xl overflow-hidden">
+          <div className="divide-y divide-[#dfe4ed] dark:divide-[#2a3450] border border-[#dfe4ed] dark:border-[#2a3450] rounded-2xl overflow-hidden">
             {ESHEET_HUB_FAQS.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
                 <div
                   key={faq.q}
-                  className="bg-white dark:bg-zinc-950 transition-colors"
+                  className="bg-white dark:bg-[#151e35] transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50 dark:hover:bg-zinc-900/60 transition-colors"
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#f4f6fb] dark:hover:bg-[#0e1527]/60 transition-colors"
                   >
-                    <span className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white">
+                    <span className="text-sm sm:text-[15px] font-bold text-[#13213f] dark:text-white">
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-[#66708a] dark:text-[#949db3] shrink-0 transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-[#66708a] dark:text-[#949db3] leading-relaxed">
                       {faq.a}
                     </div>
                   )}

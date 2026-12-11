@@ -2,8 +2,13 @@
 
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Users, Sparkles, RefreshCw } from "lucide-react";
+import { ArrowLeft, Users, Sparkles, RefreshCw, Check } from "lucide-react";
 import { ClientProfileView } from "@/components/ClientProfileView";
+import { TestSeriesAccessPicker } from "@/components/admin/TestSeriesAccessPicker";
+import {
+  DEFAULT_TEST_SERIES_PERMISSIONS,
+  sanitizeTestSeriesPermissions,
+} from "@/lib/test-series/permissions";
 import {
   ClientUser,
   PaperRecord,
@@ -11,6 +16,7 @@ import {
   InvoiceRecord,
   EmailRecord,
   QuestionReportRecord,
+  TestSeriesPermissions,
 } from "@/lib/types";
 import type { SupportConversation } from "@/lib/support-chat";
 
@@ -29,6 +35,11 @@ export default function AdminClientProfilePage({
   const [emails, setEmails] = useState<EmailRecord[]>([]);
   const [reports, setReports] = useState<QuestionReportRecord[]>([]);
   const [supportChats, setSupportChats] = useState<SupportConversation[]>([]);
+  const [testSeriesAccess, setTestSeriesAccess] = useState<TestSeriesPermissions>(
+    DEFAULT_TEST_SERIES_PERMISSIONS
+  );
+  const [savingTestSeries, setSavingTestSeries] = useState(false);
+  const [testSeriesMsg, setTestSeriesMsg] = useState<string | null>(null);
 
   const loadClientProfile = async () => {
     try {
@@ -37,6 +48,9 @@ export default function AdminClientProfilePage({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load client");
       setClient(data.client);
+      setTestSeriesAccess(
+        sanitizeTestSeriesPermissions(data.client?.subscription?.testSeriesAccess)
+      );
       setPapers(data.papers || []);
       setStats(data.stats);
       setInvoices(data.invoices || []);
@@ -53,6 +67,38 @@ export default function AdminClientProfilePage({
   useEffect(() => {
     loadClientProfile();
   }, [id]);
+
+  const handleSaveTestSeriesPermissions = async () => {
+    if (!client) return;
+    setSavingTestSeries(true);
+    setTestSeriesMsg(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${client.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          permissions: {
+            testSeriesAccess,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save Test Series permissions");
+      if (data.client) {
+        setClient(data.client);
+        setTestSeriesAccess(
+          sanitizeTestSeriesPermissions(data.client.subscription?.testSeriesAccess)
+        );
+      }
+      setTestSeriesMsg("Test Series permissions saved.");
+    } catch (e) {
+      setTestSeriesMsg(
+        e instanceof Error ? e.message : "Failed to save Test Series permissions"
+      );
+    } finally {
+      setSavingTestSeries(false);
+    }
+  };
 
   const handleQuickApprove = async () => {
     if (!client) return;
@@ -161,17 +207,47 @@ export default function AdminClientProfilePage({
           {error || "Client not found"}
         </div>
       ) : (
-        <ClientProfileView
-          client={client}
-          papers={papers}
-          stats={stats}
-          invoices={invoices}
-          emails={emails}
-          reports={reports}
-          supportChats={supportChats}
-          isAdminView={true}
-          onClientUpdated={(updated) => setClient(updated)}
-        />
+        <>
+          <ClientProfileView
+            client={client}
+            papers={papers}
+            stats={stats}
+            invoices={invoices}
+            emails={emails}
+            reports={reports}
+            supportChats={supportChats}
+            isAdminView={true}
+            onClientUpdated={(updated) => {
+              setClient(updated);
+              setTestSeriesAccess(
+                sanitizeTestSeriesPermissions(updated.subscription?.testSeriesAccess)
+              );
+            }}
+          />
+
+          <div className="bg-white/95 dark:bg-[#0a0a0a] rounded-3xl border border-slate-200/80 dark:border-white/12 p-4 sm:p-6 shadow-sm space-y-4">
+            <TestSeriesAccessPicker
+              value={testSeriesAccess}
+              onChange={setTestSeriesAccess}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                {testSeriesMsg || ""}
+              </span>
+              <button
+                type="button"
+                disabled={savingTestSeries}
+                onClick={handleSaveTestSeriesPermissions}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm disabled:opacity-50 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>
+                  {savingTestSeries ? "Saving..." : "Save Test Series Permissions"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

@@ -1243,7 +1243,7 @@ export default function SelectQuestionsPage() {
 
   if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-white">
+      <div className="min-h-screen bg-[#0e1527] flex flex-col items-center justify-center p-6 text-white">
         <h1 className="sr-only">
           Board Question Bank – 9th, 10th, 11th &amp; 12th Class Online Paper Maker
         </h1>
@@ -1269,9 +1269,9 @@ export default function SelectQuestionsPage() {
   // =========================================================================
   if (paywallEnabled && authChecked && !clientUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
+      <div className="min-h-screen bg-[#0e1527] flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
         {/* Glow ambient background effects */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-emerald-600/20 via-indigo-600/25 to-teal-500/15 blur-3xl pointer-events-none rounded-full" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-blue-600/20 via-indigo-600/25 to-blue-500/15 blur-3xl pointer-events-none rounded-full" />
 
         <div className="relative max-w-lg w-full bg-slate-900/95 backdrop-blur-2xl border border-indigo-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
           <div className="relative mx-auto w-20 h-20">
@@ -1297,7 +1297,7 @@ export default function SelectQuestionsPage() {
           <div className="space-y-2.5 pt-2">
             <button
               onClick={() => setShowAuthModal(true)}
-              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-sm shadow-xl shadow-emerald-950/50 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-sm shadow-xl shadow-emerald-950/50 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
               id="btn-lock-login"
             >
               <LogIn className="w-4 h-4" />
@@ -1345,7 +1345,7 @@ export default function SelectQuestionsPage() {
   // =========================================================================
   if (paywallEnabled && authChecked && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
+      <div className="min-h-screen bg-[#0e1527] flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
 
         <div className="relative max-w-2xl w-full bg-slate-900/95 backdrop-blur-2xl border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
@@ -1404,7 +1404,7 @@ export default function SelectQuestionsPage() {
               </div>
               <Link
                 href="/pricing?plan=monthly"
-                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
                 <Crown className="w-4 h-4 fill-black" />
                 <span>Subscribe All Papers (Rs. 1,000)</span>
@@ -1457,7 +1457,7 @@ export default function SelectQuestionsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-36 sm:pb-28 selection:bg-emerald-600 selection:text-white">
+    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0e1527] text-[#13213f] dark:text-[#e8ecf5] font-sans pb-36 sm:pb-28 selection:bg-emerald-600 selection:text-white">
       {/* Free Demo Trial Engagement Banner (Subscription mode only) */}
       {paywallEnabled && (
         <TrialBanner
@@ -1477,7 +1477,7 @@ export default function SelectQuestionsPage() {
       {/* =========================================================================
           TOP STUDIO COMMAND BAR
           ========================================================================= */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#151e35]/95 backdrop-blur-md border-b border-[#dfe4ed] dark:border-[#2a3450]">
         <div className="border-b border-slate-100">
           <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -1593,7 +1593,7 @@ export default function SelectQuestionsPage() {
                       }
                       setShowBlueprintModal(true);
                     }}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-xs"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-xs"
                     title="1-Click Official BISE / FBISE Board Blueprint Generator"
                   >
                     <Award className="w-3.5 h-3.5" />
@@ -1744,7 +1744,7 @@ export default function SelectQuestionsPage() {
                 }
                 setShowBlueprintModal(true);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
             >
               <Award className="w-3.5 h-3.5" />
               <span>Board Blueprint</span>
@@ -2094,7 +2094,7 @@ export default function SelectQuestionsPage() {
                 AI SMART TOPIC SEARCH & QUESTION DISCOVERY BAR (COMPACT)
                 ========================================================================= */}
             <div className="pt-1.5 border-t border-indigo-100/80">
-              <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 rounded-xl px-2 py-1.5 border border-indigo-500/30 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.18)] text-white">
+              <div className="bg-[#12224a] dark:bg-[#1b2950] rounded-xl px-2 py-1.5 border border-indigo-500/30 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.18)] text-white">
                 <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-1.5">
                   {/* Search Input */}
                   <div className="relative flex-1 flex items-center">
@@ -2176,7 +2176,7 @@ export default function SelectQuestionsPage() {
                       onClick={() => handleAiTopicSearch()}
                       disabled={aiSearchLoading || !aiTopicQuery.trim()}
                       id="btn-ai-topic-search"
-                      className="px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-black text-xs shadow-[0_2px_0_0_#065f46] active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] disabled:opacity-50 text-white font-black text-xs shadow-sm active:translate-y-0.5 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       {aiSearchLoading ? (
                         <>
@@ -2289,7 +2289,7 @@ export default function SelectQuestionsPage() {
                   onClick={() => setWizardStep("class")}
                   className={`px-3 py-2 rounded-xl border transition-all flex items-center gap-1.5 cursor-pointer ${
                     wizardStep === "class"
-                      ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-600 shadow-sm"
+                      ? "bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white border-emerald-600 shadow-sm"
                       : "bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100"
                   }`}
                 >
@@ -2401,7 +2401,7 @@ export default function SelectQuestionsPage() {
                   </Link>
                   <Link
                     href="/pricing?plan=monthly"
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2"
+                    className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2"
                   >
                     <Crown className="w-4 h-4" />
                     <span>All Papers — Rs. 1,000 / mo</span>
@@ -2416,7 +2416,7 @@ export default function SelectQuestionsPage() {
                 {wizardStep === "class" && (
                   <div className="space-y-4">
                     {accessControl?.isRestricted && (
-                      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50/70 to-emerald-50/60 border border-indigo-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-[#1a2852] border border-indigo-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2 text-indigo-950 font-bold">
                           <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
                           <span>
@@ -2501,7 +2501,7 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 dark:from-emerald-950/50 dark:via-[#0d0d0d] dark:to-teal-950/40 border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
+                                  ? "bg-emerald-50 dark:bg-[#1a2852] border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
                                   : isHighSchool
                                   ? "bg-gradient-to-br from-white via-slate-50/60 to-indigo-50/40 dark:from-[#0d0d0d] dark:via-[#0a0a0a] dark:to-indigo-950/30 border-indigo-200/90 hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5"
                                   : "bg-white border-slate-200 hover:border-emerald-400 hover:shadow-sm hover:-translate-y-0.5"
@@ -2509,7 +2509,7 @@ export default function SelectQuestionsPage() {
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">
+                                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-base flex items-center justify-center shadow-sm shrink-0">
                                     {cls.numeric_order || <GraduationCap className="w-6 h-6" />}
                                   </div>
                                   <div>
@@ -2599,7 +2599,7 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-indigo-50/90 via-white to-emerald-50/60 dark:from-indigo-950/50 dark:via-[#0d0d0d] dark:to-emerald-950/40 border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
+                                  ? "bg-emerald-50 dark:bg-[#1a2852] border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
                                   : "bg-white border-slate-200 hover:border-indigo-500 hover:shadow-md hover:-translate-y-0.5"
                               }`}
                             >
@@ -2699,13 +2699,13 @@ export default function SelectQuestionsPage() {
                               }}
                               className={`group text-left p-5 rounded-2xl border-2 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer ${
                                 isSelected
-                                  ? "bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 dark:from-emerald-950/50 dark:via-[#0d0d0d] dark:to-teal-950/40 border-emerald-500 shadow-md"
+                                  ? "bg-emerald-50 dark:bg-[#1a2852] border-emerald-500 shadow-md"
                                   : "bg-white border-slate-200 hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5"
                               }`}
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-start gap-3.5 min-w-0">
-                                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xs flex flex-col items-center justify-center shrink-0 shadow-xs">
+                                  <div className="w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs flex flex-col items-center justify-center shrink-0 shadow-xs">
                                     <span className="text-[9px] uppercase opacity-80 leading-none">Unit</span>
                                     <span className="text-sm leading-tight">{ch.number}</span>
                                   </div>
@@ -2858,7 +2858,7 @@ export default function SelectQuestionsPage() {
                   handleAiTopicSearch(q);
                 }}
                 disabled={aiSearchLoading}
-                className="w-full py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
               >
                 <Sparkles className="w-3 h-3 text-emerald-200" />
                 <span className="truncate">AI Search &ldquo;{sidebarTopicSearch.trim()}&rdquo;</span>
@@ -2873,7 +2873,7 @@ export default function SelectQuestionsPage() {
                 onClick={() => setShowAiResultsMode(true)}
                 className={`px-4 py-3 flex items-center justify-between cursor-pointer transition-all ${
                   showAiResultsMode
-                    ? "bg-gradient-to-r from-emerald-50 to-teal-50 font-black text-emerald-950 border-l-4 border-emerald-600"
+                    ? "bg-emerald-50 dark:bg-[#1a2852] font-black text-emerald-950 border-l-4 border-emerald-600"
                     : "bg-emerald-50/40 hover:bg-emerald-50 text-emerald-900"
                 }`}
               >
@@ -2970,7 +2970,7 @@ export default function SelectQuestionsPage() {
                         handleAiTopicSearch(t.title);
                       }}
                       title={`Generate & find more questions on "${t.title}" with AI`}
-                      className="opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-[10px] font-black transition-all flex items-center gap-0.5 shadow-2xs hover:scale-105"
+                      className="opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white text-[10px] font-black transition-all flex items-center gap-0.5 shadow-2xs hover:scale-105"
                     >
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>AI</span>
@@ -2997,7 +2997,7 @@ export default function SelectQuestionsPage() {
               }}
               className={`px-4 py-3 flex items-center justify-between cursor-pointer transition-all ${
                 !showAiResultsMode && selectedTopicFilters.has("exercise_source")
-                  ? "bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent font-black text-emerald-950 border-l-4 border-emerald-600"
+                  ? "bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] font-black text-emerald-950 border-l-4 border-emerald-600"
                   : "hover:bg-slate-50 text-slate-700"
               }`}
             >
@@ -3023,7 +3023,7 @@ export default function SelectQuestionsPage() {
               AI TOPIC SEARCH INTELLIGENCE BANNER (SHOWN WHEN AI SEARCH IS ACTIVE)
               ========================================================================= */}
           {showAiResultsMode && aiSearchResult && (
-            <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 rounded-2xl p-4 sm:p-6 text-white border border-emerald-500/40 shadow-xl space-y-4">
+            <div className="bg-[#12224a] dark:bg-[#1b2950] rounded-2xl p-4 sm:p-6 text-white border border-emerald-500/40 shadow-xl space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -3063,7 +3063,7 @@ export default function SelectQuestionsPage() {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     onClick={() => selectAllInGroup(aiSearchResult.questions)}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md flex items-center gap-1.5 cursor-pointer transition-all"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs shadow-md flex items-center gap-1.5 cursor-pointer transition-all"
                   >
                     <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
                     <span>
@@ -3187,7 +3187,7 @@ export default function SelectQuestionsPage() {
               {/* SECTION 2: SHORT QUESTIONS (Vibrant Emerald / Teal Theme) */}
               {shortQuestions.length > 0 && (
                 <section className="bg-white/90 backdrop-blur-sm rounded-2xl border-2 border-emerald-200/80 shadow-lg shadow-emerald-500/10 overflow-hidden ring-1 ring-emerald-100">
-                  <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 flex items-center justify-between flex-wrap gap-2">
+                  <div className="px-4 sm:px-6 py-4 bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] flex items-center justify-between flex-wrap gap-2">
                     <button
                       onClick={() => setAccordionOpen((prev) => ({ ...prev, short: !prev.short }))}
                       className="flex items-center gap-2.5 font-black text-sm sm:text-base text-white hover:text-emerald-100 transition-colors"
@@ -3287,7 +3287,7 @@ export default function SelectQuestionsPage() {
       {/* =========================================================================
           STICKY BOTTOM BAR (3D LIQUID GLASS DOCK & 100% RESPONSIVE)
           ========================================================================= */}
-      <footer className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-white/90 via-indigo-50/40 to-white/90 dark:from-[#0a0a0a]/95 dark:via-[#0d0d0d]/95 dark:to-[#0a0a0a]/95 backdrop-blur-2xl saturate-150 border-t-2 border-indigo-100/80 dark:border-white/15 shadow-[0_-12px_35px_-8px_rgba(15,23,42,0.18),inset_0_2px_2px_0_#ffffff] dark:shadow-none py-2.5 sm:py-3 px-3 sm:px-8">
+      <footer className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#151e35]/95 backdrop-blur-md border-t border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_-8px_24px_rgba(10,16,31,0.1)] dark:shadow-none py-2.5 sm:py-3 px-3 sm:px-8">
         <div className="max-w-[1700px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
           {/* Counters row */}
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 text-xs font-bold text-slate-800 w-full sm:w-auto">
@@ -3297,8 +3297,8 @@ export default function SelectQuestionsPage() {
               <span className="font-black text-blue-700 tabular-nums text-sm">{selectedCounts.mcq}</span>
             </span>
 
-            <span className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-1.5 rounded-xl border-2 border-emerald-200/80 shadow-sm">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600" />
+            <span className="flex items-center gap-1.5 bg-emerald-50 dark:bg-[#1a2852] px-3 py-1.5 rounded-xl border-2 border-emerald-200/80 shadow-sm">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db]" />
               <span className="text-slate-600">Shorts:</span>
               <span className="font-black text-emerald-700 tabular-nums text-sm">{selectedCounts.short}</span>
             </span>

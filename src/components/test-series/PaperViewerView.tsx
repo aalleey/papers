@@ -14,6 +14,8 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { MathRenderer } from "@/components/MathRenderer";
+import type { ClientUser } from "@/lib/types";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type {
   TestSeriesMedium,
   TestSeriesPaperData,
@@ -21,6 +23,8 @@ import type {
 
 export interface PaperViewerViewProps {
   paper: TestSeriesPaperData | null;
+  client?: ClientUser | null;
+  access?: ResolvedTestSeriesAccess;
   onBack: () => void;
   onOpenPlans: () => void;
   onNavigate?: (hash: string) => void;
@@ -58,9 +62,13 @@ function toRoman(index: number): string {
 function InstituteHeader({
   totalMarks,
   showMarksBox = true,
+  instituteName,
+  instituteSubtitle,
 }: {
   totalMarks: number;
   showMarksBox?: boolean;
+  instituteName?: string | null;
+  instituteSubtitle?: string | null;
 }) {
   return (
     <div className="relative z-[1] grid grid-cols-[74px_1fr_112px] items-center gap-3 pb-2.5">
@@ -91,14 +99,16 @@ function InstituteHeader({
             backgroundColor: "#ffffff",
           }}
         >
-          Your institute&apos;s name here
+          {instituteName?.trim() || "Your institute's name here"}
         </div>
         <div
           className="mt-1 flex items-center justify-center gap-1 text-[10px] italic"
           style={{ color: "#64748b" }}
         >
           <MapPin className="w-3 h-3 shrink-0" style={{ color: "#c89d34" }} />
-          <span>Your institute&apos;s address and phone number here</span>
+          <span>
+            {instituteSubtitle?.trim() || "Your institute's address and phone number here"}
+          </span>
         </div>
       </div>
 
@@ -139,9 +149,20 @@ function InstituteHeader({
 
 export function PaperViewerView({
   paper,
+  client,
+  access,
   onBack,
   onOpenPlans,
 }: PaperViewerViewProps) {
+  const isPro = Boolean(access?.isPro);
+  const canExportWord = Boolean(access?.canExportWord);
+  const canCustomBranding = Boolean(access?.canCustomBranding);
+  const instituteName = canCustomBranding ? client?.academyName : undefined;
+  const instituteSubtitle = canCustomBranding ? client?.phone : undefined;
+  const footerLabel = isPro
+    ? client?.academyName?.trim() || "PaperWala Test Series 2027"
+    : "Free demo · PaperWala Test Series 2027 · paperwala.world";
+
   const [medium, setMedium] = useState<TestSeriesMedium>("dual");
   const [showAnswerKey, setShowAnswerKey] = useState(true);
   const [showBubbleSheet, setShowBubbleSheet] = useState(true);
@@ -283,13 +304,20 @@ export function PaperViewerView({
           }}
         >
           {/* Subtle Center Watermark */}
-          <div className="ts-sheet-watermark" aria-hidden="true">
-            <span>PAPERWALA TEST SERIES</span>
-          </div>
+          {!isPro && (
+            <div className="ts-sheet-watermark" aria-hidden="true">
+              <span>PAPERWALA TEST SERIES</span>
+            </div>
+          )}
 
           <div className="relative z-[1] flex-1 flex flex-col">
             {/* 1. 3-Column Top Institute Header */}
-            <InstituteHeader totalMarks={paper.totalMarks} showMarksBox />
+            <InstituteHeader
+              totalMarks={paper.totalMarks}
+              showMarksBox
+              instituteName={instituteName}
+              instituteSubtitle={instituteSubtitle}
+            />
 
             {/* 2. 3-Part Subject / Chapter Ribbon Bar */}
             <div
@@ -578,7 +606,7 @@ export function PaperViewerView({
                 color: "#64748b",
               }}
             >
-              <span>Free demo · PaperWala Test Series 2027 · paperwala.world</span>
+              <span>{footerLabel}</span>
               <span>
                 {testLabel} · Paper code {paper.paperCode}
               </span>
@@ -586,7 +614,7 @@ export function PaperViewerView({
           </div>
 
           {/* Bottom-Right Diagonal Amber Corner Ribbon */}
-          <div className="ts-corner-ribbon">FREE SAMPLE</div>
+          {!isPro && <div className="ts-corner-ribbon">FREE SAMPLE</div>}
         </div>
 
         {/* ==================== PAGE 2: ANSWER KEY · MCQS ==================== */}
@@ -599,13 +627,20 @@ export function PaperViewerView({
             }}
           >
             {/* Subtle Center Watermark */}
-            <div className="ts-sheet-watermark" aria-hidden="true">
-              <span>PAPERWALA TEST SERIES</span>
-            </div>
+            {!isPro && (
+              <div className="ts-sheet-watermark" aria-hidden="true">
+                <span>PAPERWALA TEST SERIES</span>
+              </div>
+            )}
 
             <div className="relative z-[1] flex-1 flex flex-col">
               {/* 3-Column Top Institute Header */}
-              <InstituteHeader totalMarks={paper.totalMarks} showMarksBox={false} />
+              <InstituteHeader
+                totalMarks={paper.totalMarks}
+                showMarksBox={false}
+                instituteName={instituteName}
+                instituteSubtitle={instituteSubtitle}
+              />
 
               {/* 3-Part Ribbon Bar */}
               <div
@@ -696,7 +731,7 @@ export function PaperViewerView({
                   color: "#64748b",
                 }}
               >
-                <span>Free demo · PaperWala Test Series 2027 · paperwala.world</span>
+                <span>{footerLabel}</span>
                 <span>Answer key · Paper code {paper.paperCode}</span>
               </div>
             </div>
@@ -725,10 +760,17 @@ export function PaperViewerView({
             <Printer className="w-4 h-4" />
             <span>PDF</span>
           </button>
-          <button type="button" onClick={onOpenPlans} className="ts-btn ts-btn-word py-2 px-4 text-xs">
-            <Lock className="w-3.5 h-3.5" />
-            <span>Word (Pro)</span>
-          </button>
+          {canExportWord ? (
+            <button type="button" onClick={() => window.print()} className="ts-btn ts-btn-word py-2 px-4 text-xs">
+              <FileText className="w-3.5 h-3.5" />
+              <span>Word</span>
+            </button>
+          ) : (
+            <button type="button" onClick={onOpenPlans} className="ts-btn ts-btn-word py-2 px-4 text-xs">
+              <Lock className="w-3.5 h-3.5" />
+              <span>Word (Pro)</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -102,175 +102,178 @@ export function ClientAuthModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      {/* Ambient Liquid Refraction Glow Behind Modal */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1527]/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="relative max-w-md w-full">
-        <div className="absolute -top-12 -left-12 w-52 h-52 rounded-full bg-emerald-400/30 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-12 -right-12 w-52 h-52 rounded-full bg-cyan-400/25 blur-3xl pointer-events-none" />
-
-        <div className="relative rounded-[28px] bg-gradient-to-b from-white/75 via-white/55 to-white/70 backdrop-blur-3xl border border-white/95 ring-1 ring-slate-900/[0.05] shadow-[0_30px_70px_-15px_rgba(15,23,42,0.28),0_10px_30px_-6px_rgba(16,185,129,0.16),inset_0_2px_3px_0_rgba(255,255,255,1),inset_0_-3px_8px_0_rgba(255,255,255,0.8)] p-6 sm:p-8 space-y-6 animate-in zoom-in-95 duration-200 text-slate-800 overflow-hidden">
-          {/* Specular Top Liquid Highlight */}
-          <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute right-4 top-4 p-2 rounded-xl bg-white/75 hover:bg-white border border-white text-slate-500 hover:text-slate-900 shadow-[0_3px_0_0_#cbd5e1,inset_0_1px_1px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer"
-            aria-label="Close modal"
+        <div className="relative rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_20px_50px_rgba(19,33,63,0.28)] animate-in zoom-in-95 duration-200 text-[#13213f] dark:text-[#e8ecf5] overflow-hidden">
+          {/* Deep Navy Brand Accent Header Strip */}
+          <div
+            className="relative bg-[#12224a] dark:bg-[#1b2950] px-6 pt-6 pb-5 text-center border-b border-white/10"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 88% 20%, rgba(81, 121, 234, 0.28) 0%, transparent 45%), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
+              backgroundSize: "100% 100%, 22px 22px",
+            }}
           >
-            <X className="w-4 h-4" />
-          </button>
+            {/* Close Button */}
+            <button
+              onClick={onClose}
+              className="absolute right-3.5 top-3.5 p-2 rounded-[10px] bg-white/10 hover:bg-white/20 border border-white/15 text-white/80 hover:text-white transition-colors cursor-pointer"
+              aria-label="Close modal"
+            >
+              <X className="w-4 h-4" />
+            </button>
 
-          {/* Brand & Greeting */}
-          <div className="text-center space-y-1.5 pt-1">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/70 backdrop-blur-xl text-emerald-800 text-[11px] font-bold border border-white shadow-[0_2px_6px_rgba(16,185,129,0.12),inset_0_1px_1px_#ffffff]">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 text-white text-[11px] font-bold border border-white/20 mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#e9b453]" />
               <span>PaperWala &bull; پیپر والا</span>
             </div>
 
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Sign In to Your Account
             </h2>
-            <p className="text-xs text-slate-600 max-w-xs mx-auto font-medium">
+            <p className="text-xs text-white/75 max-w-xs mx-auto font-medium mt-1">
               Sign in to access your question bank, past generated papers, and custom school branding.
             </p>
           </div>
 
-          {/* Error Notification */}
-          {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50/85 backdrop-blur-xl border border-rose-200/90 text-rose-800 text-xs font-semibold flex items-start gap-2 shadow-[inset_0_1px_1px_#ffffff] animate-in fade-in">
-              <span className="text-rose-500 font-bold shrink-0">⚠️</span>
-              <span>{error}</span>
-            </div>
-          )}
-
-          {adminClient ? (
-            <div className="space-y-5 text-center animate-in zoom-in-95 duration-200">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-indigo-500 via-indigo-600 to-purple-700 text-white flex items-center justify-center shadow-[0_5px_0_0_#3730a3,0_12px_24px_-4px_rgba(79,70,229,0.4),inset_0_2px_2px_rgba(255,255,255,0.6)]">
-                <ShieldCheck className="w-7 h-7" />
+          <div className="p-6 sm:p-7 space-y-5">
+            {/* Error Notification */}
+            {error && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-[#b4321f] dark:text-[#f87171] text-xs font-semibold flex items-start gap-2 animate-in fade-in">
+                <span className="font-bold shrink-0">⚠️</span>
+                <span>{error}</span>
               </div>
+            )}
 
-              <div className="space-y-1">
-                <h3 className="text-lg font-black text-slate-900">
-                  Welcome, {adminClient.fullName || "Ali Khaliq"}!
-                </h3>
-                <p className="text-xs text-slate-600">
-                  {isSubAdmin
-                    ? "Logged in as Sub-Admin with assigned panel permissions."
-                    : "Logged in with Super Administrator privileges. Where would you like to go?"}
-                </p>
+            {adminClient ? (
+              <div className="space-y-5 text-center animate-in zoom-in-95 duration-200">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#12224a] dark:bg-[#1b2950] border border-[#2350c8]/30 text-white flex items-center justify-center shadow-[0_8px_20px_rgba(35,80,200,0.22)]">
+                  <ShieldCheck className="w-7 h-7 text-[#a8c0ff]" />
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-[#13213f] dark:text-[#e8ecf5]">
+                    Welcome, {adminClient.fullName || "Ali Khaliq"}!
+                  </h3>
+                  <p className="text-xs text-[#3a4766] dark:text-[#c3cadb]">
+                    {isSubAdmin
+                      ? "Logged in as Sub-Admin with assigned panel permissions."
+                      : "Logged in with Super Administrator privileges. Where would you like to go?"}
+                  </p>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  <Link
+                    href={adminLandingPath}
+                    onClick={onClose}
+                    className="w-full py-3 px-4 bg-[#12224a] hover:bg-[#1b2950] text-white font-bold text-xs rounded-[10px] border border-white/10 flex items-center justify-center gap-2 group transition-colors"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[#a8c0ff]" />
+                    <span>Admin Panel</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSuccess(adminClient);
+                      if (typeof window !== "undefined") {
+                        window.dispatchEvent(new Event("pw-auth-changed"));
+                      }
+                      onClose();
+                    }}
+                    className="w-full py-3 px-4 bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-bold text-xs rounded-[10px] flex items-center justify-center gap-2 group transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-white/90" />
+                    <span>Continue to Paper Generator</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                </div>
               </div>
+            ) : (
+              <>
+                {/* Sign In Form */}
+                <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block font-bold text-[#13213f] dark:text-[#e8ecf5] mb-1.5">
+                      Mobile / WhatsApp or Email <span className="text-[#b4321f] dark:text-[#f87171]">*</span>
+                    </label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-[#66708a] dark:text-[#949db3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="0300-1234567 or teacher@school.com"
+                        value={emailOrPhone}
+                        onChange={(e) => setEmailOrPhone(e.target.value)}
+                        className="w-full pl-10 pr-3.5 py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] rounded-[10px] outline-none focus:border-[#2350c8] dark:focus:border-[#5179ea] focus:ring-3 focus:ring-[#2350c8]/15 dark:focus:ring-[#5179ea]/20 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] dark:placeholder:text-[#949db3] text-xs transition-all"
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-3 pt-1">
-                <Link
-                  href={adminLandingPath}
-                  onClick={onClose}
-                  className="w-full py-3 px-4 bg-gradient-to-b from-indigo-500 via-indigo-600 to-purple-700 text-white font-black text-xs rounded-2xl shadow-[0_4px_0_0_#312e81,0_10px_20px_-4px_rgba(79,70,229,0.4),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-center gap-2 group transition-all"
-                >
-                  <ShieldCheck className="w-4 h-4 text-indigo-200" />
-                  <span>Admin Panel</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
+                  <div>
+                    <label className="block font-bold text-[#13213f] dark:text-[#e8ecf5] mb-1.5">
+                      Password <span className="text-[#b4321f] dark:text-[#f87171]">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-[#66708a] dark:text-[#949db3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full pl-10 pr-10 py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] rounded-[10px] outline-none focus:border-[#2350c8] dark:focus:border-[#5179ea] focus:ring-3 focus:ring-[#2350c8]/15 dark:focus:ring-[#5179ea]/20 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] dark:placeholder:text-[#949db3] text-xs transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#66708a] hover:text-[#13213f] dark:text-[#949db3] dark:hover:text-[#e8ecf5] p-1 cursor-pointer"
+                        tabIndex={-1}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSuccess(adminClient);
-                    if (typeof window !== "undefined") {
-                      window.dispatchEvent(new Event("pw-auth-changed"));
-                    }
-                    onClose();
-                  }}
-                  className="w-full py-3 px-4 bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-black text-xs rounded-2xl shadow-[0_4px_0_0_#065f46,0_10px_20px_-4px_rgba(16,185,129,0.4),inset_0_2px_2px_rgba(255,255,255,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 flex items-center justify-center gap-2 group transition-all cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-emerald-100" />
-                  <span>Continue to Paper Generator</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Sign In Form */}
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">
-                    Mobile / WhatsApp or Email <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="0300-1234567 or teacher@school.com"
-                      value={emailOrPhone}
-                      onChange={(e) => setEmailOrPhone(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-white/65 focus:bg-white/95 backdrop-blur-xl border border-white/90 rounded-2xl outline-none shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.95)] focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 text-slate-900 font-semibold placeholder:text-slate-400 text-xs transition-all"
-                    />
+                  {/* Primary Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-3 px-4 bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-sm rounded-[10px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
+                  >
+                    <span>{loading ? "Signing in..." : "Sign In to PaperWala"}</span>
+                    {!loading && <ArrowRight className="w-4 h-4" />}
+                  </button>
+                </form>
+
+                {/* Trust Badges */}
+                <div className="pt-3 border-t border-[#dfe4ed] dark:border-[#2a3450] flex items-center justify-around text-[11px] text-[#3a4766] dark:text-[#c3cadb] font-semibold">
+                  <div className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0b7a55] dark:text-[#34b583]" />
+                    <span>Official BISE System</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#2350c8] dark:text-[#a8c0ff]" />
+                    <span>Secure Educator Portal</span>
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">
-                    Password <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 bg-white/65 focus:bg-white/95 backdrop-blur-xl border border-white/90 rounded-2xl outline-none shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.95)] focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 text-slate-900 font-semibold placeholder:text-slate-400 text-xs transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
-                      tabIndex={-1}
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
+                {/* Link to Registration page */}
+                <div className="text-center text-xs pt-1">
+                  <Link
+                    href="/register"
+                    onClick={onClose}
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-[10px] bg-[#f4f6fb] hover:bg-[#e9eefc] dark:bg-[#0e1527] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] dark:hover:border-[#5179ea] font-bold text-[#2350c8] dark:text-[#a8c0ff] transition-colors"
+                  >
+                    <span>Don&apos;t have an account? Register Account</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
-
-                {/* 3D Liquid Glass Submit Button */}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 px-4 bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 text-white font-black text-sm rounded-2xl shadow-[0_5px_0_0_#065f46,0_12px_24px_-4px_rgba(16,185,129,0.45),inset_0_2px_2px_rgba(255,255,255,0.65)] hover:-translate-y-0.5 hover:shadow-[0_7px_0_0_#065f46,0_16px_28px_-4px_rgba(16,185,129,0.55),inset_0_2px_3px_rgba(255,255,255,0.75)] active:translate-y-0.5 active:shadow-[0_2px_0_0_#065f46] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
-                >
-                  <span>{loading ? "Signing in..." : "Sign In to PaperWala"}</span>
-                  {!loading && <ArrowRight className="w-4 h-4" />}
-                </button>
-              </form>
-
-              {/* Trust Badges */}
-              <div className="pt-3 border-t border-white/70 flex items-center justify-around text-[11px] text-slate-600 font-semibold">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Official BISE System</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Secure Educator Portal</span>
-                </div>
-              </div>
-
-              {/* Liquid Glass Link to Registration page */}
-              <div className="text-center text-xs text-slate-600 pt-1">
-                <Link
-                  href="/register"
-                  onClick={onClose}
-                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/50 to-white/70 hover:from-white hover:to-emerald-50/80 border border-white/95 font-extrabold text-emerald-800 shadow-[0_3px_0_0_rgba(203,213,225,0.85),0_6px_14px_-2px_rgba(15,23,42,0.08),inset_0_2px_2px_#ffffff] hover:-translate-y-0.5 active:translate-y-0.5 transition-all"
-                >
-                  <span>Don&apos;t have an account? Register Account</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

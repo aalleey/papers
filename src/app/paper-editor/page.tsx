@@ -1602,7 +1602,7 @@ export default function PaperEditorPage() {
 
   if (!authChecked || (loading && (clientUser || !paywallEnabled))) {
     return (
-      <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-slate-700">
+      <div className="min-h-screen bg-[#e3e8f0] dark:bg-[#0a101f] flex flex-col items-center justify-center p-6 text-[#3a4766] dark:text-[#c3cadb]">
         <h1 className="sr-only">
           Live Board Paper Editor &amp; Word/PDF Print Studio
         </h1>
@@ -1616,8 +1616,8 @@ export default function PaperEditorPage() {
   // LOCKED SCREEN: Shown when user is not logged in (Subscription mode only)
   if (paywallEnabled && authChecked && !clientUser) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-blue-600/20 via-indigo-600/20 to-teal-500/15 blur-3xl pointer-events-none rounded-full" />
+      <div className="min-h-screen bg-[#0e1527] flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-blue-600/20 via-indigo-600/20 to-blue-500/15 blur-3xl pointer-events-none rounded-full" />
 
         <div className="relative max-w-lg w-full bg-slate-900/95 backdrop-blur-xl border border-blue-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
           <div className="relative mx-auto w-20 h-20">
@@ -1690,7 +1690,7 @@ export default function PaperEditorPage() {
   // LOCKED PAYWALL SCREEN: Shown when user is logged in on a non-trial FREE account
   if (paywallEnabled && clientUser && !isPaidSubscriber(clientUser) && !isTrialSubscriber(clientUser)) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
+      <div className="min-h-screen bg-[#0e1527] flex flex-col items-center justify-center p-4 sm:p-6 text-white relative overflow-hidden font-sans">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-amber-500/15 via-rose-500/15 to-indigo-500/20 blur-3xl pointer-events-none rounded-full" />
 
         <div className="relative max-w-2xl w-full bg-slate-900/95 backdrop-blur-2xl border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
@@ -1747,7 +1747,7 @@ export default function PaperEditorPage() {
               </div>
               <Link
                 href="/pricing?plan=monthly"
-                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
+                className="mt-5 w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 text-center flex items-center justify-center gap-2"
               >
                 <Crown className="w-4 h-4 fill-black" />
                 <span>All Papers (Rs. 1,000)</span>
@@ -1806,7 +1806,7 @@ export default function PaperEditorPage() {
   return (
     <div
       onClick={() => setActiveDropdown(null)}
-      className={`min-h-screen bg-slate-50 print:bg-white text-slate-900 font-sans pb-24 print:pb-0 selection:bg-emerald-600 selection:text-white ${
+      className={`min-h-screen bg-[#f4f6fb] dark:bg-[#0e1527] print:bg-white text-[#13213f] dark:text-[#e8ecf5] font-sans pb-24 print:pb-0 selection:bg-emerald-600 selection:text-white ${
         entireContentBold ? "font-bold" : ""
       }`}
     >
@@ -2218,7 +2218,7 @@ export default function PaperEditorPage() {
                 }}
                 className={`h-8 px-2.5 rounded-lg font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer border ${
                   !languageCoverage.isCompleteBilingual
-                    ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white border-emerald-400/60 shadow-sm"
+                    ? "bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white border-emerald-400/60 shadow-sm"
                     : "bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-300 border-l-4 border-l-emerald-600"
                 }`}
                 title="Convert Paper Between English and Urdu using AI"
@@ -2280,7 +2280,7 @@ export default function PaperEditorPage() {
                       type="button"
                       disabled={isAiTranslating}
                       onClick={() => handleAiConvertLanguage("auto_both", "Bilingual", false)}
-                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center justify-between shadow-sm transition-all cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-xs flex items-center justify-between shadow-sm transition-all cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5" />
@@ -5102,7 +5102,7 @@ export default function PaperEditorPage() {
                   type="button"
                   disabled={isAiTranslating}
                   onClick={() => handleAiConvertLanguage("auto_both", "Bilingual", false)}
-                  className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-[11px] flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-[11px] flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
                   title="Ensure all questions have both English and Urdu (Nastaliq) versions"
                 >
                   {isAiTranslating ? (
@@ -5122,7 +5122,7 @@ export default function PaperEditorPage() {
 
             {/* Smart AI Missing Language / Single-Medium Detection Banner (Hidden in Print) */}
             {(!languageCoverage.isCompleteBilingual || languageMode !== "Bilingual") && !translationBannerDismissed && (
-              <div className="no-print mb-4 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 text-white border border-emerald-500/30 shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+              <div className="no-print mb-4 p-3 sm:p-3.5 rounded-2xl bg-[#12224a] dark:bg-[#1b2950] text-white border border-emerald-500/30 shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Languages className="w-5 h-5 text-emerald-300" />
@@ -5175,7 +5175,7 @@ export default function PaperEditorPage() {
                     type="button"
                     disabled={isAiTranslating}
                     onClick={() => handleAiConvertLanguage("auto_both", "Bilingual", false)}
-                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isAiTranslating ? (
                       <>

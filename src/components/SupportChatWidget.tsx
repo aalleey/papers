@@ -486,9 +486,9 @@ export function SupportChatWidget() {
       >
         {/* Chat Window */}
         {isOpen && (
-          <div className="pointer-events-auto mb-3 w-[calc(100vw-1.5rem)] max-w-[400px] max-h-[82vh] flex flex-col rounded-3xl bg-white/98 backdrop-blur-2xl border border-slate-200/90 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="pointer-events-auto mb-3 w-[calc(100vw-1.5rem)] max-w-[400px] max-h-[82vh] flex flex-col rounded-3xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] shadow-[0_24px_60px_-12px_rgba(19,33,63,0.35)] overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
             {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+            <div className="bg-[#2350c8] dark:bg-[#12224a] px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                   <MessageCircle className="w-5 h-5 text-white" />
@@ -500,7 +500,7 @@ export function SupportChatWidget() {
                     </h3>
                     <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
                   </div>
-                  <p className="text-[11px] text-emerald-100 truncate">
+                  <p className="text-[11px] text-[#d5e0fa] truncate">
                     {loggedUser
                       ? `Linked to ${loggedUser.fullName}`
                       : `Account Support & WhatsApp (${OFFICIAL_WHATSAPP})`}
@@ -532,7 +532,7 @@ export function SupportChatWidget() {
 
             {/* Linked User Account Identity Bar (when signed in) */}
             {loggedUser && (
-              <div className="px-3.5 py-2 bg-slate-900 text-white flex items-center justify-between gap-2 text-[11px] shrink-0">
+              <div className="px-3.5 py-2 bg-[#12224a] text-white flex items-center justify-between gap-2 text-[11px] shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-5 h-5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-[10px] shrink-0">
                     {loggedUser.fullName.charAt(0).toUpperCase()}
@@ -556,7 +556,7 @@ export function SupportChatWidget() {
             )}
 
             {/* Instant WhatsApp Support Strip (03473576122) */}
-            <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 via-teal-50/80 to-emerald-50 border-b border-emerald-200/80 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-3.5 py-2.5 bg-[#e9eefc] dark:bg-[#1a2852] border-b border-[#dfe4ed] dark:border-[#2a3450] flex items-center justify-between gap-2 shrink-0">
               <div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
                   <PhoneCall className="w-3 h-3 text-emerald-600 shrink-0" />
@@ -600,7 +600,7 @@ export function SupportChatWidget() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-slate-50/80 min-h-[250px] max-h-[390px]">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-[#f4f6fb] dark:bg-[#0e1527] min-h-[250px] max-h-[390px]">
               {loading && !loggedUser && !conversation ? (
                 <div className="py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
                   <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
@@ -611,7 +611,7 @@ export function SupportChatWidget() {
               ) : !loggedUser ? (
                 /* Login-gated prompt when user is not signed in */
                 <div className="py-4 px-2 space-y-4 text-center">
-                  <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-[#2350c8] text-white flex items-center justify-center shadow-md shadow-[#2350c8]/25">
                     <Lock className="w-5 h-5" />
                   </div>
 
@@ -631,7 +631,7 @@ export function SupportChatWidget() {
                       type="button"
                       onClick={() => setAuthModalOpen(true)}
                       id="btn-support-chat-signin"
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
                       <span>Sign In to Start Chat</span>
@@ -783,7 +783,7 @@ export function SupportChatWidget() {
                         <div
                           className={`px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed max-w-[85%] whitespace-pre-wrap break-words shadow-2xs ${
                             isUser
-                              ? "bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-br-sm"
+                              ? "bg-[#2350c8] text-white rounded-br-sm"
                               : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
                           }`}
                         >
@@ -818,7 +818,7 @@ export function SupportChatWidget() {
             {loggedUser && (
               <form
                 onSubmit={handleSend}
-                className="p-3 bg-white border-t border-slate-200/80 space-y-2 shrink-0"
+                className="p-3 bg-white dark:bg-[#151e35] border-t border-[#dfe4ed] dark:border-[#2a3450] space-y-2 shrink-0"
               >
                 {errorMsg && (
                   <p className="text-[11px] font-bold text-rose-600 px-1">
@@ -841,12 +841,12 @@ export function SupportChatWidget() {
                         ? "Type your question or message here..."
                         : "Reply to PaperWala Support..."
                     }
-                    className="flex-1 resize-none px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                    className="flex-1 resize-none px-3 py-2 rounded-xl bg-[#f4f6fb] dark:bg-[#0a101f] border border-[#dfe4ed] dark:border-[#2a3450] text-xs font-medium text-[#13213f] dark:text-[#e8ecf5] placeholder:text-[#66708a] focus:outline-none focus:ring-2 focus:ring-[#2350c8] focus:bg-white"
                   />
                   <button
                     type="submit"
                     disabled={sending || !draft.trim()}
-                    className="px-3.5 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-45 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#2350c8] hover:bg-[#1a3c9c] disabled:opacity-45 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-[0_10px_26px_rgba(35,80,200,0.38)] transition-all cursor-pointer shrink-0"
                     aria-label="Send message"
                   >
                     {sending ? (
@@ -865,6 +865,28 @@ export function SupportChatWidget() {
         )}
 
         {/* Floating Toggle Button */}
+        <button
+          type="button"
+          onClick={() => {
+            const next = !isOpen;
+            setIsOpen(next);
+            if (next) fetchChat(true);
+          }}
+          aria-label={isOpen ? "Close Support Chat" : "Open Support Chat"}
+          className="pointer-events-auto relative inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-bold text-[13.5px] border border-white/20 shadow-[0_10px_26px_rgba(35,80,200,0.38)] transition-colors cursor-pointer"
+        >
+          {isOpen ? (
+            <X className="w-4 h-4" />
+          ) : (
+            <MessageCircle className="w-4 h-4" />
+          )}
+          <span className="hidden sm:inline">{isOpen ? "Close" : "Support"}</span>
+          {!isOpen && unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b4321f] text-white text-[10px] font-black flex items-center justify-center border border-white">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* Inline Sign-In Modal triggered directly from Support Chat */}

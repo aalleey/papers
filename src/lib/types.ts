@@ -150,6 +150,26 @@ export interface PaymentSubmission {
 
 export type AccessScopeMode = "all" | "classes" | "subjects";
 
+export type TestSeriesTypeId =
+  | "chapter_wise"
+  | "two_chapters"
+  | "quarter_book"
+  | "half_book"
+  | "full_book"
+  | "custom_builder"
+  | "mcq_bank"
+  | "schedule_builder";
+
+export interface TestSeriesPermissions {
+  enabled: boolean;
+  allClasses?: boolean;
+  allowedClasses: ("class-9" | "class-10" | "1st-year" | "2nd-year")[];
+  allowedSubjectKeys?: string[];
+  allowedSeriesTypes: TestSeriesTypeId[];
+  canExportWord?: boolean;
+  canCustomBranding?: boolean;
+}
+
 export interface SubscriptionInfo {
   planId: SubscriptionPlanId;
   planName: string;
@@ -169,6 +189,8 @@ export interface SubscriptionInfo {
   maxQuestionsPerPaper: number;
   /** User-defined paper generation template (persisted inside the subscription JSON). */
   paperTemplate?: UserPaperTemplate | null;
+  /** Fine-grained per-user access control for the /test-series portal. */
+  testSeriesAccess?: TestSeriesPermissions;
   /** Strictly enforces one active device session per account. */
   activeSessionToken?: string | null;
   /** ISO timestamp of the user's last recorded activity for 10-minute inactivity auto-logout. */

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 
 export type AppTheme = "light" | "amoled";
 
@@ -17,6 +17,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 const STORAGE_KEY = "pw-theme";
+const THEME_CHANGE_EVENT = "pw-theme-change";
 
 function applyThemeToDocument(next: AppTheme) {
   if (typeof document === "undefined") return;
@@ -32,7 +33,7 @@ function applyThemeToDocument(next: AppTheme) {
     root.style.colorScheme = "light";
   }
 
-  const themeColor = isAmoled ? "#000000" : "#059669";
+  const themeColor = isAmoled ? "#0e1527" : "#2350c8";
   const metas = document.querySelectorAll('meta[name="theme-color"]');
   if (metas.length > 0) {
     metas.forEach((meta) => {
@@ -47,42 +48,56 @@ function applyThemeToDocument(next: AppTheme) {
   }
 }
 
+function subscribeTheme(callback: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) callback();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot(): AppTheme {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "amoled" ? "amoled" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getThemeServerSnapshot(): AppTheme {
+  return "light";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>("light");
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY) as AppTheme | null;
-      const initial: AppTheme = saved === "amoled" ? "amoled" : "light";
-      setThemeState(initial);
-      applyThemeToDocument(initial);
-    } catch {
-      // ignore storage errors
-    }
+    applyThemeToDocument(theme);
+  }, [theme]);
 
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY) return;
-      const next: AppTheme = event.newValue === "amoled" ? "amoled" : "light";
-      setThemeState(next);
-      applyThemeToDocument(next);
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
-
-  const setTheme = (next: AppTheme) => {
-    setThemeState(next);
+  const setTheme = useCallback((next: AppTheme) => {
     applyThemeToDocument(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // ignore storage errors
     }
-  };
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    }
+  }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(theme === "amoled" ? "light" : "amoled");
-  };
+  }, [theme, setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

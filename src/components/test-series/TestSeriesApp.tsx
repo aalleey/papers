@@ -19,7 +19,11 @@ import type {
   TestSeriesSubject,
   TestSeriesTheme,
 } from "@/lib/test-series/types";
+import type { ClientUser } from "@/lib/types";
+import { fetchClientMe, invalidateClientMeCache } from "@/lib/client-auth-cache";
+import { resolveTestSeriesAccess } from "@/lib/test-series/permissions";
 import { TopPromoAndHeader } from "@/components/test-series/TopPromoAndHeader";
+import { TestSeriesAuthView } from "@/components/test-series/TestSeriesAuthView";
 import { DashboardView } from "@/components/test-series/DashboardView";
 import { ClassHubView } from "@/components/test-series/ClassHubView";
 import { SubjectHubView } from "@/components/test-series/SubjectHubView";
@@ -35,10 +39,20 @@ const RECENT_STORAGE_KEY = "ts-recent-tests";
 
 const CLASS_IDS: TestSeriesClassId[] = ["class-9", "class-10", "1st-year", "2nd-year"];
 
-function parseHashToRoute(rawHash: string, subjects: TestSeriesSubject[]): TestSeriesRoute {
+type AppRoute = Omit<TestSeriesRoute, "view"> & {
+  view: TestSeriesRoute["view"] | "login" | "signup";
+};
+
+function parseHashToRoute(rawHash: string, subjects: TestSeriesSubject[]): AppRoute {
   const clean = rawHash.replace(/^#/, "").trim().toLowerCase();
   if (!clean || clean === "dashboard") {
     return { view: "dashboard" };
+  }
+  if (clean === "login") {
+    return { view: "login" };
+  }
+  if (clean === "signup" || clean === "register") {
+    return { view: "signup" };
   }
   if (clean === "plans" || clean === "pricing") {
     return { view: "plans" };
@@ -98,6 +112,56 @@ export function TestSeriesApp() {
   const [recentTests, setRecentTests] = useState<TestSeriesRecentItem[]>([]);
   const [activePaper, setActivePaper] = useState<TestSeriesPaperData | null>(null);
   const [previousHash, setPreviousHash] = useState<string>("dashboard");
+  const [client, setClient] = useState<ClientUser | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Load PaperWala client session & listen for auth changes
+  useEffect(() => {
+    let cancelled = false;
+    const loadSession = async () => {
+      try {
+        const data = await fetchClientMe();
+        if (!cancelled) {
+          setClient(data.client ?? null);
+          setIsAdmin(Boolean((data as { isAdmin?: boolean }).isAdmin));
+        }
+      } catch {
+        if (!cancelled) {
+          setClient(null);
+          setIsAdmin(false);
+        }
+      }
+    };
+    loadSession();
+    const onAuthChanged = () => {
+      invalidateClientMeCache();
+      loadSession();
+    };
+    window.addEventListener("pw-auth-changed", onAuthChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pw-auth-changed", onAuthChanged);
+    };
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/client/logout", { method: "POST" });
+    } catch {
+      // ignore
+    }
+    invalidateClientMeCache();
+    setClient(null);
+    setIsAdmin(false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("pw-auth-changed"));
+    }
+  }, []);
+
+  const access = useMemo(
+    () => resolveTestSeriesAccess(client, isAdmin),
+    [client, isAdmin]
+  );
 
   // Load persisted theme + recent tests + initial hash
   useEffect(() => {
@@ -238,6 +302,10 @@ export function TestSeriesApp() {
 
     if (route.view === "plans") {
       items.push({ label: "Plans & Pricing" });
+    } else if (route.view === "login") {
+      items.push({ label: "Log in" });
+    } else if (route.view === "signup") {
+      items.push({ label: "Sign up" });
     } else if (route.view === "class-hub") {
       items.push({ label: activeClassInfo.label });
     } else if (route.view === "class-schedule") {
@@ -281,6 +349,9 @@ export function TestSeriesApp() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onNavigate={navigate}
+        client={client}
+        access={access}
+        onLogout={handleLogout}
       />
 
       <main className="ts-container">
@@ -331,8 +402,19 @@ export function TestSeriesApp() {
           <DashboardView
             classes={classes}
             recentTests={recentTests}
+            client={client}
+            access={access}
             onNavigate={navigate}
             onOpenRecentPaper={handleOpenPaper}
+          />
+        )}
+
+        {(route.view === "login" || route.view === "signup") && (
+          <TestSeriesAuthView
+            mode={route.view}
+            onSwitchMode={(nextMode) => navigate(nextMode)}
+            onAuthSuccess={(nextClient) => setClient(nextClient)}
+            onNavigate={navigate}
           />
         )}
 
@@ -340,7 +422,9 @@ export function TestSeriesApp() {
           <ClassHubView
             classInfo={activeClassInfo}
             subjects={activeClassSubjects}
+            access={access}
             onNavigate={navigate}
+            onOpenPlans={() => navigate("plans")}
           />
         )}
 
@@ -348,6 +432,7 @@ export function TestSeriesApp() {
           <ScheduleBuilderView
             classInfo={activeClassInfo}
             subjects={activeClassSubjects}
+            access={access}
             onOpenPlans={() => navigate("plans")}
             onBack={() => navigate(activeClassInfo.id)}
           />
@@ -359,6 +444,7 @@ export function TestSeriesApp() {
             classInfo={activeClassInfo}
             subject={activeSubject}
             initialTab={route.initialTab}
+            access={access}
             onNavigate={navigate}
             onOpenPaper={handleOpenPaper}
             onOpenPlans={() => navigate("plans")}
@@ -369,6 +455,7 @@ export function TestSeriesApp() {
           <CustomTestBuilderView
             classInfo={activeClassInfo}
             subject={activeSubject}
+            access={access}
             onOpenPaper={handleOpenPaper}
             onOpenPlans={() => navigate("plans")}
             onBack={() => navigate(activeSubject.key)}
@@ -379,6 +466,7 @@ export function TestSeriesApp() {
           <McqBankView
             classInfo={activeClassInfo}
             subject={activeSubject}
+            access={access}
             onOpenPaper={handleOpenPaper}
             onOpenPlans={() => navigate("plans")}
             onBack={() => navigate(activeSubject.key)}
@@ -388,6 +476,8 @@ export function TestSeriesApp() {
         {route.view === "paper" && (
           <PaperViewerView
             paper={activePaper}
+            client={client}
+            access={access}
             onOpenPlans={() => navigate("plans")}
             onBack={() => navigate(breadcrumb.backHash)}
           />

@@ -13,6 +13,8 @@ import {
   Lock,
   Sparkles,
 } from "lucide-react";
+import type { TestSeriesTypeId } from "@/lib/types";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type {
   QuestionsApiResponse,
   TestSeriesClassInfo,
@@ -25,6 +27,7 @@ export interface SubjectHubViewProps {
   classInfo: TestSeriesClassInfo;
   subject: TestSeriesSubject;
   initialTab?: "tests" | "syllabus";
+  access: ResolvedTestSeriesAccess;
   onNavigate: (hash: string) => void;
   onOpenPaper: (paper: TestSeriesPaperData) => void;
   onOpenPlans: () => void;
@@ -34,6 +37,7 @@ export function SubjectHubView({
   classInfo,
   subject,
   initialTab = "tests",
+  access,
   onNavigate,
   onOpenPaper,
   onOpenPlans,
@@ -134,7 +138,9 @@ export function SubjectHubView({
     chapterPairs.push({
       label: c2 ? `Chapters ${c1.number} & ${c2.number}` : `Chapter ${c1.number}`,
       chapters: nums,
-      isFree: c1.isFree && (!c2 || c2.isFree),
+      isFree: nums.every((n) =>
+        access.canAccessChapter(classInfo.id, subject.key, n, "two_chapters")
+      ),
     });
   }
 
@@ -259,13 +265,19 @@ export function SubjectHubView({
                 {subject.chapters.map((ch) => {
                   const key = `ch-${ch.number}`;
                   const isLoading = loadingKey === key;
+                  const canOpen = access.canAccessChapter(
+                    classInfo.id,
+                    subject.key,
+                    ch.number,
+                    "chapter_wise"
+                  );
                   return (
                     <button
                       key={ch.id}
                       type="button"
                       disabled={isLoading}
                       onClick={() => {
-                        if (!ch.isFree) {
+                        if (!canOpen) {
                           onOpenPlans();
                           return;
                         }
@@ -284,8 +296,10 @@ export function SubjectHubView({
                         <span className="text-xs font-black" style={{ color: "var(--ts-accent)" }}>
                           Chapter {ch.number}
                         </span>
-                        {ch.isFree ? (
-                          <span className="ts-badge ts-badge-free">Free</span>
+                        {canOpen ? (
+                          <span className="ts-badge ts-badge-free">
+                            {access.isPro && !ch.isFree ? "Unlocked" : "Free"}
+                          </span>
                         ) : (
                           <span className="ts-badge ts-badge-pro">
                             <Lock className="w-3 h-3" />
@@ -370,46 +384,82 @@ export function SubjectHubView({
 
             {/* 3. Quarter Book, Half Book & Full Book */}
             <div className="ts-grid-3">
-              {[
-                {
-                  title: "Quarter book",
-                  desc: "4 quarterly tests covering 25% syllabus each with board pairing.",
-                  badge: "4 Tests • Pro",
-                },
-                {
-                  title: "Half book",
-                  desc: "First half & second half book exams (50% syllabus each).",
-                  badge: "2 Tests • Pro",
-                },
-                {
-                  title: "Full book",
-                  desc: "Complete annual board-pattern model papers with OMR & Key.",
-                  badge: "Full Marks • Pro",
-                },
-              ].map((tier) => (
-                <button
-                  key={tier.title}
-                  type="button"
-                  onClick={onOpenPlans}
-                  className="ts-card ts-card-interactive text-left flex flex-col justify-between gap-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-black" style={{ color: "var(--ts-ink)" }}>
-                      {tier.title}
-                    </span>
-                    <span className="ts-badge ts-badge-pro">
-                      <Crown className="w-3 h-3" />
-                      <span>Pro</span>
-                    </span>
-                  </div>
-                  <p className="text-xs m-0" style={{ color: "var(--ts-muted)" }}>
-                    {tier.desc}
-                  </p>
-                  <div className="text-[11px] font-bold" style={{ color: "var(--ts-accent)" }}>
-                    {tier.badge} &rarr;
-                  </div>
-                </button>
-              ))}
+              {(
+                [
+                  {
+                    seriesType: "quarter_book" as TestSeriesTypeId,
+                    title: "Quarter book",
+                    desc: "4 quarterly tests covering 25% syllabus each with board pairing.",
+                    badge: "4 Tests • Pro",
+                    chapters: subject.chapters.slice(0, Math.max(1, Math.ceil(subject.chapters.length / 4))).map((c) => c.number),
+                    counts: { mcq: 12, short: 8, long: 2 },
+                  },
+                  {
+                    seriesType: "half_book" as TestSeriesTypeId,
+                    title: "Half book",
+                    desc: "First half & second half book exams (50% syllabus each).",
+                    badge: "2 Tests • Pro",
+                    chapters: subject.chapters.slice(0, Math.max(1, Math.ceil(subject.chapters.length / 2))).map((c) => c.number),
+                    counts: { mcq: 15, short: 10, long: 3 },
+                  },
+                  {
+                    seriesType: "full_book" as TestSeriesTypeId,
+                    title: "Full book",
+                    desc: "Complete annual board-pattern model papers with OMR & Key.",
+                    badge: "Full Marks • Pro",
+                    chapters: subject.chapters.map((c) => c.number),
+                    counts: { mcq: 15, short: 12, long: 3 },
+                  },
+                ] as const
+              ).map((tier) => {
+                const canOpenTier = access.canAccessSeriesType(
+                  classInfo.id,
+                  subject.key,
+                  tier.seriesType
+                );
+                return (
+                  <button
+                    key={tier.title}
+                    type="button"
+                    disabled={loadingKey === tier.seriesType}
+                    onClick={() => {
+                      if (!canOpenTier) {
+                        onOpenPlans();
+                        return;
+                      }
+                      launchFreeTest(
+                        tier.seriesType,
+                        `${subject.name} — ${tier.title} Exam`,
+                        subject.urduName,
+                        tier.title,
+                        tier.chapters,
+                        tier.counts
+                      );
+                    }}
+                    className="ts-card ts-card-interactive text-left flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-black" style={{ color: "var(--ts-ink)" }}>
+                        {tier.title}
+                      </span>
+                      {canOpenTier ? (
+                        <span className="ts-badge ts-badge-free">Unlocked</span>
+                      ) : (
+                        <span className="ts-badge ts-badge-pro">
+                          <Crown className="w-3 h-3" />
+                          <span>Pro</span>
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs m-0" style={{ color: "var(--ts-muted)" }}>
+                      {tier.desc}
+                    </p>
+                    <div className="text-[11px] font-bold" style={{ color: "var(--ts-accent)" }}>
+                      {canOpenTier ? `Generate ${tier.title} →` : `${tier.badge} →`}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
         </div>

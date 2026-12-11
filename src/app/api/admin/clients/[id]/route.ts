@@ -8,6 +8,7 @@ import {
   SubscriptionPlanId,
 } from "@/lib/types";
 import { sendWelcomeEmail } from "@/lib/email";
+import { sanitizeTestSeriesPermissions } from "@/lib/test-series/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -180,6 +181,11 @@ export async function PUT(
         (targetSub.allowedSubjectIds && targetSub.allowedSubjectIds.length > 0)
       ) {
         targetSub.canAccessAllClasses = false;
+      }
+      if (permissions.testSeriesAccess !== undefined) {
+        targetSub.testSeriesAccess = sanitizeTestSeriesPermissions(
+          permissions.testSeriesAccess
+        );
       }
     }
 

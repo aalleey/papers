@@ -23,7 +23,6 @@ import {
   Crown,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { ClassItem, Course, Subject } from "@/lib/types";
 import { captureAttributionFromWindow, getStoredAttribution } from "@/lib/attribution";
 import { invalidateClientMeCache } from "@/lib/client-auth-cache";
@@ -260,41 +259,23 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-gradient-to-br from-slate-100 via-emerald-50/40 to-cyan-50/50 flex flex-col justify-center py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8 selection:bg-emerald-500 selection:text-white">
-      {/* Ambient iOS Liquid Refraction Orbs */}
-      <div
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[320px] sm:w-[620px] h-[240px] sm:h-[360px] rounded-full bg-gradient-to-tr from-emerald-400/25 via-teal-300/25 to-cyan-400/25 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-10 left-1/5 w-56 sm:w-80 h-56 sm:h-80 rounded-full bg-emerald-300/20 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute top-1/3 right-1/5 w-48 sm:w-72 h-48 sm:h-72 rounded-full bg-cyan-300/20 blur-3xl"
-        aria-hidden="true"
-      />
-
-      {/* Top Floating Liquid Glass Navbar Pill */}
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#f4f6fb] dark:bg-[#0e1527] text-[#13213f] dark:text-[#e8ecf5] flex flex-col justify-center py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8 selection:bg-[#2350c8] selection:text-white">
+      {/* Top Segmented Tab Track */}
       <div className="relative z-10 w-full max-w-md mx-auto mb-4 sm:mb-5 flex justify-center">
-        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl w-full max-w-[320px] sm:w-auto sm:max-w-none bg-white/45 backdrop-blur-2xl saturate-200 border border-white/85 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.12),0_3px_0_0_rgba(203,213,225,0.6),inset_0_2px_1px_rgba(255,255,255,0.95)]">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl w-full max-w-[320px] sm:w-auto sm:max-w-none bg-[#e3e8f0] dark:bg-[#0a101f] border border-[#dfe4ed] dark:border-[#2a3450]">
           <Link
             href="/login"
-            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-white/60 font-bold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+            className="px-4 py-2 sm:py-1.5 rounded-[9px] text-[#3a4766] dark:text-[#c3cadb] hover:text-[#13213f] dark:hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
-            <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <Lock className="w-3.5 h-3.5 text-[#2350c8] dark:text-[#a8c0ff] shrink-0" />
             <span>Sign In</span>
           </Link>
           <Link
             href="/register"
-            className="relative overflow-hidden px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl bg-gradient-to-b from-emerald-400/95 via-emerald-500/95 to-teal-600/95 border border-emerald-300/90 text-white font-extrabold text-xs shadow-[0_3px_0_0_#065f46,0_6px_14px_-2px_rgba(16,185,129,0.35),inset_0_2px_1px_rgba(255,255,255,0.75)] flex items-center justify-center gap-1.5 whitespace-nowrap"
+            className="px-4 py-2 sm:py-1.5 rounded-[9px] bg-white dark:bg-[#151e35] text-[#2350c8] dark:text-[#a8c0ff] font-extrabold text-xs shadow-[0_2px_6px_rgba(19,33,63,0.08)] flex items-center justify-center gap-1.5 whitespace-nowrap"
           >
-            <span
-              className="pointer-events-none absolute inset-x-1 top-0.5 h-2 rounded-t-full bg-gradient-to-b from-white/55 to-transparent"
-              aria-hidden="true"
-            />
-            <Sparkles className="w-3.5 h-3.5 text-white relative z-10 shrink-0" />
-            <span className="relative z-10">Register</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Register</span>
           </Link>
         </div>
       </div>
@@ -306,12 +287,12 @@ export default function RegisterPage() {
           <BrandLogo size="lg" subtitle="Pakistan's #1 Exam Paper Generator" className="hidden sm:inline-flex" />
         </div>
 
-        {/* Multi-step Progress Indicator in Liquid Glass Capsule */}
+        {/* Multi-step Progress Indicator */}
         <div className="pt-2 sm:pt-3 flex items-center justify-center">
           {selectedPlan === "trial" || isAdsFreeMode ? (
-            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] max-w-full">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] max-w-full">
               <div className="flex items-center gap-1.5">
-                <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-black bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-black bg-[#2350c8] text-white">
                   1
                 </div>
                 <span className="text-[11px] sm:text-xs font-bold text-slate-900">
@@ -322,7 +303,7 @@ export default function RegisterPage() {
               <div className="w-3 sm:w-6 h-0.5 bg-emerald-300/80 rounded-full shrink-0" />
 
               <div className="flex items-center gap-1.5">
-                <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full bg-white/80 border border-emerald-200 text-emerald-700 flex items-center justify-center text-[11px] sm:text-xs font-black">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full bg-white border border-[#dfe4ed] text-[#2350c8] flex items-center justify-center text-[11px] sm:text-xs font-black">
                   2
                 </div>
                 <span className="text-[11px] sm:text-xs font-bold text-emerald-800">
@@ -331,12 +312,12 @@ export default function RegisterPage() {
               </div>
             </div>
           ) : (
-            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-white/45 backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] max-w-full">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1.5 px-3 sm:px-4 py-2 rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] max-w-full">
               <div className="flex items-center gap-1.5">
                 <div
                   className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-black transition-all ${
                     step === "register"
-                      ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)]"
+                      ? "bg-[#2350c8] text-white"
                       : "bg-emerald-100 text-emerald-700"
                   }`}
                 >
@@ -353,8 +334,8 @@ export default function RegisterPage() {
                 <div
                   className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-black transition-all ${
                     step === "payment"
-                      ? "bg-gradient-to-b from-emerald-400 to-teal-600 text-white shadow-[0_2px_0_0_#065f46,inset_0_1px_1px_rgba(255,255,255,0.7)] ring-2 ring-emerald-500/30"
-                      : "bg-white/80 text-slate-500 border border-slate-200"
+                      ? "bg-[#2350c8] text-white ring-2 ring-emerald-500/30"
+                      : "bg-white text-slate-500 border border-[#dfe4ed]"
                   }`}
                 >
                   2
@@ -384,7 +365,7 @@ export default function RegisterPage() {
           step === "payment" ? "max-w-lg" : "max-w-md"
         }`}
       >
-        <GlassCard className="p-5 sm:p-8 rounded-3xl border border-white/90 dark:border-white/15 space-y-5 sm:space-y-6">
+        <div className="p-5 sm:p-8 rounded-2xl bg-white dark:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] border-t-4 border-t-[#12224a] dark:border-t-[#5179ea] shadow-[0_2px_10px_rgba(19,33,63,0.04)] space-y-5 sm:space-y-6">
 
           {error && (
             <div className="relative p-3.5 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-300/80 text-rose-800 text-xs font-semibold flex items-start gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
@@ -397,7 +378,7 @@ export default function RegisterPage() {
           {step === "register" && (
             <>
               <div className="relative">
-                <h2 className="text-xl font-black text-slate-900 tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">
                   {isAdsFreeMode
                     ? "Create Your Free Educator Account"
                     : selectedPlan === "trial"
@@ -413,7 +394,7 @@ export default function RegisterPage() {
                 </p>
               </div>
 
-              {/* Liquid Glass Plan Picker */}
+              {/* Plan Picker */}
               {isAdsFreeMode ? (
                 <div className="relative p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 shadow-2xs space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
@@ -421,7 +402,7 @@ export default function RegisterPage() {
                       <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>100% Free Unlimited Paper Maker</span>
                     </span>
-                    <span className="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                    <span className="bg-[#0b7a55] text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
                       Rs. 0 • Unlocked
                     </span>
                   </div>
@@ -430,7 +411,7 @@ export default function RegisterPage() {
                   </p>
                 </div>
               ) : (
-                <div className="relative p-3.5 rounded-2xl bg-slate-900/[0.04] backdrop-blur-xl border border-white/80 shadow-[inset_0_2px_5px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.9)] space-y-2.5">
+                <div className="relative p-3.5 rounded-2xl bg-[#f4f6fb] dark:bg-[#0e1527] border border-[#dfe4ed] dark:border-[#2a3450] space-y-2.5">
                 <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
                   Choose How to Start:
                 </label>
@@ -444,8 +425,8 @@ export default function RegisterPage() {
                   }}
                   className={`relative w-full overflow-hidden p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                     selectedPlan === "trial"
-                      ? "border-emerald-500 bg-gradient-to-r from-emerald-50/95 via-white to-teal-50/90 dark:bg-none dark:bg-emerald-950/40 ring-2 ring-emerald-500/25 shadow-[0_4px_0_0_#34d399,0_8px_16px_-4px_rgba(16,185,129,0.22),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
-                      : "border-white/80 bg-white/55 text-slate-600 hover:bg-white/85 shadow-[0_2px_0_0_#cbd5e1]"
+                      ? "border-[#2350c8] bg-[#e9eefc] dark:bg-[#1a2852] ring-2 ring-emerald-500/25 -translate-y-0.5"
+                      : "border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] text-slate-600 hover:border-[#2350c8] "
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -453,7 +434,7 @@ export default function RegisterPage() {
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <span>Free Demo Trial (1 Free Paper)</span>
                     </span>
-                    <span className="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                    <span className="bg-[#0b7a55] text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
                       Rs. 0 • Instant
                     </span>
                   </div>
@@ -477,8 +458,8 @@ export default function RegisterPage() {
                     }}
                     className={`relative overflow-hidden p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                       selectedPlan === "per_subject"
-                        ? "border-indigo-400 bg-gradient-to-b from-white/95 to-indigo-50/80 dark:bg-none dark:bg-indigo-950/40 ring-2 ring-indigo-500/20 shadow-[0_4px_0_0_#a5b4fc,0_8px_16px_-4px_rgba(79,70,229,0.2),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
-                        : "border-white/80 bg-white/50 text-slate-600 hover:bg-white/80 shadow-[0_2px_0_0_#cbd5e1]"
+                        ? "border-[#2350c8] bg-[#e9eefc] dark:bg-[#1a2852] ring-2 ring-indigo-500/20 -translate-y-0.5"
+                        : "border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] text-slate-600 hover:border-[#2350c8] "
                     }`}
                   >
                     <span className="flex items-center gap-1 font-black text-xs text-slate-900 relative z-10">
@@ -498,8 +479,8 @@ export default function RegisterPage() {
                     }}
                     className={`relative p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                       selectedPlan === "monthly"
-                        ? "border-emerald-400 bg-gradient-to-b from-white/95 to-emerald-50/80 dark:bg-none dark:bg-emerald-950/40 ring-2 ring-emerald-500/20 shadow-[0_4px_0_0_#6ee7b7,0_8px_16px_-4px_rgba(16,185,129,0.2),inset_0_1px_0_#ffffff] dark:shadow-none -translate-y-0.5"
-                        : "border-white/80 bg-white/50 text-slate-600 hover:bg-white/80 shadow-[0_2px_0_0_#cbd5e1]"
+                        ? "border-[#2350c8] bg-[#e9eefc] dark:bg-[#1a2852] ring-2 ring-emerald-500/20 -translate-y-0.5"
+                        : "border-[#dfe4ed] dark:border-[#2a3450] bg-white dark:bg-[#151e35] text-slate-600 hover:border-[#2350c8] "
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -507,7 +488,7 @@ export default function RegisterPage() {
                         <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                         <span>All Papers</span>
                       </span>
-                      <span className="bg-gradient-to-b from-emerald-500 to-teal-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase whitespace-nowrap">
+                      <span className="bg-[#a87416] text-white text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase whitespace-nowrap">
                         All Subjects
                       </span>
                     </div>
@@ -521,7 +502,7 @@ export default function RegisterPage() {
                   <div className="pt-2 border-t border-slate-200/70 space-y-2">
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
                       <span>Choose Subject(s):</span>
-                      <span className="text-indigo-700 font-black">
+                      <span className="text-[#2350c8] dark:text-[#a8c0ff] font-black">
                         {selectedSubjectIds.length} Selected &bull; Rs. {computedAmountNum.toLocaleString("en-US")}
                       </span>
                     </div>
@@ -555,7 +536,7 @@ export default function RegisterPage() {
 
               <form onSubmit={handleRegister} className="relative space-y-4 text-xs sm:text-sm">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
                     Your Full Name <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -567,13 +548,13 @@ export default function RegisterPage() {
                       placeholder="e.g. Sir Tariq Mehmood"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none focus:ring-3 focus:ring-[#2350c8]/15 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
                     Mobile / WhatsApp or Email <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -585,7 +566,7 @@ export default function RegisterPage() {
                       placeholder="0300-1234567 or teacher@school.com"
                       value={emailOrPhone}
                       onChange={(e) => setEmailOrPhone(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none focus:ring-3 focus:ring-[#2350c8]/15 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm transition-all"
                     />
                   </div>
                   <span className="text-[11px] sm:text-[10px] text-slate-500 font-medium mt-1 block">
@@ -594,7 +575,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1.5 flex items-center justify-between drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5 flex items-center justify-between">
                     <span>School or Academy Name</span>
                     <span className="text-[10px] text-slate-500 font-normal">(Optional)</span>
                   </label>
@@ -606,13 +587,13 @@ export default function RegisterPage() {
                       placeholder="e.g. Apex Science Academy Lahore"
                       value={academyName}
                       onChange={(e) => setAcademyName(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
+                      className="w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none focus:ring-3 focus:ring-[#2350c8]/15 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
                     Create Password <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -624,7 +605,7 @@ export default function RegisterPage() {
                       placeholder="Create a password (min 6 characters)"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-11 py-3 sm:py-2.5 bg-white/60 focus:bg-white/90 backdrop-blur-xl border border-white/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.95)] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-semibold placeholder:text-slate-400 text-base sm:text-sm transition-all"
+                      className="w-full pl-10 pr-11 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none focus:ring-3 focus:ring-[#2350c8]/15 text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm transition-all"
                     />
                     <button
                       type="button"
@@ -638,13 +619,10 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="pt-1">
-                  <GlassButton
+                  <button
                     type="submit"
                     disabled={loading}
-                    material="tinted"
-                    size="lg"
-                    icon={!loading ? <ArrowRight className="w-4 h-4" /> : undefined}
-                    className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-md"
+                    className="w-full py-3 px-4 rounded-[10px] bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-55 cursor-pointer"
                   >
                     <span>
                       {loading
@@ -655,7 +633,8 @@ export default function RegisterPage() {
                         ? "Start Free Demo & Create Paper"
                         : "Continue to QR Payment"}
                     </span>
-                  </GlassButton>
+                  {!loading && <ArrowRight className="w-4 h-4" />}
+                  </button>
                 </div>
               </form>
             </>
@@ -693,7 +672,7 @@ export default function RegisterPage() {
               />
 
               {/* Quick 3-step instructions */}
-              <div className="p-4 bg-white/75 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xs space-y-2 text-[11px] text-slate-700">
+              <div className="p-4 bg-white dark:bg-[#151e35] rounded-2xl border border-[#dfe4ed] dark:border-[#2a3450] space-y-2 text-[11px] text-slate-700">
                 <p className="font-black text-slate-900 flex items-center gap-1.5 text-xs">
                   <CreditCard className="w-4 h-4 text-emerald-600" />
                   How to Pay &amp; Activate in 3 Easy Steps:
@@ -726,7 +705,7 @@ export default function RegisterPage() {
                     placeholder="Optional — e.g. 240819283712 or skip & send screenshot on WhatsApp"
                     value={transactionRef}
                     onChange={(e) => setTransactionRef(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white/80 focus:bg-white backdrop-blur-xl border border-slate-200/90 focus:border-emerald-400 rounded-2xl outline-none shadow-[inset_0_2px_5px_rgba(15,23,42,0.06)] focus:ring-4 focus:ring-emerald-500/15 font-mono text-xs font-semibold text-slate-900 placeholder:text-slate-400 transition-all"
+                    className="w-full px-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     You can leave this blank and send your receipt screenshot on WhatsApp ({OFFICIAL_WHATSAPP}).
@@ -743,7 +722,7 @@ export default function RegisterPage() {
                       placeholder="e.g. 0300-1234567"
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
-                      className="w-full px-3.5 py-3 sm:py-2.5 bg-white/80 focus:bg-white backdrop-blur-xl border border-slate-200/90 focus:border-emerald-400 rounded-xl outline-none shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)] text-base sm:text-sm font-semibold text-slate-900"
+                      className="w-full px-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -755,7 +734,7 @@ export default function RegisterPage() {
                       placeholder="e.g. Tariq Mehmood"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      className="w-full px-3.5 py-3 sm:py-2.5 bg-white/80 focus:bg-white backdrop-blur-xl border border-slate-200/90 focus:border-emerald-400 rounded-xl outline-none shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)] text-base sm:text-sm font-semibold text-slate-900"
+                      className="w-full px-3.5 py-3 sm:py-2.5 bg-[#f4f6fb] dark:bg-[#0e1527] focus:bg-white dark:focus:bg-[#151e35] border border-[#dfe4ed] dark:border-[#2a3450] focus:border-[#2350c8] dark:focus:border-[#5179ea] rounded-[10px] outline-none text-[#13213f] dark:text-[#e8ecf5] font-semibold placeholder:text-[#66708a] text-base sm:text-sm"
                     />
                   </div>
                 </div>
@@ -763,12 +742,8 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="relative overflow-hidden w-full py-3.5 px-4 bg-gradient-to-b from-emerald-400/95 via-emerald-500/95 to-teal-600/95 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm rounded-2xl border border-emerald-300/90 shadow-[0_5px_0_0_#065f46,0_14px_28px_-6px_rgba(16,185,129,0.5),inset_0_2px_2px_rgba(255,255,255,0.75)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3.5 px-4 bg-[#2350c8] hover:bg-[#1a3c9c] dark:bg-[#5179ea] dark:hover:bg-[#3d66db] text-white font-extrabold text-sm rounded-[10px] transition-colors flex items-center justify-center gap-2 disabled:opacity-55 cursor-pointer"
                 >
-                  <span
-                    className="pointer-events-none absolute inset-x-2 top-0.5 h-3.5 rounded-t-full bg-gradient-to-b from-white/55 to-transparent"
-                    aria-hidden="true"
-                  />
                   <span className="relative z-10">
                     {loading ? "Submitting Application..." : "Submit Payment for Verification 🚀"}
                   </span>
@@ -796,7 +771,7 @@ export default function RegisterPage() {
           )}
 
           {/* Value Props & Footer */}
-          <div className="relative pt-3 border-t border-white/60 grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 text-[11px] text-slate-700 font-semibold">
+          <div className="relative pt-3 border-t border-[#dfe4ed] dark:border-[#2a3450] grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 text-[11px] text-slate-700 font-semibold">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>Official BISE Curriculum</span>
@@ -821,17 +796,13 @@ export default function RegisterPage() {
             </p>
             <Link
               href="/login"
-              className="relative overflow-hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-b from-white/85 via-white/65 to-slate-100/70 hover:from-white/95 hover:to-white/85 dark:bg-none dark:bg-white/[0.06] dark:hover:bg-white/10 backdrop-blur-xl border border-white/90 dark:border-white/15 text-slate-900 font-extrabold text-xs shadow-[0_4px_0_0_rgba(203,213,225,0.85),0_8px_18px_-4px_rgba(15,23,42,0.12),inset_0_2px_1px_#ffffff] dark:shadow-none hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-150 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-4 rounded-[10px] bg-[#f4f6fb] hover:bg-[#e9eefc] dark:bg-[#0e1527] dark:hover:bg-[#1a2852] border border-[#dfe4ed] dark:border-[#2a3450] hover:border-[#2350c8] text-[#13213f] dark:text-[#e8ecf5] hover:text-[#2350c8] font-extrabold text-xs transition-colors inline-flex items-center justify-center gap-1.5"
             >
-              <span
-                className="pointer-events-none absolute inset-x-2 top-0.5 h-3 rounded-t-full bg-gradient-to-b from-white/80 to-transparent"
-                aria-hidden="true"
-              />
               <Lock className="w-3.5 h-3.5 text-emerald-600 relative z-10" />
               <span className="relative z-10">Sign In to Existing Account</span>
             </Link>
           </div>
-        </GlassCard>
+        </div>
       </div>
     </div>
   );

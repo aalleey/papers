@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getClientSessionStatus, isCurrentUserAdmin } from "@/lib/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   getDemoQuestions,
   getSubjectByKey,
 } from "@/lib/test-series/catalog-data";
+import {
+  ALL_TEST_SERIES_TYPES,
+  resolveTestSeriesAccess,
+} from "@/lib/test-series/permissions";
 import type {
   QuestionsApiResponse,
   TestSeriesClassId,
   TestSeriesQuestion,
 } from "@/lib/test-series/types";
+import type { TestSeriesTypeId } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +53,55 @@ export async function GET(req: NextRequest) {
   const targetChapters = parsedChapters.length > 0 ? parsedChapters : [1, 2];
 
   const subjectMeta = getSubjectByKey(subjectKey);
+
+  const seriesTypeParam = searchParams.get("seriesType")?.trim() as
+    | TestSeriesTypeId
+    | undefined;
+  const validSeriesType =
+    seriesTypeParam && ALL_TEST_SERIES_TYPES.some((t) => t.id === seriesTypeParam)
+      ? seriesTypeParam
+      : undefined;
+
+  if (subjectMeta) {
+    const [{ client }, isAdmin] = await Promise.all([
+      getClientSessionStatus(),
+      isCurrentUserAdmin(),
+    ]);
+    const access = resolveTestSeriesAccess(client, isAdmin);
+
+    if (
+      validSeriesType &&
+      !access.canAccessSeriesType(subjectMeta.classId, subjectKey, validSeriesType)
+    ) {
+      return NextResponse.json(
+        {
+          error: "This test series type requires an active Pro Test Series plan.",
+          locked: true,
+        },
+        { status: 403 }
+      );
+    }
+
+    const hasLockedChapter = targetChapters.some(
+      (ch) =>
+        !access.canAccessChapter(
+          subjectMeta.classId,
+          subjectKey,
+          ch,
+          validSeriesType
+        )
+    );
+    if (hasLockedChapter) {
+      return NextResponse.json(
+        {
+          error:
+            "Chapters 3 and above require an active Pro Test Series plan for this class/subject.",
+          locked: true,
+        },
+        { status: 403 }
+      );
+    }
+  }
 
   try {
     const supabase = createAdminSupabaseClient();

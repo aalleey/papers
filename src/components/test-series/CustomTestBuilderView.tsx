@@ -11,6 +11,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getDemoQuestions } from "@/lib/test-series/catalog-data";
+import type { ClientUser, TestSeriesTypeId } from "@/lib/types";
+import type { ResolvedTestSeriesAccess } from "@/lib/test-series/permissions";
 import type {
   QuestionsApiResponse,
   TestSeriesClassInfo,
@@ -21,6 +23,7 @@ import type {
 export interface CustomTestBuilderViewProps {
   classInfo: TestSeriesClassInfo;
   subject: TestSeriesSubject;
+  access?: ResolvedTestSeriesAccess;
   onOpenPaper: (paper: TestSeriesPaperData) => void;
   onOpenPlans: () => void;
   onNavigate?: (hash: string) => void;
@@ -45,6 +48,7 @@ const MODE_OPTIONS: Array<{
 export function CustomTestBuilderView({
   classInfo,
   subject,
+  access,
   onOpenPaper,
   onOpenPlans,
   onNavigate,
@@ -61,9 +65,18 @@ export function CustomTestBuilderView({
   const [longCount, setLongCount] = useState(2);
   const [generating, setGenerating] = useState(false);
 
+  const modeToSeriesType = (m: BuilderMode): TestSeriesTypeId =>
+    m === "half" ? "half_book" : m === "full" || m === "series" ? "full_book" : "custom_builder";
+
   const selectedModeMeta = MODE_OPTIONS.find((m) => m.id === mode) || MODE_OPTIONS[0];
-  const hasProChapter = selectedChapters.some((ch) => ch > 2);
-  const requiresPro = selectedModeMeta.isPro || hasProChapter;
+  const activeSeriesType = modeToSeriesType(mode);
+  const modeLocked = access
+    ? !access.canAccessSeriesType(classInfo.id, subject.key, activeSeriesType)
+    : selectedModeMeta.isPro;
+  const hasProChapter = access
+    ? selectedChapters.some((ch) => !access.canAccessChapter(classInfo.id, subject.key, ch, activeSeriesType))
+    : selectedChapters.some((ch) => ch > 2);
+  const requiresPro = modeLocked || hasProChapter;
 
   const handleModeChange = (nextMode: BuilderMode) => {
     setMode(nextMode);
